@@ -10,6 +10,7 @@
   "CerrarAlCopiar": true,
   "BuscarActualizaciones": false,
   "UltimaVersionVista": "9.9.9",
+  "IntroVista": true,
   "ModoDeTrabajo": "EnElLugar",
   "AtajoHistorial": {
     "Modificadores": "Alt",

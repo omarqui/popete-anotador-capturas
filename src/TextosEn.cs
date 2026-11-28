@@ -153,6 +153,8 @@ sealed class TextosEn : ITextos
     public string AjustesNovedadesTip => "What's new in this version";
     public string AjustesSugerencia => "Send a suggestion";
     public string AjustesSugerenciaTip => "Opens a GitHub issue with your idea already written";
+    public string AjustesVerIntro => "Show the introduction";
+    public string AjustesVerIntroTip => "Getting started with Popete";
     public string AjustesVersionDesarrollo(string commit) => commit == null ? "development" : $"development (commit {commit})";
 
     // ---- Rápido
@@ -393,4 +395,30 @@ sealed class TextosEn : ITextos
 
     // ---- Diálogo
     public string DialogoEntendido => "Got it";
+
+    // ---- Intro
+    public string IntroBienvenida => "Welcome";
+    public string IntroBienvenidaTexto => "Popete helps you explain what you see to AI: mark up the screen, write a note on each number and paste it all into your chat.";
+    public string IntroIdiomaNota => "Chosen to match your Windows";
+    public string IntroTemaNota => "Change it anytime in Settings";
+    public string IntroModoTitulo => "Choose how to capture";
+    public string IntroModoTexto => "You can change it later in Settings › General.";
+    public string IntroModoLugarDesc => "Mark up the capture right where it was.";
+    public string IntroModoPestanasDesc => "Each capture opens in the editor.";
+    public string IntroInicioNota => "Popete waits in the tray when you turn on your PC";
+    public string IntroProbarTitulo => "Try it now";
+    public string IntroProbarTexto => "It takes ten seconds.";
+    public string IntroPaso1 => "Press {0} and choose an area";
+    public string IntroPaso1Nota => "The capture stays in place, ready to mark up";
+    public string IntroPaso2 => "Mark something and write a note";
+    public string IntroPaso2Nota => "Each note gets its own number";
+    public string IntroPaso3 => "Copy with {0} and paste into your AI chat";
+    public string IntroPaso3Nota => "The image and your notes go together";
+    public string IntroOmitir => "Skip";
+    public string IntroAtras => "Back";
+    public string IntroSiguiente => "Next";
+    public string IntroProbarAhora => "Try it now";
+    public string IntroEscenaIdea1 => "Why am I being charged for this service?";
+    public string IntroEscenaIdea2 => "Does this include the discount?";
+    public string IntroEscenaAtajo => "The same shortcut as always.\nPopete takes care of the rest.";
 }

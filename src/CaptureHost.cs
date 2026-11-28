@@ -336,8 +336,22 @@ sealed class CaptureHost : IDisposable
             if (last != null) OpenEditor(last);
             else ShowHistory();
         };
+        // La intro del primer uso (instalación nueva, o una vez al pasar a la 1.5.0) reemplaza a los
+        // globos de «Activo» y de las novedades: para quien ya usaba Popete, las de esta versión
+        // quedan vistas. Sale cuando la bandeja ya está.
+        var settings = AppSettings.Current;
+        var intro = Intro.Decidir(settings.IntroVista, AppInfo.PackageVersion, settings.UltimaVersionVista);
+        if (intro.Mostrar)
+        {
+            if (settings.UltimaVersionVista != intro.UltimaVersionVista)
+            {
+                settings.UltimaVersionVista = intro.UltimaVersionVista;
+                try { settings.Save(); } catch { /* se reintenta al cerrar la intro, que también guarda */ }
+            }
+            Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => IntroWindow.Show(null)));
+        }
         // Después de actualizar, el globo de las novedades reemplaza al de «Activo»
-        if (!WhatsNewWindow.OfferAfterUpdate(_tray))
+        else if (!WhatsNewWindow.OfferAfterUpdate(_tray))
             _tray.ShowBalloonTip(2500, AppInfo.FullName,
                 T.Actual.BandejaActivo, System.Windows.Forms.ToolTipIcon.Info);
 

@@ -153,6 +153,8 @@ sealed class TextosEs : ITextos
     public string AjustesNovedadesTip => "Lo nuevo de esta versión";
     public string AjustesSugerencia => "Enviar una sugerencia";
     public string AjustesSugerenciaTip => "Abre un issue en GitHub con tu idea ya escrita";
+    public string AjustesVerIntro => "Ver la introducción";
+    public string AjustesVerIntroTip => "Los primeros pasos con Popete";
     public string AjustesVersionDesarrollo(string commit) => commit == null ? "desarrollo" : $"desarrollo (commit {commit})";
 
     // ---- Rápido
@@ -393,4 +395,30 @@ sealed class TextosEs : ITextos
 
     // ---- Diálogo
     public string DialogoEntendido => "Entendido";
+
+    // ---- Intro
+    public string IntroBienvenida => "Te damos la bienvenida";
+    public string IntroBienvenidaTexto => "Popete te ayuda a explicarle a la IA lo que ves: marcas la pantalla, escribes una idea en cada número y pegas todo en tu chat.";
+    public string IntroIdiomaNota => "Elegido según tu Windows";
+    public string IntroTemaNota => "Se cambia cuando quieras en Ajustes";
+    public string IntroModoTitulo => "Elige cómo capturar";
+    public string IntroModoTexto => "Lo puedes cambiar después en Ajustes › General.";
+    public string IntroModoLugarDesc => "Marcas la captura justo donde estaba.";
+    public string IntroModoPestanasDesc => "Cada captura se abre en el editor.";
+    public string IntroInicioNota => "Popete te espera en la bandeja al encender la PC";
+    public string IntroProbarTitulo => "Pruébalo ahora";
+    public string IntroProbarTexto => "Te toma diez segundos.";
+    public string IntroPaso1 => "Pulsa {0} y elige una zona";
+    public string IntroPaso1Nota => "La captura se queda en su sitio, lista para marcar";
+    public string IntroPaso2 => "Marca algo y escribe una idea";
+    public string IntroPaso2Nota => "Cada idea recibe su número";
+    public string IntroPaso3 => "Copia con {0} y pega en tu chat de IA";
+    public string IntroPaso3Nota => "Van juntas la imagen y tus ideas";
+    public string IntroOmitir => "Omitir";
+    public string IntroAtras => "Atrás";
+    public string IntroSiguiente => "Siguiente";
+    public string IntroProbarAhora => "Probar ahora";
+    public string IntroEscenaIdea1 => "¿Por qué me cobran este servicio?";
+    public string IntroEscenaIdea2 => "¿Esto incluye el descuento?";
+    public string IntroEscenaAtajo => "El mismo atajo de siempre.\nPopete se encarga del resto.";
 }

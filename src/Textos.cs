@@ -158,6 +158,8 @@ interface ITextos
     string AjustesNovedadesTip { get; }
     string AjustesSugerencia { get; }
     string AjustesSugerenciaTip { get; }
+    string AjustesVerIntro { get; }
+    string AjustesVerIntroTip { get; }
     string AjustesVersionDesarrollo(string commit);
 
     // ---- Rápido
@@ -383,6 +385,35 @@ interface ITextos
 
     // ---- Diálogo
     string DialogoEntendido { get; }
+
+    // ---- Intro
+    string IntroBienvenida { get; }
+    string IntroBienvenidaTexto { get; }
+    string IntroIdiomaNota { get; }
+    string IntroTemaNota { get; }
+    string IntroModoTitulo { get; }
+    string IntroModoTexto { get; }
+    string IntroModoLugarDesc { get; }
+    string IntroModoPestanasDesc { get; }
+    string IntroInicioNota { get; }
+    string IntroProbarTitulo { get; }
+    string IntroProbarTexto { get; }
+    /// <summary>{0} marca dónde van las teclas Win Shift S.</summary>
+    string IntroPaso1 { get; }
+    string IntroPaso1Nota { get; }
+    string IntroPaso2 { get; }
+    string IntroPaso2Nota { get; }
+    /// <summary>{0} marca dónde van las teclas Ctrl C.</summary>
+    string IntroPaso3 { get; }
+    string IntroPaso3Nota { get; }
+    string IntroOmitir { get; }
+    string IntroAtras { get; }
+    string IntroSiguiente { get; }
+    string IntroProbarAhora { get; }
+    string IntroEscenaIdea1 { get; }
+    string IntroEscenaIdea2 { get; }
+    /// <summary>Dos líneas, separadas con \n.</summary>
+    string IntroEscenaAtajo { get; }
 }
 
 static class T

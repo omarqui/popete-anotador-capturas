@@ -333,8 +333,9 @@ sealed class SettingsWindow : Window
             Process.Start("explorer.exe", $"\"{AppInfo.DataRoot}\"");
         }, Icons.Folder));
 
-        // Acciones: copiar los datos para reportar un problema y ver las novedades (WhatsNewWindow)
-        var actions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0) };
+        // Acciones: copiar los datos para reportar un problema, ver las novedades (WhatsNewWindow) y la
+        // intro (IntroWindow). WrapPanel: en inglés, o con letra grande, no entran en una fila.
+        var actions = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
         Button copy = null;
         copy = Ui.Btn(t.AjustesCopiarInfo, t.AjustesCopiarInfoTip, () =>
         {
@@ -343,7 +344,9 @@ sealed class SettingsWindow : Window
         }, Icons.Copy);
         actions.Children.Add(copy);
         actions.Children.Add(Ui.Btn(t.AjustesNovedades, t.AjustesNovedadesTip, () => WhatsNewWindow.Show(this), Icons.Info));
+        actions.Children.Add(Ui.Btn(t.AjustesVerIntro, t.AjustesVerIntroTip, () => IntroWindow.Show(this), Icons.ChevronRight));
         actions.Children.Add(Ui.Btn(t.AjustesSugerencia, t.AjustesSugerenciaTip, () => SuggestionWindow.Show(this), Icons.Idea));
+        foreach (FrameworkElement b in actions.Children) b.Margin = new Thickness(0, 0, 6, 6); // separados también si pasan a otra fila
         _body.Children.Add(actions);
 
         var copyright = new TextBlock { Text = $"© {DateTime.Now.Year} {AppInfo.Author}", FontSize = 12, Margin = new Thickness(0, 20, 0, 0) };
