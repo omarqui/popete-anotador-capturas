@@ -22,9 +22,9 @@ Abre el overview en una pestaña nueva (`tabs_context_mcp` primero).
 
 ## 2. Novedades (antes del paquete)
 
-Van en `novedades.txt`, en la raíz del repo: Popete las muestra después de actualizar (las pide a la Store y, si no responde, usa esa copia, embebida en el `.exe`), así que se escriben y se **commitean antes** de armar el paquete. Redáctalas a partir de los commits desde el último tag (`git log vX.Y.Z..HEAD`, o el README si hace falta más detalle): para usuarios, en español con tuteo, viñetas «•», sin nombres de clases ni detalles internos.
+Van en `novedades.txt` (español) y `novedades-en.txt` (inglés, «What's new in version X.Y.Z:»), en la raíz del repo: Popete las muestra después de actualizar, en el idioma de la interfaz (las pide a la Store y, si no responde o están en otro idioma, usa esa copia, embebida en el `.exe`), así que se escriben y se **commitean antes** de armar el paquete. Redáctalas a partir de los commits desde el último tag (`git log vX.Y.Z..HEAD`, o el README si hace falta más detalle): para usuarios, en español con tuteo, viñetas «•», sin nombres de clases ni detalles internos.
 
-- La versión nueva, completa: «Novedades de la versión X.Y.Z:» y sus viñetas. Esa primera línea es obligatoria: el script falla si no dice la versión que arma, y Popete la usa para saber si las de la Store son de la versión instalada.
+- La versión nueva, completa: «Novedades de la versión X.Y.Z:» y sus viñetas. Esa primera línea es obligatoria: el script falla si no dice la versión que arma (en las dos), y Popete la usa para saber si las de la Store son de la versión instalada.
 - Las anteriores, **compactadas en una línea cada una** («Versión 1.1: …»), como pidió el usuario (2026-10-25).
 - Máximo **1500 caracteres** (el script lo comprueba). Si no entra, compacta más o quita las más viejas.
 
@@ -67,6 +67,8 @@ Sirve `/paquete.msix`, `/novedades.txt` y `/info` (`{ nombre, bytes, version }`)
    ```
 
    Comprueba que empiece con «Novedades de la versión X.Y.Z:» → **Save** (al pie; vuelve al overview).
+
+   Después, en la ficha **English (United States)** (la flecha de Store listings otra vez), pega **a mano** el texto de `novedades-en.txt` en «What's new in this version» (el script lo imprime al final del paso 3; el servidor local solo sirve la española) y comprueba que empiece con «What's new in version X.Y.Z:» → **Save**.
 3. **Packages** (la fila del overview). Con `javascript_tool`:
 
    ```js

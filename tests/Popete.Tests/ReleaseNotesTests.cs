@@ -50,15 +50,35 @@ public class ReleaseNotesTests
 
     [Fact]
     public void Se_usan_las_de_la_Store_si_son_de_la_version_instalada()
-        => Assert.Equal(Notes130, ReleaseNotes.Pick(Notes130, "embebidas", "1.3.0"));
+        => Assert.Equal(Notes130, ReleaseNotes.Pick(Notes130, "embebidas", "1.3.0", "es"));
 
     [Fact]
     public void Se_usan_las_embebidas_si_las_de_la_Store_son_de_otra_version()
-        => Assert.Equal("embebidas", ReleaseNotes.Pick(Notes130, "embebidas", "1.3.1"));
+        => Assert.Equal("embebidas", ReleaseNotes.Pick(Notes130, "embebidas", "1.3.1", "es"));
 
     [Fact]
     public void Se_usan_las_embebidas_sin_respuesta_de_la_Store()
-        => Assert.Equal("embebidas", ReleaseNotes.Pick(null, "embebidas", "1.3.0"));
+        => Assert.Equal("embebidas", ReleaseNotes.Pick(null, "embebidas", "1.3.0", "es"));
+
+    const string Notes130En = "What's new in version 1.3.0:\n\n• Something new.";
+
+    [Fact]
+    public void Las_de_la_Store_en_ingles_con_la_interfaz_en_espanol_no_se_usan()
+        => Assert.Equal("embebidas", ReleaseNotes.Pick(Notes130En, "embebidas", "1.3.0", "es"));
+
+    [Fact]
+    public void Las_de_la_Store_en_ingles_con_la_interfaz_en_ingles_se_usan()
+        => Assert.Equal(Notes130En, ReleaseNotes.Pick(Notes130En, "embedded", "1.3.0", "en"));
+
+    [Fact]
+    public void El_idioma_sale_de_la_primera_linea()
+    {
+        Assert.Equal("en", ReleaseNotes.LangOf("What\u2019s new in version 1.5.0:"));
+        Assert.Equal("en", ReleaseNotes.LangOf("\n  WHAT'S NEW in version 1.5.0:"));
+        Assert.Equal("es", ReleaseNotes.LangOf(Notes130));
+        Assert.Null(ReleaseNotes.LangOf("Mejoras"));
+        Assert.Null(ReleaseNotes.LangOf(null));
+    }
 
     [Fact]
     public void Una_version_nueva_se_muestra()

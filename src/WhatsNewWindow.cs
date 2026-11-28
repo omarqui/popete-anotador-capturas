@@ -10,14 +10,16 @@
 //
 //  El texto es el «What's new» de Partner Center, que se pide a la Store; si no
 //  responde o trae el de otra versión, la copia de novedades.txt embebida en el
-//  .exe (ReleaseNotes.Pick). Sin paquete, siempre la embebida.
+//  .exe (ReleaseNotes.Pick), novedades.txt o novedades-en.txt según T.Lang; las de la Store
+//  solo valen si están en el idioma de la interfaz. Sin paquete, siempre la embebida.
 // ----------------------------------------------------------------------------
 sealed class WhatsNewWindow : Window
 {
     static readonly TimeSpan StoreTimeout = TimeSpan.FromSeconds(5);
 
     static WhatsNewWindow _open;
-    static System.Threading.Tasks.Task<string> _text; // se pide una vez por sesión
+    static System.Threading.Tasks.Task<string> _text; // se pide una vez por sesión e idioma
+    static string _textLang;    // idioma con el que se pidió _text
     static string _pending;      // versión cuyas novedades faltan mostrar
     static bool _balloonIsOurs;  // el clic en el globo es para ver las novedades (hay otros globos)
 
@@ -62,6 +64,7 @@ sealed class WhatsNewWindow : Window
     {
         if (_open == null)
         {
+            if (_text != null && _textLang != T.Lang) _text = null; // cambió el idioma: se vuelve a pedir
             var text = await (_text ??= Load());
             if (_open == null)
             {
@@ -79,7 +82,9 @@ sealed class WhatsNewWindow : Window
 
     static async System.Threading.Tasks.Task<string> Load()
     {
-        var embedded = Embedded();
+        var lang = T.Lang;
+        _textLang = lang;
+        var embedded = Embedded(lang);
         if (!AppInfo.IsPackaged) return embedded;
         try
         {
@@ -87,7 +92,7 @@ sealed class WhatsNewWindow : Window
             if (await System.Threading.Tasks.Task.WhenAny(query, System.Threading.Tasks.Task.Delay(StoreTimeout)) == query)
             {
                 var json = (await query).Product?.ExtendedJsonData;
-                return ReleaseNotes.Pick(ReleaseNotes.FromCatalogJson(json), embedded, AppInfo.PackageVersion);
+                return ReleaseNotes.Pick(ReleaseNotes.FromCatalogJson(json), embedded, AppInfo.PackageVersion, lang);
             }
         }
         catch
@@ -97,9 +102,10 @@ sealed class WhatsNewWindow : Window
         return embedded;
     }
 
-    static string Embedded()
+    static string Embedded(string lang)
     {
-        using var stream = typeof(WhatsNewWindow).Assembly.GetManifestResourceStream("novedades.txt");
+        var name = lang == "en" ? "novedades-en.txt" : "novedades.txt";
+        using var stream = typeof(WhatsNewWindow).Assembly.GetManifestResourceStream(name);
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();
     }

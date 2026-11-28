@@ -31,6 +31,7 @@
     <EmbeddedResource Include="..\assets\popete.ico" LogicalName="popete.ico" />
     <!-- Las novedades de esta versión, por si la Store no responde (WhatsNewWindow) -->
     <EmbeddedResource Include="..\novedades.txt" LogicalName="novedades.txt" />
+    <EmbeddedResource Include="..\novedades-en.txt" LogicalName="novedades-en.txt" />
   </ItemGroup>
 
   <ItemGroup>

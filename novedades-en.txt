@@ -1,0 +1,15 @@
+What's new in version 1.4.2:
+
+• Popete is now called "Popete · visual notes for AI": mark up the screen, write a note on each number and paste image and notes into your AI chat.
+
+Version 1.4.1: what you write in a note is saved as you type, and the × on its card closes it and keeps it.
+
+Version 1.4.0: switch tools from the keyboard (Tab, 1–9, Space) and thickness with − and +; Ctrl+Z brings back the color; drag, delete and move in Quick history; "Save as…" on each tab; suggestion box.
+
+Version 1.3.1: "In place" by default, compact bar you can move, and zoom in place.
+
+Version 1.3.0: "In place" work mode to mark up the capture right where it was; Popete looks sharp on monitors with different scaling.
+
+Version 1.2: notes per number that stay out of the image and travel as text when you copy; redesigned Settings; what's new after updating; copies from Excel or the browser and tiny crops no longer open the editor.
+
+Version 1.1: tabs in a single window, Quick history with Alt+` that pastes right where you were, and the "Close the editor after copying" setting.

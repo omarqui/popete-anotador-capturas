@@ -2,9 +2,9 @@
 //  Novedades de la versión: la parte que no depende de WPF
 //
 //  El texto es el mismo que se pega en Partner Center («What's new in this
-//  version») y empieza siempre con «Novedades de la versión X.Y.Z:». Popete lo
+//  version») y empieza con «Novedades de la versión X.Y.Z:» (o «What's new in version X.Y.Z:» en inglés). Popete lo
 //  pide a la Store y, si no responde o trae las de otra versión, usa la copia
-//  de novedades.txt que viaja embebida en el .exe. Lo prueba tests\Popete.Tests.
+//  de novedades.txt o novedades-en.txt, según el idioma, que viaja embebida en el .exe. Lo prueba tests\Popete.Tests.
 // ----------------------------------------------------------------------------
 static class ReleaseNotes
 {
@@ -60,9 +60,23 @@ static class ReleaseNotes
         return null;
     }
 
-    /// <summary>Las de la Store si son de la versión instalada; si no, las embebidas.</summary>
-    public static string Pick(string store, string embedded, string installed) =>
-        store != null && VersionOf(store) == installed ? store : embedded;
+    /// <summary>
+    /// El idioma de unas novedades según su primera línea con texto: «es» si empieza con «Novedades»,
+    /// «en» si empieza con «What's new» (apóstrofo recto o tipográfico); si no, null.
+    /// </summary>
+    public static string LangOf(string notes)
+    {
+        var first = notes?.Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.Length > 0);
+        if (first == null) return null;
+        if (first.StartsWith("Novedades", StringComparison.OrdinalIgnoreCase)) return "es";
+        if (first.StartsWith("What's new", StringComparison.OrdinalIgnoreCase)
+            || first.StartsWith("What’s new", StringComparison.OrdinalIgnoreCase)) return "en";
+        return null;
+    }
+
+    /// <summary>Las de la Store si son de la versión instalada y del idioma de la interfaz; si no, las embebidas.</summary>
+    public static string Pick(string store, string embedded, string installed, string lang) =>
+        store != null && VersionOf(store) == installed && LangOf(store) == lang ? store : embedded;
 
     /// <summary>
     /// Si toca mostrar las novedades de <paramref name="installed"/>. Sin dato guardado
