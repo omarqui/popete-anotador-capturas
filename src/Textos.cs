@@ -15,6 +15,27 @@ interface ITextos
     string ComunAbrir { get; }
     string ComunSi { get; }
     string ComunNo { get; }
+
+    // ---- Bandeja
+    string BandejaRetomar { get; }
+    string BandejaHistorial { get; }
+    string BandejaAbrirPortapapeles { get; }
+    string BandejaPausar { get; }
+    string BandejaReanudar { get; }
+    string BandejaIniciarConWindows { get; }
+    string BandejaAjustes { get; }
+    string BandejaSugerencia { get; }
+    string BandejaSalir { get; }
+    string BandejaEnPausa { get; }
+    string BandejaActualizar { get; }
+
+    // ---- Ajustes
+    string AjustesIdioma { get; }
+    string AjustesIdiomaSistema { get; }
+    string AjustesIdiomaEspanol { get; }
+    string AjustesIdiomaIngles { get; }
+    string AjustesIdiomaNota { get; }
+    string AjustesReiniciar { get; }
 }
 
 static class T

@@ -36,6 +36,7 @@ sealed class CaptureHost : IDisposable
     System.Windows.Forms.ToolStripMenuItem _resumeItem;
     System.Windows.Forms.ToolStripMenuItem _pauseItem;
     System.Windows.Forms.ToolStripMenuItem _startupItem;
+    System.Windows.Forms.ToolStripItem _historyItem, _clipboardItem, _settingsItem, _suggestionItem, _quitItem;
     HistoryWindow _historyWindow;
     UpdateChecker _updates;
     bool _paused;
@@ -289,27 +290,27 @@ sealed class CaptureHost : IDisposable
     {
         var menu = new System.Windows.Forms.ContextMenuStrip();
 
-        _resumeItem = new System.Windows.Forms.ToolStripMenuItem("Retomar captura");
+        _resumeItem = new System.Windows.Forms.ToolStripMenuItem();
         _resumeItem.DropDownItems.Add("(cargando…)"); // para que muestre la flecha del submenú
         _resumeItem.DropDownOpening += (s, e) => BuildResumeMenu();
         menu.Items.Add(_resumeItem);
-        menu.Items.Add("Ver historial…", null, (s, e) => ShowHistory());
-        menu.Items.Add("Abrir imagen del portapapeles", null, (s, e) => OpenFromClipboardManually());
+        _historyItem = menu.Items.Add("", null, (s, e) => ShowHistory());
+        _clipboardItem = menu.Items.Add("", null, (s, e) => OpenFromClipboardManually());
         menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
 
-        _pauseItem = new System.Windows.Forms.ToolStripMenuItem("Pausar detección", null, (s, e) => TogglePause());
-        _startupItem = new System.Windows.Forms.ToolStripMenuItem("Iniciar con Windows", null, (s, e) => ToggleStartup())
+        _pauseItem = new System.Windows.Forms.ToolStripMenuItem(null, null, (s, e) => TogglePause());
+        _startupItem = new System.Windows.Forms.ToolStripMenuItem(null, null, (s, e) => ToggleStartup())
         {
             Checked = StartupHelper.IsEnabled(),
         };
         menu.Items.Add(_pauseItem);
         menu.Items.Add(_startupItem);
-        menu.Items.Add("Ajustes…", null, (s, e) => SettingsWindow.Show(null));
-        menu.Items.Add("Enviar una sugerencia…", null, (s, e) => SuggestionWindow.Show(null));
+        _settingsItem = menu.Items.Add("", null, (s, e) => SettingsWindow.Show(null));
+        _suggestionItem = menu.Items.Add("", null, (s, e) => SuggestionWindow.Show(null));
         menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
         // "Iniciar con Windows" también se cambia desde Ajustes: se relee al abrir el menú
         menu.Opening += (s, e) => _startupItem.Checked = StartupHelper.IsEnabled();
-        menu.Items.Add("Salir", null, (s, e) => _app.Shutdown());
+        _quitItem = menu.Items.Add("", null, (s, e) => _app.Shutdown());
 
         // Colores del tema también en el menú de la bandeja (es de WinForms: va aparte)
         menu.Font = new System.Drawing.Font("Segoe UI", 9.5f);
@@ -320,10 +321,11 @@ sealed class CaptureHost : IDisposable
         _tray = new System.Windows.Forms.NotifyIcon
         {
             Icon = AppInfo.TrayIcon(),
-            Text = AppInfo.FullName,
             ContextMenuStrip = menu,
             Visible = true,
         };
+        ApplyTrayTexts();
+        T.Changed += ApplyTrayTexts; // el menú no se recrea (UpdateChecker guarda una referencia): se le cambia el texto
         // Un clic izquierdo basta; el derecho queda para el menú. Vuelve la ventana como quedó
         // (con la pestaña elegida); si no había pestañas, la captura más reciente.
         _tray.MouseClick += (s, e) =>
@@ -340,6 +342,21 @@ sealed class CaptureHost : IDisposable
                 "Activo. Toma una captura con Impr Pant o Win+Shift+S.", System.Windows.Forms.ToolTipIcon.Info);
 
         _updates = new UpdateChecker(_tray, menu); // aviso de versión nueva (solo desde la Store)
+    }
+
+    /// <summary>Pone los textos del menú y del ícono en el idioma actual, respetando la pausa.</summary>
+    void ApplyTrayTexts()
+    {
+        var t = T.Actual;
+        _resumeItem.Text = t.BandejaRetomar;
+        _historyItem.Text = t.BandejaHistorial;
+        _clipboardItem.Text = t.BandejaAbrirPortapapeles;
+        _pauseItem.Text = _paused ? t.BandejaReanudar : t.BandejaPausar;
+        _startupItem.Text = t.BandejaIniciarConWindows;
+        _settingsItem.Text = t.BandejaAjustes;
+        _suggestionItem.Text = t.BandejaSugerencia;
+        _quitItem.Text = t.BandejaSalir;
+        _tray.Text = _paused ? AppInfo.Name + t.BandejaEnPausa : AppInfo.FullName;
     }
 
     void ApplyTrayTheme(System.Windows.Forms.ContextMenuStrip menu)
@@ -438,8 +455,7 @@ sealed class CaptureHost : IDisposable
     void TogglePause()
     {
         _paused = !_paused;
-        _pauseItem.Text = _paused ? "Reanudar detección" : "Pausar detección";
-        _tray.Text = _paused ? AppInfo.Name + " (en pausa)" : AppInfo.FullName;
+        ApplyTrayTexts();
         UpdateSnipHook(); // en pausa, Win+Shift+S vuelve a ser de Recortes
     }
 
@@ -453,6 +469,7 @@ sealed class CaptureHost : IDisposable
 
     public void Dispose()
     {
+        T.Changed -= ApplyTrayTexts;
         if (_source != null)
         {
             AppSettings.Changed -= RegisterQuickHistoryHotkey;

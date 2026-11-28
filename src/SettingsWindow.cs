@@ -50,6 +50,29 @@ sealed class SettingsWindow : Window
                   + "En pestañas: Win+Shift+S es de Recortes de Windows y la captura se abre en el editor.");
         Choice("Tema", new[] { ("Claro", ModoTema.Claro), ("Oscuro", ModoTema.Oscuro), ("Como Windows", ModoTema.Sistema) },
             s.Tema, v => Theme.SetMode(v));
+        StackPanel idiomaLabels = null;
+        StackPanel reiniciar = null; // la nota y el botón, debajo de la elección; solo mientras el idioma difiera del de esta sesión
+        var t0 = T.Actual;
+        Choice(t0.AjustesIdioma,
+            new[] { (t0.AjustesIdiomaSistema, ModoIdioma.Sistema), (t0.AjustesIdiomaEspanol, ModoIdioma.Espanol), (t0.AjustesIdiomaIngles, ModoIdioma.Ingles) },
+            s.Idioma ?? ModoIdioma.Sistema, v =>
+            {
+                Save(() => s.Idioma = v);
+                T.Fijar(Idiomas.Resolver(v, Idiomas.CulturaWindows()));
+                if (reiniciar != null) idiomaLabels.Children.Remove(reiniciar);
+                reiniciar = null;
+                if (T.Lang == Program.IdiomaInicial) return;
+                // Después de Fijar, para que salga en el idioma nuevo
+                reiniciar = new StackPanel { Margin = new Thickness(0, 6, 0, 0) };
+                var nota = new TextBlock { Text = T.Actual.AjustesIdiomaNota, FontSize = 12, TextWrapping = TextWrapping.Wrap };
+                nota.SetResourceReference(TextBlock.ForegroundProperty, "TextoSecundario");
+                reiniciar.Children.Add(nota);
+                var boton = Ui.Btn(T.Actual.AjustesReiniciar, null, Program.Restart);
+                boton.HorizontalAlignment = HorizontalAlignment.Left;
+                boton.Margin = new Thickness(0, 6, 0, 0);
+                reiniciar.Children.Add(boton);
+                idiomaLabels.Children.Add(reiniciar);
+            }, extra: labels => idiomaLabels = labels);
         Action<bool> selectStartup = null;
         selectStartup = Choice("Iniciar con Windows", new[] { ("Sí", true), ("No", false) },
             StartupHelper.IsEnabled(), v =>
@@ -370,7 +393,7 @@ sealed class SettingsWindow : Window
 
     /// <summary>Una fila: etiqueta (y nota opcional) a la izquierda, opciones segmentadas a la derecha.</summary>
     /// <returns>Marca otra opción sin aplicarla (para mostrar el valor real si el cambio no se pudo hacer).</returns>
-    Action<T> Choice<T>(string label, (string text, T value)[] options, T current, Action<T> apply, string note = null)
+    Action<TValor> Choice<TValor>(string label, (string text, TValor value)[] options, TValor current, Action<TValor> apply, string note = null, Action<StackPanel> extra = null)
     {
         var buttons = new List<ToggleButton>();
         foreach (var (text, value) in options)
@@ -380,7 +403,7 @@ sealed class SettingsWindow : Window
                 Content = new TextBlock { Text = text, Margin = new Thickness(10, 0, 10, 0), FontSize = 12 },
                 Width = double.NaN,
                 MinWidth = 44,
-                IsChecked = EqualityComparer<T>.Default.Equals(value, current),
+                IsChecked = EqualityComparer<TValor>.Default.Equals(value, current),
             };
             b.SetResourceReference(StyleProperty, "EstiloSegmento");
             var v = value;
@@ -403,6 +426,7 @@ sealed class SettingsWindow : Window
             labels.Children.Add(n);
         }
 
+        extra?.Invoke(labels);
         var row = new DockPanel { Margin = new Thickness(0, 6, 0, 6) };
         DockPanel.SetDock(group, Dock.Right);
         row.Children.Add(group);
@@ -412,7 +436,7 @@ sealed class SettingsWindow : Window
         return value =>
         {
             for (int i = 0; i < buttons.Count; i++)
-                buttons[i].IsChecked = EqualityComparer<T>.Default.Equals(options[i].value, value);
+                buttons[i].IsChecked = EqualityComparer<TValor>.Default.Equals(options[i].value, value);
         };
     }
 

@@ -58,11 +58,12 @@ sealed class UpdateChecker
     {
         Current = this;
         _tray = tray;
-        _item = new System.Windows.Forms.ToolStripMenuItem("Actualizar Popete", null, (s, e) => Install())
+        _item = new System.Windows.Forms.ToolStripMenuItem(T.Actual.BandejaActualizar, null, (s, e) => Install())
         {
             Font = new System.Drawing.Font(menu.Font, System.Drawing.FontStyle.Bold),
             Available = false,
         };
+        T.Changed += () => _item.Text = T.Actual.BandejaActualizar;
         _separator = new System.Windows.Forms.ToolStripSeparator { Available = false };
         menu.Items.Insert(0, _item);
         menu.Items.Insert(1, _separator);
