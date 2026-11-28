@@ -62,6 +62,12 @@ sealed class AppSettings
     public string UltimaVersionVista { get; set; }
 
     /// <summary>
+    /// Si ya se vio la intro del primer uso (IntroWindow; Intro.Decidir). Falta en los ajustes de la
+    /// 1.4.x y anteriores: quien ya usaba Popete también la ve, una vez.
+    /// </summary>
+    public bool IntroVista { get; set; }
+
+    /// <summary>
     /// Modo de trabajo. Con EnElLugar, Popete se queda con Win+Shift+S (KeyboardHook), elige el recuadro
     /// él mismo (ScreenSnip) y la captura se anota donde estaba (InPlaceWindow). De fábrica, en el lugar
     /// (desde la 1.3.1). En el archivo va como "ModoDeTrabajo" a propósito: la 1.3.0 guardaba
