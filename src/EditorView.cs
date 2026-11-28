@@ -9,16 +9,17 @@ enum Tool { Select, Pen, Highlighter, Line, Arrow, Rectangle, Text, Eraser, Crop
 
 sealed partial class EditorView : UserControl
 {
-    static readonly (Color color, string name)[] Palette =
+    /// <summary>La paleta; los nombres se arman al leerla, así siguen al idioma.</summary>
+    static (Color color, string name)[] Palette => new[]
     {
-        (Color.FromRgb(232, 17, 35), "Rojo"),
-        (Color.FromRgb(255, 214, 0), "Amarillo"),
-        (Color.FromRgb(0, 168, 80), "Verde"),
-        (Color.FromRgb(0, 120, 215), "Azul"),
-        (Color.FromRgb(142, 63, 208), "Morado"),
-        (Color.FromRgb(255, 140, 0), "Naranja"),
-        (Colors.Black, "Negro"),
-        (Colors.White, "Blanco"),
+        (Color.FromRgb(232, 17, 35), T.Actual.BarraColorRojo),
+        (Color.FromRgb(255, 214, 0), T.Actual.BarraColorAmarillo),
+        (Color.FromRgb(0, 168, 80), T.Actual.BarraColorVerde),
+        (Color.FromRgb(0, 120, 215), T.Actual.BarraColorAzul),
+        (Color.FromRgb(142, 63, 208), T.Actual.BarraColorMorado),
+        (Color.FromRgb(255, 140, 0), T.Actual.BarraColorNaranja),
+        (Colors.Black, T.Actual.BarraColorNegro),
+        (Colors.White, T.Actual.BarraColorBlanco),
     };
 
     IEditorHost _owner;              // la ventana que lo aloja (pestaña o en el lugar): dueña de los diálogos y de la salida rápida

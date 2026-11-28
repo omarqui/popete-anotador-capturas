@@ -43,7 +43,7 @@ sealed partial class EditorView
         left.Children.Add(Ui.Divider());
 
         var sizes = new List<UIElement>();
-        string[] names = { "Fino", "Medio", "Grueso" };
+        string[] names = { T.Actual.AjustesGrosorFino, T.Actual.AjustesGrosorMedio, T.Actual.AjustesGrosorGrueso };
         for (int i = 0; i < SizePresets.Length; i++)
         {
             double size = SizePresets[i];
@@ -54,7 +54,7 @@ sealed partial class EditorView
                 Path = new PropertyPath(System.Windows.Documents.TextElement.ForegroundProperty),
                 RelativeSource = System.Windows.Data.RelativeSource.Self,
             });
-            var tip = $"{names[i]}: {size} px (− y + cambian el grosor)";
+            var tip = T.Actual.BarraGrosorTip(names[i], size);
             var b = new ToggleButton { Content = dotEl, ToolTip = tip };
             System.Windows.Automation.AutomationProperties.SetName(b, tip);
             b.SetResourceReference(StyleProperty, "EstiloSegmento");
@@ -71,16 +71,16 @@ sealed partial class EditorView
         left.Children.Add(Ui.Divider());
 
         var edit = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        edit.Children.Add(Ui.IconBtn(Icons.Undo, "Deshacer (Ctrl+Z)", Undo));
-        edit.Children.Add(Ui.IconBtn(Icons.Redo, "Rehacer (Ctrl+Y)", Redo));
-        edit.Children.Add(Ui.IconBtn(Icons.Trash, "Quitar todas las anotaciones", ClearAll));
+        edit.Children.Add(Ui.IconBtn(Icons.Undo, T.Actual.BarraDeshacerTip, Undo));
+        edit.Children.Add(Ui.IconBtn(Icons.Redo, T.Actual.BarraRehacerTip, Redo));
+        edit.Children.Add(Ui.IconBtn(Icons.Trash, T.Actual.BarraQuitarAnotaciones, ClearAll));
         left.Children.Add(edit);
 
         // Derecha: vista y acciones finales.
         var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) };
 
-        _recentsButton = new ToggleButton { Content = Ui.Icon(Icons.Recents), ToolTip = "Capturas recientes (Ctrl+H)" };
-        System.Windows.Automation.AutomationProperties.SetName(_recentsButton, "Capturas recientes");
+        _recentsButton = new ToggleButton { Content = Ui.Icon(Icons.Recents), ToolTip = T.Actual.BarraRecientesTip };
+        System.Windows.Automation.AutomationProperties.SetName(_recentsButton, T.Actual.BarraRecientes);
         _recentsButton.SetResourceReference(StyleProperty, "EstiloHerramienta");
         _recentsButton.Click += (s, e) => ToggleRecents(_recentsButton.IsChecked == true);
         right.Children.Add(_recentsButton);
@@ -129,7 +129,7 @@ sealed partial class EditorView
     ToggleButton BuildMoreTools()
     {
         _moreButton = new ToggleButton { Width = 48, Tag = MoreSlot, ContextMenu = BarContextMenu(null) };
-        System.Windows.Automation.AutomationProperties.SetName(_moreButton, "Otras herramientas");
+        System.Windows.Automation.AutomationProperties.SetName(_moreButton, T.Actual.BarraOtras);
         _moreButton.SetResourceReference(StyleProperty, "EstiloHerramienta");
 
         var menu = new ContextMenu { Placement = PlacementMode.Bottom, PlacementTarget = _moreButton };
@@ -155,7 +155,7 @@ sealed partial class EditorView
             {
                 Header = MenuHeader(icon, name, ToolKeysText(tool)),
                 IsChecked = _tool == tool,
-                ToolTip = "Clic derecho: ponerla en la barra",
+                ToolTip = T.Actual.BarraOtrasMenuTip,
             };
             var t = tool;
             item.Click += (s, e) => SetTool(t);
@@ -172,10 +172,10 @@ sealed partial class EditorView
         // "Texto con fondo": los textos nuevos salen como etiqueta de color
         var label = new MenuItem
         {
-            Header = MenuHeader(Icons.TextLabel, "Texto con fondo", ""),
+            Header = MenuHeader(Icons.TextLabel, T.Actual.BarraTextoConFondo, ""),
             IsCheckable = true,
             IsChecked = AppSettings.Current.TextoConFondo,
-            ToolTip = "Para los textos nuevos y los textos seleccionados",
+            ToolTip = T.Actual.BarraTextoConFondoTip,
         };
         label.Click += (s, e) => SetLabelMode(label.IsChecked);
         menu.Items.Add(label);
@@ -183,7 +183,7 @@ sealed partial class EditorView
         menu.Items.Add(MenuSeparator());
         var hint = new TextBlock
         {
-            Text = "Arrastra los botones de la barra para ordenarlos.\nClic derecho en una herramienta: pasarla a la barra o al menú.",
+            Text = T.Actual.BarraOrdenarAyuda,
             FontSize = 11,
         };
         hint.SetResourceReference(TextBlock.ForegroundProperty, "TextoSecundario");
@@ -217,8 +217,8 @@ sealed partial class EditorView
     {
         if (_moreButton == null) return;
         var inMenu = MenuTools().ToList();
-        var names = inMenu.Select(m => $"{char.ToLower(m.name[0])}{m.name[1..]} ({m.key})").Append("texto con fondo");
-        _moreButton.ToolTip = $"Otras herramientas: {string.Join(", ", names)}\nArrastra para cambiarlo de lugar";
+        var names = inMenu.Select(m => $"{char.ToLower(m.name[0])}{m.name[1..]} ({m.key})").Append(T.Actual.BarraTextoConFondoMin);
+        _moreButton.ToolTip = T.Actual.BarraOtrasTip(string.Join(", ", names));
         var active = inMenu.FirstOrDefault(m => m.tool == _tool);
         var content = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         content.Children.Add(Ui.Icon(active.icon ?? Icons.Shapes));
@@ -273,10 +273,10 @@ sealed partial class EditorView
     {
         bool close = AppSettings.Current.CerrarAlCopiar;
         // En el lugar este botón no se ve: la barra flotante tiene su «Copiar» (EditorView.PlaceBar.cs)
-        _copyLabel.Text = close ? "Copiar y cerrar" : "Copiar";
+        _copyLabel.Text = close ? T.Actual.BarraCopiarCerrar : T.Actual.BarraCopiar;
         _copyButton.ToolTip = close
-            ? "Copiar y cerrar (Ctrl+C, Ctrl+Enter o clic derecho en la captura)"
-            : "Copiar (Ctrl+C o clic derecho en la captura; Ctrl+Enter copia y cierra)";
+            ? T.Actual.BarraCopiarCerrarTip
+            : T.Actual.BarraCopiarTip;
     }
 
     // ------------------------------------------------------------------ barra de estado
@@ -294,7 +294,7 @@ sealed partial class EditorView
         left.Children.Add(_status);
 
         var hints = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        foreach (var (key, text) in new[] { ("Ctrl+Z", "Deshacer"), ("Tab", "Herramienta anterior"), ("Espacio", "Herramientas"), ("− +", "Grosor"), ("Supr", "Borrar selección") })
+        foreach (var (key, text) in new[] { ("Ctrl+Z", T.Actual.BarraAyudaDeshacer), ("Tab", T.Actual.BarraAyudaAnterior), (T.Actual.ComunTeclaEspacio, T.Actual.BarraAyudaHerramientas), ("− +", T.Actual.BarraAyudaGrosor), (T.Actual.ComunTeclaSupr, T.Actual.BarraAyudaBorrar) })
         {
             hints.Children.Add(Ui.Keycap(key));
             var t = new TextBlock { Text = text, Margin = new Thickness(6, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center };
@@ -303,17 +303,17 @@ sealed partial class EditorView
         }
 
         var zoom = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        zoom.Children.Add(Ui.Btn("−", "Alejar (Ctrl+−)", () => StepZoom(-1), style: "EstiloPlano"));
+        zoom.Children.Add(Ui.Btn("−", T.Actual.BarraAlejarTip, () => StepZoom(-1), style: "EstiloPlano"));
         zoom.Children.Add(_zoomText);
-        zoom.Children.Add(Ui.Btn("+", "Acercar (Ctrl++)", () => StepZoom(1), style: "EstiloPlano"));
-        zoom.Children.Add(Ui.Btn("Ajustar", "Ajustar a la ventana (Ctrl+0)", FitZoom, style: "EstiloPlano"));
-        zoom.Children.Add(Ui.Btn("1:1", "Tamaño real", () => SetZoom(1 / DpiScale()), style: "EstiloPlano"));
-        var settings = Ui.IconBtn(Icons.Settings, "Ajustes", () => SettingsWindow.Show(_owner.Window));
+        zoom.Children.Add(Ui.Btn("+", T.Actual.BarraAcercarTip, () => StepZoom(1), style: "EstiloPlano"));
+        zoom.Children.Add(Ui.Btn(T.Actual.BarraAjustar, T.Actual.BarraAjustarTip, FitZoom, style: "EstiloPlano"));
+        zoom.Children.Add(Ui.Btn("1:1", T.Actual.BarraTamanoReal, () => SetZoom(1 / DpiScale()), style: "EstiloPlano"));
+        var settings = Ui.IconBtn(Icons.Settings, T.Actual.BarraAjustes, () => SettingsWindow.Show(_owner.Window));
         settings.Width = settings.Height = 28;
         settings.Margin = new Thickness(6, 0, 0, 0);
         zoom.Children.Add(settings);
 
-        _uncropButton = Ui.Btn("Quitar recorte", "Volver a la captura completa (se puede deshacer)", RemoveCrop, Icons.Crop, "EstiloPlano");
+        _uncropButton = Ui.Btn(T.Actual.BarraQuitarRecorte, T.Actual.BarraQuitarRecorteTip, RemoveCrop, Icons.Crop, "EstiloPlano");
         _uncropButton.Margin = new Thickness(0, 0, 8, 0);
         _uncropButton.Visibility = IsCropped ? Visibility.Visible : Visibility.Collapsed;
         zoom.Children.Insert(0, _uncropButton);

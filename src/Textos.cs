@@ -207,6 +207,82 @@ interface ITextos
     string NovedadesGlobo(string version);
     string NovedadesGloboTexto { get; }
 
+    // ---- Barra
+    string BarraSeleccionar { get; }
+    string BarraSeleccionarAyuda { get; }
+    string BarraLapiz { get; }
+    string BarraFlecha { get; }
+    string BarraFlechaAyuda { get; }
+    string BarraResaltador { get; }
+    string BarraLinea { get; }
+    string BarraLineaAyuda { get; }
+    string BarraRectangulo { get; }
+    string BarraRectanguloAyuda { get; }
+    string BarraOvalo { get; }
+    string BarraOvaloAyuda { get; }
+    string BarraTexto { get; }
+    string BarraBorrador { get; }
+    string BarraBorradorAyuda { get; }
+    string BarraRecortar { get; }
+    string BarraRecortarAyuda { get; }
+    string BarraPasarAOtras { get; }
+    string BarraRestablecer { get; }
+    string BarraRestablecerTip { get; }
+    string BarraArrastrarTip { get; }
+    string BarraColorRojo { get; }
+    string BarraColorAmarillo { get; }
+    string BarraColorVerde { get; }
+    string BarraColorAzul { get; }
+    string BarraColorMorado { get; }
+    string BarraColorNaranja { get; }
+    string BarraColorNegro { get; }
+    string BarraColorBlanco { get; }
+    string BarraGrosorTip(string nombre, double size);
+    string BarraDeshacerTip { get; }
+    string BarraRehacerTip { get; }
+    string BarraQuitarAnotaciones { get; }
+    string BarraRecientesTip { get; }
+    string BarraRecientes { get; }
+    string BarraOtras { get; }
+    string BarraOtrasMenuTip { get; }
+    string BarraTextoConFondo { get; }
+    string BarraTextoConFondoTip { get; }
+    string BarraTextoConFondoMin { get; }
+    string BarraOrdenarAyuda { get; }
+    string BarraOtrasTip(string lista);
+    string BarraCopiarCerrar { get; }
+    string BarraCopiar { get; }
+    string BarraCopiarCerrarTip { get; }
+    string BarraCopiarTip { get; }
+    string BarraAyudaDeshacer { get; }
+    string BarraAyudaAnterior { get; }
+    string BarraAyudaHerramientas { get; }
+    string BarraAyudaGrosor { get; }
+    string BarraAyudaBorrar { get; }
+    string BarraAlejarTip { get; }
+    string BarraAcercarTip { get; }
+    string BarraAjustar { get; }
+    string BarraAjustarTip { get; }
+    string BarraTamanoReal { get; }
+    string BarraAjustes { get; }
+    string BarraQuitarRecorte { get; }
+    string BarraQuitarRecorteTip { get; }
+
+    // ---- Lugar
+    string LugarMoverTip { get; }
+    string LugarVolverTip { get; }
+    string LugarZoom(int pct);
+    string LugarMas { get; }
+    string LugarCopiarTip { get; }
+    string LugarCerrarTip { get; }
+    string LugarAbrirPestana { get; }
+    string LugarGuardarComo { get; }
+    string LugarColor { get; }
+    string LugarColorTip(string nombre);
+    string LugarColorNombre(string nombre);
+    string LugarGrosorTip(double size);
+    string LugarGrosorNombre(double size);
+
     // ---- Fechas
     string FechaLarga(DateTime t);
     string FechaCorta(DateTime t);

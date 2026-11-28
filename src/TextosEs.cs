@@ -204,6 +204,82 @@ sealed class TextosEs : ITextos
     public string NovedadesGlobo(string version) => $"Popete se actualizó a la versión {version}";
     public string NovedadesGloboTexto => "Haz clic aquí para ver las novedades. También están en Ajustes › Acerca de.";
 
+    // ---- Barra
+    public string BarraSeleccionar => "Seleccionar";
+    public string BarraSeleccionarAyuda => "clic en un trazo para cambiarle color o grosor; Supr lo borra";
+    public string BarraLapiz => "Lápiz";
+    public string BarraFlecha => "Flecha";
+    public string BarraFlechaAyuda => "sigue el mouse; casi recta se endereza; Shift: recta a 45°";
+    public string BarraResaltador => "Resaltador";
+    public string BarraLinea => "Línea";
+    public string BarraLineaAyuda => "Shift: a 45°";
+    public string BarraRectangulo => "Rectángulo";
+    public string BarraRectanguloAyuda => "Shift: cuadrado";
+    public string BarraOvalo => "Óvalo";
+    public string BarraOvaloAyuda => "Shift: círculo";
+    public string BarraTexto => "Texto";
+    public string BarraBorrador => "Borrador";
+    public string BarraBorradorAyuda => "borra trazos completos";
+    public string BarraRecortar => "Recortar";
+    public string BarraRecortarAyuda => "arrastra los bordes de la captura; Enter o volver a tocarla aplica, Esc cancela";
+    public string BarraPasarAOtras => "Pasar a Otras herramientas";
+    public string BarraRestablecer => "Restablecer la barra";
+    public string BarraRestablecerTip => "Selección, lápiz, flecha, otras, borrador y recortar";
+    public string BarraArrastrarTip => "\nArrastra para cambiarla de lugar · clic derecho: pasarla a Otras herramientas";
+    public string BarraColorRojo => "Rojo";
+    public string BarraColorAmarillo => "Amarillo";
+    public string BarraColorVerde => "Verde";
+    public string BarraColorAzul => "Azul";
+    public string BarraColorMorado => "Morado";
+    public string BarraColorNaranja => "Naranja";
+    public string BarraColorNegro => "Negro";
+    public string BarraColorBlanco => "Blanco";
+    public string BarraGrosorTip(string nombre, double size) => $"{nombre}: {size} px (− y + cambian el grosor)";
+    public string BarraDeshacerTip => "Deshacer (Ctrl+Z)";
+    public string BarraRehacerTip => "Rehacer (Ctrl+Y)";
+    public string BarraQuitarAnotaciones => "Quitar todas las anotaciones";
+    public string BarraRecientesTip => "Capturas recientes (Ctrl+H)";
+    public string BarraRecientes => "Capturas recientes";
+    public string BarraOtras => "Otras herramientas";
+    public string BarraOtrasMenuTip => "Clic derecho: ponerla en la barra";
+    public string BarraTextoConFondo => "Texto con fondo";
+    public string BarraTextoConFondoTip => "Para los textos nuevos y los textos seleccionados";
+    public string BarraTextoConFondoMin => "texto con fondo";
+    public string BarraOrdenarAyuda => "Arrastra los botones de la barra para ordenarlos.\nClic derecho en una herramienta: pasarla a la barra o al menú.";
+    public string BarraOtrasTip(string lista) => $"Otras herramientas: {lista}\nArrastra para cambiarlo de lugar";
+    public string BarraCopiarCerrar => "Copiar y cerrar";
+    public string BarraCopiar => "Copiar";
+    public string BarraCopiarCerrarTip => "Copiar y cerrar (Ctrl+C, Ctrl+Enter o clic derecho en la captura)";
+    public string BarraCopiarTip => "Copiar (Ctrl+C o clic derecho en la captura; Ctrl+Enter copia y cierra)";
+    public string BarraAyudaDeshacer => "Deshacer";
+    public string BarraAyudaAnterior => "Herramienta anterior";
+    public string BarraAyudaHerramientas => "Herramientas";
+    public string BarraAyudaGrosor => "Grosor";
+    public string BarraAyudaBorrar => "Borrar selección";
+    public string BarraAlejarTip => "Alejar (Ctrl+−)";
+    public string BarraAcercarTip => "Acercar (Ctrl++)";
+    public string BarraAjustar => "Ajustar";
+    public string BarraAjustarTip => "Ajustar a la ventana (Ctrl+0)";
+    public string BarraTamanoReal => "Tamaño real";
+    public string BarraAjustes => "Ajustes";
+    public string BarraQuitarRecorte => "Quitar recorte";
+    public string BarraQuitarRecorteTip => "Volver a la captura completa (se puede deshacer)";
+
+    // ---- Lugar
+    public string LugarMoverTip => "Arrastra para mover la barra";
+    public string LugarVolverTip => "Volver al tamaño real, en su lugar (Ctrl+0)";
+    public string LugarZoom(int pct) => $"{pct} %";
+    public string LugarMas => "Más opciones";
+    public string LugarCopiarTip => "Copiar y cerrar (Ctrl+Enter, clic derecho en la captura o clic fuera)";
+    public string LugarCerrarTip => "Cerrar sin copiar (Esc)";
+    public string LugarAbrirPestana => "Abrir en pestaña";
+    public string LugarGuardarComo => "Guardar como…";
+    public string LugarColor => "Color";
+    public string LugarColorTip(string nombre) => $"{nombre} (clic para ver todos los colores)";
+    public string LugarColorNombre(string nombre) => $"Color: {nombre}";
+    public string LugarGrosorTip(double size) => $"Grosor: {size} px (clic para ver los tres; teclas − y +)";
+    public string LugarGrosorNombre(double size) => $"Grosor: {size} px";
+
     // ---- Fechas
     static readonly System.Globalization.CultureInfo Cult = new System.Globalization.CultureInfo("es");
     public string FechaLarga(DateTime t)

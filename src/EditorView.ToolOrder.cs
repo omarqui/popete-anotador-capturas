@@ -10,20 +10,52 @@
 // ----------------------------------------------------------------------------
 sealed partial class EditorView
 {
-    /// <summary>Todas las herramientas, en el orden en que aparecen en el menú "Otras".</summary>
-    static readonly (Tool tool, string icon, string name, string key, string tip)[] AllTools =
+    /// <summary>Las herramientas, en el orden en que aparecen en el menú "Otras": herramienta, ícono y letra (no cambian con el idioma).</summary>
+    static readonly (Tool tool, string icon, string key)[] ToolTable =
     {
-        (Tool.Select, Icons.Select, "Seleccionar", "V", "clic en un trazo para cambiarle color o grosor; Supr lo borra"),
-        (Tool.Pen, Icons.Pen, "Lápiz", "P", null),
-        (Tool.Arrow, Icons.Arrow, "Flecha", "A", "sigue el mouse; casi recta se endereza; Shift: recta a 45°"),
-        (Tool.Highlighter, Icons.Highlighter, "Resaltador", "H", null),
-        (Tool.Line, Icons.Line, "Línea", "L", "Shift: a 45°"),
-        (Tool.Rectangle, Icons.Rectangle, "Rectángulo", "R", "Shift: cuadrado"),
-        (Tool.Ellipse, Icons.Ellipse, "Óvalo", "O", "Shift: círculo"),
-        (Tool.Text, Icons.Text, "Texto", "T", null),
-        (Tool.Eraser, Icons.Eraser, "Borrador", "E", "borra trazos completos"),
-        (Tool.Crop, Icons.Crop, "Recortar", "C", "arrastra los bordes de la captura; Enter o volver a tocarla aplica, Esc cancela"),
+        (Tool.Select, Icons.Select, "V"),
+        (Tool.Pen, Icons.Pen, "P"),
+        (Tool.Arrow, Icons.Arrow, "A"),
+        (Tool.Highlighter, Icons.Highlighter, "H"),
+        (Tool.Line, Icons.Line, "L"),
+        (Tool.Rectangle, Icons.Rectangle, "R"),
+        (Tool.Ellipse, Icons.Ellipse, "O"),
+        (Tool.Text, Icons.Text, "T"),
+        (Tool.Eraser, Icons.Eraser, "E"),
+        (Tool.Crop, Icons.Crop, "C"),
     };
+
+    /// <summary>Nombre de la herramienta en el idioma actual (se lee al usarlo).</summary>
+    static string ToolName(Tool t) => t switch
+    {
+        Tool.Select => T.Actual.BarraSeleccionar,
+        Tool.Pen => T.Actual.BarraLapiz,
+        Tool.Arrow => T.Actual.BarraFlecha,
+        Tool.Highlighter => T.Actual.BarraResaltador,
+        Tool.Line => T.Actual.BarraLinea,
+        Tool.Rectangle => T.Actual.BarraRectangulo,
+        Tool.Ellipse => T.Actual.BarraOvalo,
+        Tool.Text => T.Actual.BarraTexto,
+        Tool.Eraser => T.Actual.BarraBorrador,
+        _ => T.Actual.BarraRecortar,
+    };
+
+    /// <summary>Ayuda de la herramienta en el idioma actual, o null si no tiene.</summary>
+    static string ToolHelp(Tool t) => t switch
+    {
+        Tool.Select => T.Actual.BarraSeleccionarAyuda,
+        Tool.Arrow => T.Actual.BarraFlechaAyuda,
+        Tool.Line => T.Actual.BarraLineaAyuda,
+        Tool.Rectangle => T.Actual.BarraRectanguloAyuda,
+        Tool.Ellipse => T.Actual.BarraOvaloAyuda,
+        Tool.Eraser => T.Actual.BarraBorradorAyuda,
+        Tool.Crop => T.Actual.BarraRecortarAyuda,
+        _ => null,
+    };
+
+    /// <summary>Todas las herramientas con nombre y ayuda del idioma actual (se arma al usarla, así sigue al idioma).</summary>
+    static (Tool tool, string icon, string name, string key, string tip)[] AllTools =>
+        ToolTable.Select(a => (a.tool, a.icon, ToolName(a.tool), a.key, ToolHelp(a.tool))).ToArray();
 
     /// <summary>Lugar del botón "Otras herramientas" en la barra (siempre está).</summary>
     const string MoreSlot = "Otras";
@@ -96,7 +128,7 @@ sealed partial class EditorView
     {
         var info = AllTools.First(a => a.tool == t);
         var name = $"{info.name} ({ToolKeysText(t)})" + (info.tip != null ? " — " + info.tip : "");
-        b.ToolTip = name + "\nArrastra para cambiarla de lugar · clic derecho: pasarla a Otras herramientas";
+        b.ToolTip = name + T.Actual.BarraArrastrarTip;
         System.Windows.Automation.AutomationProperties.SetName(b, name);
     }
 
@@ -123,11 +155,11 @@ sealed partial class EditorView
         var menu = new ContextMenu();
         if (tool is Tool t)
         {
-            var toMenu = new MenuItem { Header = "Pasar a Otras herramientas" };
+            var toMenu = new MenuItem { Header = T.Actual.BarraPasarAOtras };
             toMenu.Click += (s, e) => MoveToMenu(t);
             menu.Items.Add(toMenu);
         }
-        var reset = new MenuItem { Header = "Restablecer la barra", ToolTip = "Selección, lápiz, flecha, otras, borrador y recortar" };
+        var reset = new MenuItem { Header = T.Actual.BarraRestablecer, ToolTip = T.Actual.BarraRestablecerTip };
         reset.Click += (s, e) => SaveBar(null);
         menu.Items.Add(reset);
         return menu;

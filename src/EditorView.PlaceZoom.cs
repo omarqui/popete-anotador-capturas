@@ -78,7 +78,7 @@ sealed partial class EditorView
 
         if (_placeZoomButton != null)
         {
-            _placeZoomButton.Content = $"{Math.Round(_placeZoom * 100)} %";
+            _placeZoomButton.Content = T.Actual.LugarZoom((int)Math.Round(_placeZoom * 100));
             _placeZoomButton.Visibility = PlaceZoomed ? Visibility.Visible : Visibility.Collapsed;
         }
     }

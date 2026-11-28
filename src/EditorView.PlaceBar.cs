@@ -137,7 +137,7 @@ sealed partial class EditorView
         _placeSizeButton.Margin = new Thickness(4, 0, 0, 0);
         _placeSizeButton.Click += (s, e) => TogglePicker(colors: false);
         var sizes = new List<UIElement>();
-        string[] names = { "Fino", "Medio", "Grueso" };
+        string[] names = { T.Actual.AjustesGrosorFino, T.Actual.AjustesGrosorMedio, T.Actual.AjustesGrosorGrueso };
         for (int i = 0; i < SizePresets.Length; i++)
         {
             double size = SizePresets[i];
@@ -147,7 +147,7 @@ sealed partial class EditorView
                 Path = new PropertyPath(System.Windows.Documents.TextElement.ForegroundProperty),
                 RelativeSource = System.Windows.Data.RelativeSource.Self,
             });
-            var tip = $"{names[i]}: {size} px (− y + cambian el grosor)";
+            var tip = T.Actual.BarraGrosorTip(names[i], size);
             var b = new ToggleButton { Content = dot, ToolTip = tip };
             System.Windows.Automation.AutomationProperties.SetName(b, tip);
             b.SetResourceReference(StyleProperty, "EstiloSegmento");
@@ -163,27 +163,27 @@ sealed partial class EditorView
         RefreshSizes();
 
         _placeRow.Children.Add(PlaceDivider());
-        _placeRow.Children.Add(PlaceIconBtn(Icons.Undo, "Deshacer (Ctrl+Z)", Undo));
-        _placeRow.Children.Add(PlaceIconBtn(Icons.Redo, "Rehacer (Ctrl+Y)", Redo));
+        _placeRow.Children.Add(PlaceIconBtn(Icons.Undo, T.Actual.BarraDeshacerTip, Undo));
+        _placeRow.Children.Add(PlaceIconBtn(Icons.Redo, T.Actual.BarraRehacerTip, Redo));
         _placeRow.Children.Add(PlaceDivider());
         _placeRow.Children.Add(_placeIdeasSlot = new Border { VerticalAlignment = VerticalAlignment.Center });
 
         // Solo con zoom: dice cuánto y devuelve la captura a su lugar (EditorView.PlaceZoom.cs)
-        _placeZoomButton = Ui.Btn("100 %", "Volver al tamaño real, en su lugar (Ctrl+0)", FitZoom, style: "EstiloPlano");
+        _placeZoomButton = Ui.Btn(T.Actual.LugarZoom(100), T.Actual.LugarVolverTip, FitZoom, style: "EstiloPlano");
         _placeZoomButton.Margin = new Thickness(0, 0, 4, 0);
         _placeZoomButton.Visibility = Visibility.Collapsed;
         _placeRow.Children.Add(_placeZoomButton);
 
-        var more = PlaceIconBtn(Icons.More, "Más opciones", null);
+        var more = PlaceIconBtn(Icons.More, T.Actual.LugarMas, null);
         more.Click += (s, e) => ShowPlaceMenu(more);
         _placeRow.Children.Add(more);
 
         // Copia y cierra siempre (como el clic derecho y el clic fuera); Ctrl+C sigue el ajuste
-        var copy = Ui.Btn("Copiar", "Copiar y cerrar (Ctrl+Enter, clic derecho en la captura o clic fuera)",
+        var copy = Ui.Btn(T.Actual.BarraCopiar, T.Actual.LugarCopiarTip,
             () => CopyAndMaybeClose(), Icons.Copy, "EstiloPrimario");
         copy.Margin = new Thickness(4, 0, 2, 0);
         _placeRow.Children.Add(copy);
-        _placeRow.Children.Add(PlaceIconBtn(Icons.Close, "Cerrar sin copiar (Esc)", Dismiss));
+        _placeRow.Children.Add(PlaceIconBtn(Icons.Close, T.Actual.LugarCerrarTip, Dismiss));
 
         // Avisos: solo mientras _status dice algo, del ancho de la fila (así el texto se recorta)
         _placeMessage = new Border { Padding = new Thickness(12, 4, 12, 5), BorderThickness = new Thickness(0, 1, 0, 0) };
@@ -231,7 +231,7 @@ sealed partial class EditorView
             Width = 18,
             Background = Brushes.Transparent, // para recibir el ratón en toda su altura
             Cursor = Cursors.SizeAll,
-            ToolTip = "Arrastra para mover la barra",
+            ToolTip = T.Actual.LugarMoverTip,
             Margin = new Thickness(0, 0, 2, 0),
         };
         grip.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "TextoSecundario");
@@ -306,13 +306,13 @@ sealed partial class EditorView
             menu.Items.Add(item);
             return item;
         }
-        Item(Icons.Link, "Abrir en pestaña", "", () => _owner.OpenInTab(this));
-        Item(Icons.Save, "Guardar como…", "Ctrl+S", Save);
-        if (IsCropped) Item(Icons.Crop, "Quitar recorte", "", RemoveCrop);
+        Item(Icons.Link, T.Actual.LugarAbrirPestana, "", () => _owner.OpenInTab(this));
+        Item(Icons.Save, T.Actual.LugarGuardarComo, "Ctrl+S", Save);
+        if (IsCropped) Item(Icons.Crop, T.Actual.BarraQuitarRecorte, "", RemoveCrop);
         menu.Items.Add(MenuSeparator());
-        Item(Icons.Trash, "Quitar todas las anotaciones", "", ClearAll);
+        Item(Icons.Trash, T.Actual.BarraQuitarAnotaciones, "", ClearAll);
         menu.Items.Add(MenuSeparator());
-        Item(Icons.Settings, "Ajustes", "Ctrl+,", () => SettingsWindow.Show(_owner.Window));
+        Item(Icons.Settings, T.Actual.BarraAjustes, "Ctrl+,", () => SettingsWindow.Show(_owner.Window));
         menu.IsOpen = true;
     }
 
@@ -348,14 +348,14 @@ sealed partial class EditorView
         _placeColorDot.Fill = new SolidColorBrush(current);
         var others = Palette.Select(p => p.color).Where(c => c != current).ToArray();
         for (int i = 0; i < _placeColorMinis.Length; i++) _placeColorMinis[i].Fill = new SolidColorBrush(others[i]);
-        var name = Palette.FirstOrDefault(p => p.color == current).name ?? "Color";
-        _placeColorButton.ToolTip = $"{name} (clic para ver todos los colores)";
-        System.Windows.Automation.AutomationProperties.SetName(_placeColorButton, $"Color: {name}");
+        var name = Palette.FirstOrDefault(p => p.color == current).name ?? T.Actual.LugarColor;
+        _placeColorButton.ToolTip = T.Actual.LugarColorTip(name);
+        System.Windows.Automation.AutomationProperties.SetName(_placeColorButton, T.Actual.LugarColorNombre(name));
         // El actual con el color del ícono; los otros dos, tenues
         double dot = DotFor(_size);
         foreach (var d in _placeSizeDots) d.Opacity = d.Width == dot ? 1 : 0.3;
-        _placeSizeButton.ToolTip = $"Grosor: {_size} px (clic para ver los tres; teclas − y +)";
-        System.Windows.Automation.AutomationProperties.SetName(_placeSizeButton, $"Grosor: {_size} px");
+        _placeSizeButton.ToolTip = T.Actual.LugarGrosorTip(_size);
+        System.Windows.Automation.AutomationProperties.SetName(_placeSizeButton, T.Actual.LugarGrosorNombre(_size));
     }
 
     /// <summary>El punto que representa un grosor en la barra (como los tres de la pestaña).</summary>
