@@ -24,4 +24,12 @@ public class AppSettingsTests
         Assert.Equal(ModoTrabajo.Pestanas, s.ModoTrabajo);
         Assert.Contains("\"ModoDeTrabajo\"", JsonSerializer.Serialize(s, Options));
     }
+
+    [Fact]
+    public void Sin_Idioma_en_el_archivo_es_null()
+        => Assert.Null(Read("{}").Idioma);
+
+    [Fact]
+    public void El_Idioma_guardado_se_lee()
+        => Assert.Equal(ModoIdioma.Ingles, Read("{\"Idioma\":\"Ingles\"}").Idioma);
 }

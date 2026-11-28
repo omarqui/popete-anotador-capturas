@@ -6,10 +6,16 @@ enum ModoTema { Sistema, Claro, Oscuro }
 /// <summary>Pestanas: Win+Shift+S es de Recortes y la captura abre en una pestaña. EnElLugar: Popete captura y se anota sobre la pantalla.</summary>
 enum ModoTrabajo { Pestanas, EnElLugar }
 
+/// <summary>Idioma de la interfaz. Sistema sigue al de Windows.</summary>
+enum ModoIdioma { Sistema, Espanol, Ingles }
+
 sealed class AppSettings
 {
     /// <summary>Tema de la interfaz. "Sistema" sigue al de Windows.</summary>
     public ModoTema Tema { get; set; } = ModoTema.Sistema;
+
+    /// <summary>Idioma de la interfaz. null solo si falta en el archivo (Program.Main lo normaliza con Idiomas.Inicial).</summary>
+    public ModoIdioma? Idioma { get; set; }
 
     /// <summary>Cuántas capturas conservar en el historial; las más viejas se eliminan solas. 0 = sin límite.</summary>
     public int MaxCapturas { get; set; } = 50;
