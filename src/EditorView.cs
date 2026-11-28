@@ -515,12 +515,12 @@ sealed partial class EditorView : UserControl
             History.SaveMeta(_session);
 
             _pendingSave = false;
-            ShowSaved($"Guardado en historial {DateTime.Now:HH:mm:ss}", true);
+            ShowSaved(T.Actual.EditorGuardado(DateTime.Now), true);
             Saved?.Invoke();
         }
         catch (Exception ex)
         {
-            ShowSaved("Error al guardar: " + ex.Message, false);
+            ShowSaved(T.Actual.EditorErrorGuardar(ex.Message), false);
         }
     }
 
@@ -571,8 +571,8 @@ sealed partial class EditorView : UserControl
         if (strokes.Count == 0 && elements.Count == 0) return;
 
         int count = strokes.Count + elements.Count;
-        var title = count == 1 ? "¿Quitar la anotación?" : $"¿Quitar las {count} anotaciones?";
-        bool confirmed = ConfirmDialog.Ask(_owner.Window, title, "Se borran todos los trazos y textos de esta captura. Se puede deshacer con Ctrl+Z.", "Quitar");
+        var title = T.Actual.EditorQuitarTitulo(count);
+        bool confirmed = ConfirmDialog.Ask(_owner.Window, title, T.Actual.EditorQuitarTexto, T.Actual.EditorQuitar);
         // Al cerrarse el diálogo el foco vuelve a la ventana, no siempre al editor (sobre todo desde el
         // menú «⋯» en el lugar): sin esto, Ctrl+Z no llegaba y lo borrado parecía no poder recuperarse
         Dispatcher.InvokeAsync(() => { if (_owner.Window.IsActive && !IsKeyboardFocusWithin) Focus(); }, DispatcherPriority.Input);
@@ -583,7 +583,7 @@ sealed partial class EditorView : UserControl
         _textLayer.Children.Clear();
         _suppress = false;
         PushUndo(new ClearAllChange(_ink.Strokes, strokes, _textLayer, elements));
-        _status.Text = count == 1 ? "Se quitó la anotación · Ctrl+Z la recupera" : $"Se quitaron {count} anotaciones · Ctrl+Z las recupera";
+        _status.Text = T.Actual.EditorQuitado(count);
     }
 
     // ------------------------------------------------------------------ zoom
@@ -603,7 +603,7 @@ sealed partial class EditorView : UserControl
         z = Math.Clamp(z, 0.05, 8);
         _zoom.ScaleX = _zoom.ScaleY = z;
         double real = z * DpiScale();
-        _zoomText.Text = $"{Math.Round(real * 100)}%";
+        _zoomText.Text = T.Actual.EditorZoom(Math.Round(real * 100));
         // Suavizar al agrandar deja borrosos el texto y los bordes de 1 px de una captura
         // En el lugar, a 100 % justo, también: es la pantalla tal cual
         RenderOptions.SetBitmapScalingMode(_imageCtl,

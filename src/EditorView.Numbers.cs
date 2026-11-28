@@ -171,7 +171,7 @@ sealed partial class EditorView
             if (Ideas.HasText(idea)) AddIdeaMark(center, r);
             badge.ToolTip = Ideas.HasText(idea)
                 ? idea
-                : "Clic para escribir su idea · arrastra para mover el número · doble clic: volver a su lugar";
+                : T.Actual.IdeasNumeroTip;
             badge.MouseLeftButtonDown += (s, e) => NumberDown(badge, target, e);
             badge.MouseMove += (s, e) => NumberMove(e);
             badge.MouseLeftButtonUp += (s, e) => NumberUp(e);

@@ -264,6 +264,7 @@ sealed class TextosEn : ITextos
     public string BarraAjustes => "Settings";
     public string BarraQuitarRecorte => "Remove crop";
     public string BarraQuitarRecorteTip => "Back to the full capture (can be undone)";
+    public string BarraIdeas(int n) => n == 1 ? "1 note" : $"{n} notes";
 
     // ---- Lugar
     public string LugarMoverTip => "Drag to move the toolbar";
@@ -279,6 +280,92 @@ sealed class TextosEn : ITextos
     public string LugarColorNombre(string nombre) => $"Color: {nombre}";
     public string LugarGrosorTip(double size) => $"Thickness: {size} px (click to see all three; keys − and +)";
     public string LugarGrosorNombre(double size) => $"Thickness: {size} px";
+    public string LugarTitulo(string app) => $"{app} — in-place capture";
+    public string LugarElegirTitulo(string app) => $"{app} — pick the capture";
+
+    // ---- Pestañas
+    public string PestanasNoSePudoAbrir => "Couldn't open the capture";
+    public string PestanasYaNoEsta => "It's no longer in history.";
+    public string PestanasTitulo(string app, DateTime creada, int pestanas) => $"{app} — capture from {FechaCorta(creada)}" + (pestanas > 1 ? $" ({pestanas} tabs)" : "");
+    public string PestanasCerrarTip => "Close (Ctrl+W)";
+    public string PestanasCerrarOtras => "Close others";
+    public string PestanasCerrarDerecha => "Close tabs to the right";
+    public string PestanasCerrarTodas => "Close all";
+    public string PestanasMostrarExplorador => "Show in File Explorer";
+    public string PestanasEliminarHistorial => "Delete from history…";
+    public string PestanasEliminarTexto => "The tab is closed and the capture is removed from history along with its annotations. This can't be undone.";
+    public string PestanasMinimizar => "Minimize";
+    public string PestanasMaximizar => "Maximize";
+    public string PestanasRestaurar => "Restore";
+
+    // ---- Recientes
+    public string RecientesTitulo => "Recent captures";
+    public string RecientesOcultarTip => "Hide (Ctrl+H)";
+    public string RecientesConservarTip => "How many captures are kept; the oldest are deleted automatically";
+    public string RecientesEliminarTodas => "Delete all";
+    public string RecientesEliminarTodasTip => "Delete from history every capture that isn't open";
+    public string RecientesVacio => "No other captures in history yet.";
+    public string RecientesEsta => "This capture";
+    public string RecientesFecha(DateTime t, bool abierta) => $"{FechaDiaHora(t)}{(abierta ? " · open" : "")}";
+    public string RecientesEsLaActual => "This is the capture you're editing";
+    public string RecientesAbrirEsta => "Open this capture";
+    public string RecientesEliminarTitulo(int n) => n == 1 ? "Delete 1 capture?" : $"Delete {n} captures?";
+    public string RecientesEliminarTexto => "They're removed from history along with their annotations, and this can't be undone. Open ones are kept.";
+    public string RecientesFallaron(int n) => $"Couldn't delete {n} captures.";
+    public string RecientesConservarUltimas(int n) => $"Keep the last {n} ▾";
+    public string RecientesConservarTodas => "Keep all ▾";
+    public string RecientesOpcion(int n) => n > 0 ? $"The last {n}" : "All (no limit)";
+
+    // ---- Editor
+    public string EditorGuardado(DateTime t) => $"Saved to history {t:HH:mm:ss}";
+    public string EditorErrorGuardar(string motivo) => "Couldn't save: " + motivo;
+    public string EditorQuitarTitulo(int n) => n == 1 ? "Remove the annotation?" : $"Remove {n} annotations?";
+    public string EditorQuitarTexto => "All strokes and text on this capture are deleted. Ctrl+Z undoes it.";
+    public string EditorQuitar => "Remove";
+    public string EditorQuitado(int n) => n == 1 ? "Annotation removed · Ctrl+Z brings it back" : $"{n} annotations removed · Ctrl+Z brings them back";
+    public string EditorRecorteAyuda => "Drag the edges or corners · Enter applies · Esc cancels";
+    public string EditorSueltaAqui => "Drop to open the image here";
+    public string EditorSueltaPestana => "Drop to open the image in another tab";
+    public string EditorNoSePudoAbrirImagen => "Couldn't open that image.";
+    public string EditorPx(double size) => $"{size} px";
+    public string EditorZoom(double pct) => $"{pct}%";
+    public string EditorNoPortapapeles => "Couldn't access the clipboard. Try again.";
+    public string EditorCopiadaConIdeas => "✓ Image and notes copied (in Claude Code: Ctrl+V pastes the notes and Alt+V the image)";
+    public string EditorCopiada => "✓ Annotated image copied to the clipboard";
+    public string EditorGuardadoEn(string ruta) => $"✓ Saved to {ruta}";
+    public string EditorFiltroGuardar => "PNG image (*.png)|*.png|JPEG image (*.jpg)|*.jpg";
+    public string EditorNoSePudoGuardar => "Couldn't save";
+
+    // ---- Ideas
+    public string IdeasTitulo => "Note";
+    public string IdeasCerrarTip => "Close (what you typed is kept)";
+    public string IdeasQuitarTip => "Remove the note (Ctrl+Z brings it back)";
+    public string IdeasArrastrarTip => "Drag to move it";
+    public string IdeasGuia => "What do you want to say about this number…";
+    public string IdeasAtajos => "Enter saves · Shift+Enter, new line · Esc closes";
+    public string IdeasCampoTip => "Not shown in the image: it's copied along with it";
+    public string IdeasBotonTip => "This capture's notes: jump to one or copy the text";
+    public string IdeasCopiarTexto => "Copy text";
+    public string IdeasCopiarTextoTip => "Only the text of the notes, with the heading from Settings";
+    public string IdeasCopiadas => "✓ Notes copied to the clipboard";
+    public string IdeasFantasmaTip => "Click to write its note · no note, no number";
+    public string IdeasNumeroTip => "Click to write its note · drag to move the number · double-click: back in place";
+
+    // ---- Buzón
+    public string BuzonTitulo(string app) => $"Send a suggestion — {app}";
+    public string BuzonIntro => "GitHub opens with your suggestion already written: review it and click “Submit new issue”. You need a GitHub account. Suggestions are public.";
+    public string BuzonCopiarCaptura => "Copy the latest capture to paste it into GitHub with Ctrl+V (it will be public)";
+    public string BuzonSinCapturas => "No captures in history yet";
+    public string BuzonTituloCampo => "Title";
+    public string BuzonTextoCampo => "What would you like Popete to change or have?";
+    public string BuzonAbrirGitHub => "Open in GitHub";
+    public string BuzonAbrirGitHubTip => "Opens the issue in your browser so you can send it (Ctrl+Enter)";
+    public string BuzonNoSePudoCopiar => "Couldn't copy the capture";
+    public string BuzonNoSePudoCopiarTexto => "The suggestion still opens; you can attach the image by hand in GitHub.";
+    public string BuzonNoSePudoAbrirNavegador => "Couldn't open the browser";
+    public string BuzonSinInstalar => "not installed";
+    public string BuzonLineaCaptura => "**Capture:** (paste it here with Ctrl+V)";
+    public string BuzonCortado => "\n\n(The text was too long for the link and was cut off: keep writing here.)";
 
     // ---- Fechas
     static readonly System.Globalization.CultureInfo Cult = new System.Globalization.CultureInfo("en");
@@ -296,6 +383,12 @@ sealed class TextosEn : ITextos
     {
         var s = t.ToString("dddd HH:mm", Cult);
         return s.Length == 0 ? s : char.ToUpper(s[0], Cult) + s[1..];
+    }
+    public string FechaDiaHora(DateTime t) => t.ToString("MM/dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+    public string FechaPestanaSemana(DateTime t)
+    {
+        var s = t.ToString("ddd", Cult).TrimEnd('.');
+        return (s.Length == 0 ? s : char.ToUpper(s[0], Cult) + s[1..]) + t.ToString(" HH:mm", Cult);
     }
 
     // ---- Diálogo

@@ -52,7 +52,7 @@ sealed partial class EditorShell : Window, IEditorHost
     {
         if (!File.Exists(s.OriginalPath))
         {
-            ConfirmDialog.Inform(_current, "No se pudo abrir la captura", "Ya no está en el historial.");
+            ConfirmDialog.Inform(_current, T.Actual.PestanasNoSePudoAbrir, T.Actual.PestanasYaNoEsta);
             return;
         }
         bool created = _current == null;
@@ -263,8 +263,7 @@ sealed partial class EditorShell : Window, IEditorHost
     {
         if (_selected == null) return;
         var m = _selected.Session.Meta;
-        Title = $"{AppInfo.Name} — captura del {m.Created:dd/MM/yyyy HH:mm}"
-            + (_tabs.Count > 1 ? $" ({_tabs.Count} pestañas)" : "");
+        Title = T.Actual.PestanasTitulo(AppInfo.Name, m.Created, _tabs.Count);
     }
 
     // ------------------------------------------------------------------ pestañas
@@ -316,7 +315,7 @@ sealed partial class EditorShell : Window, IEditorHost
             {
                 RemoveTab(tab);
                 SaveState();
-                ConfirmDialog.Inform(IsVisible ? this : null, "No se pudo abrir la captura", ex.Message);
+                ConfirmDialog.Inform(IsVisible ? this : null, T.Actual.PestanasNoSePudoAbrir, ex.Message);
                 return false;
             }
             if (tab.AutoClose) tab.View.EnableAutoClose();

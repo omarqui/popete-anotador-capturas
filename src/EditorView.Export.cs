@@ -81,12 +81,12 @@ sealed partial class EditorView
 
         if (!ClipboardHelper.SetPng(png.ToArray(), _session, text))
         {
-            _status.Text = "No se pudo acceder al portapapeles. Intenta de nuevo.";
+            _status.Text = T.Actual.EditorNoPortapapeles;
             return false;
         }
         _status.Text = text != null
-            ? "✓ Imagen e ideas copiadas (en Claude Code: Ctrl+V pega las ideas y Alt+V la imagen)"
-            : "✓ Imagen anotada copiada al portapapeles";
+            ? T.Actual.EditorCopiadaConIdeas
+            : T.Actual.EditorCopiada;
         FlashCopied();
         if (_pendingSave) SaveSession();
         return true;
@@ -140,7 +140,7 @@ sealed partial class EditorView
         CommitText();
         if (_cropMode) ConfirmCrop();
         var path = SaveImageAs(_owner.Window, Render());
-        if (path != null) _status.Text = $"✓ Guardado en {path}";
+        if (path != null) _status.Text = T.Actual.EditorGuardadoEn(path);
     }
 
     /// <summary>
@@ -151,8 +151,8 @@ sealed partial class EditorView
     {
         var dlg = new SaveFileDialog
         {
-            Filter = "Imagen PNG (*.png)|*.png|Imagen JPEG (*.jpg)|*.jpg",
-            FileName = $"Captura {DateTime.Now:yyyy-MM-dd HHmmss}.png",
+            Filter = T.Actual.EditorFiltroGuardar,
+            FileName = T.Actual.RapidoNombreArchivo(DateTime.Now),
             InitialDirectory = AppSettings.Current.CarpetaGuardarEfectiva,
         };
         if (dlg.ShowDialog(owner) != true) return null;
@@ -169,7 +169,7 @@ sealed partial class EditorView
         }
         catch (Exception ex)
         {
-            ConfirmDialog.Inform(owner, "No se pudo guardar", ex.Message);
+            ConfirmDialog.Inform(owner, T.Actual.EditorNoSePudoGuardar, ex.Message);
             return null;
         }
         return dlg.FileName;

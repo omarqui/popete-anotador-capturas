@@ -145,7 +145,7 @@ static class ScreenSnip
         public SnipWindow(MonitorInfo monitor)
         {
             Monitor = monitor;
-            Title = $"{AppInfo.Name} — elegir la captura";
+            Title = T.Actual.LugarElegirTitulo(AppInfo.Name);
             WindowStyle = WindowStyle.None;
             ResizeMode = ResizeMode.NoResize;
             ShowInTaskbar = false;

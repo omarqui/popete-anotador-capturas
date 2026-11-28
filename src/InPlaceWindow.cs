@@ -44,7 +44,7 @@ sealed class InPlaceWindow : Window, IEditorHost
     InPlaceWindow(Session session, MonitorInfo monitor, Int32Rect capturePx, IntPtr previousForeground)
     {
         _previous = previousForeground;
-        Title = $"{AppInfo.Name} — captura en el lugar";
+        Title = T.Actual.LugarTitulo(AppInfo.Name);
         Theme.Attach(this);
         WindowStyle = WindowStyle.None;
         AllowsTransparency = true;

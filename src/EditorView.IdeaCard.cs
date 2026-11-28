@@ -46,11 +46,11 @@ sealed partial class EditorView
         var color = NumberColorOf(target);
         var chip = NumberBadge(NumberShownFor(target), color, 10);
         chip.VerticalAlignment = VerticalAlignment.Center;
-        var title = new TextBlock { Text = "Idea", FontWeight = FontWeights.SemiBold, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        var title = new TextBlock { Text = T.Actual.IdeasTitulo, FontWeight = FontWeights.SemiBold, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         title.SetResourceReference(TextBlock.ForegroundProperty, "Texto");
         // La × cierra guardando lo escrito, como Enter; quitar la idea es la papelera
-        var close = Ui.IconBtn(Icons.Close, "Cerrar (lo escrito queda guardado)", CommitIdea);
-        var remove = Ui.IconBtn(Icons.Trash, "Quitar la idea (Ctrl+Z la devuelve)", RemoveIdea);
+        var close = Ui.IconBtn(Icons.Close, T.Actual.IdeasCerrarTip, CommitIdea);
+        var remove = Ui.IconBtn(Icons.Trash, T.Actual.IdeasQuitarTip, RemoveIdea);
         foreach (var b in new[] { close, remove })
         {
             b.Width = b.Height = 26;
@@ -58,7 +58,7 @@ sealed partial class EditorView
             DockPanel.SetDock(b, Dock.Right);
         }
         var header = new DockPanel { Background = Brushes.Transparent, Cursor = Cursors.SizeAll, Margin = new Thickness(10, 6, 4, 0) };
-        header.ToolTip = "Arrastra para moverla";
+        header.ToolTip = T.Actual.IdeasArrastrarTip;
         DockPanel.SetDock(chip, Dock.Left);
         header.Children.Add(chip);
         header.Children.Add(close);
@@ -76,7 +76,7 @@ sealed partial class EditorView
         box.SetResourceReference(TextBoxBase.CaretBrushProperty, "Texto");
         var hint = new TextBlock
         {
-            Text = "Qué quieres decir con este número…",
+            Text = T.Actual.IdeasGuia,
             FontSize = IdeaFontSize,
             Margin = new Thickness(12, 4, 12, 4),
             IsHitTestVisible = false,
@@ -90,7 +90,7 @@ sealed partial class EditorView
 
         var footer = new TextBlock
         {
-            Text = "Enter guarda · Shift+Enter, otra línea · Esc cierra",
+            Text = T.Actual.IdeasAtajos,
             FontSize = 11.5,
             Margin = new Thickness(12, 2, 12, 8),
         };

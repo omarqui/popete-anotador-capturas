@@ -175,7 +175,7 @@ sealed partial class EditorView
             Padding = new Thickness(5, 1, 5, 2),
             Child = new TextBlock
             {
-                Text = $"{_size} px",
+                Text = T.Actual.EditorPx(_size),
                 FontSize = 11,
                 FontWeight = FontWeights.SemiBold,
                 Foreground = PointerLight,

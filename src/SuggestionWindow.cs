@@ -29,7 +29,7 @@ sealed class SuggestionWindow : Window
 
     SuggestionWindow(Window owner)
     {
-        Title = $"Enviar una sugerencia — {AppInfo.Name}";
+        Title = T.Actual.BuzonTitulo(AppInfo.Name);
         Width = 520;
         SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize;
@@ -44,32 +44,31 @@ sealed class SuggestionWindow : Window
 
         _last = History.List().FirstOrDefault();
 
-        var heading = new TextBlock { Text = "Enviar una sugerencia", FontSize = 18, FontWeight = FontWeights.SemiBold };
-        var intro = Secondary("Se abre GitHub con la sugerencia ya escrita: revísala y toca «Submit new issue». "
-            + "Necesitas una cuenta de GitHub. Las sugerencias son públicas.");
+        var heading = new TextBlock { Text = T.Actual.AjustesSugerencia, FontSize = 18, FontWeight = FontWeights.SemiBold };
+        var intro = Secondary(T.Actual.BuzonIntro);
         intro.Margin = new Thickness(0, 6, 0, 0);
 
         _capture.Content = new TextBlock
         {
-            Text = "Copiar la última captura para pegarla en GitHub con Ctrl+V (se verá en público)",
+            Text = T.Actual.BuzonCopiarCaptura,
             TextWrapping = TextWrapping.Wrap,
         };
         _capture.SetResourceReference(ForegroundProperty, "Texto");
         _capture.IsEnabled = _last != null;
-        if (_last == null) _capture.ToolTip = "Todavía no hay capturas en el historial";
+        if (_last == null) _capture.ToolTip = T.Actual.BuzonSinCapturas;
 
         var content = new StackPanel { Margin = new Thickness(24, 20, 24, 24) };
         content.Children.Add(heading);
         content.Children.Add(intro);
-        content.Children.Add(Label("Título"));
+        content.Children.Add(Label(T.Actual.BuzonTituloCampo));
         content.Children.Add(_title);
-        content.Children.Add(Label("¿Qué te gustaría que cambie o que tenga Popete?"));
+        content.Children.Add(Label(T.Actual.BuzonTextoCampo));
         content.Children.Add(_text);
         content.Children.Add(_capture);
 
-        var cancel = Ui.Btn("Cancelar", "", Close);
+        var cancel = Ui.Btn(T.Actual.ComunCancelar, "", Close);
         cancel.MinWidth = 100;
-        _send = Ui.Btn("Abrir en GitHub", "Abre el issue en el navegador para enviarlo (Ctrl+Enter)", Send, Icons.Link, "EstiloPrimario");
+        _send = Ui.Btn(T.Actual.BuzonAbrirGitHub, T.Actual.BuzonAbrirGitHubTip, Send, Icons.Link, "EstiloPrimario");
         _send.MinWidth = 140;
         _send.Margin = new Thickness(8, 0, 0, 0);
         _send.IsEnabled = false;
@@ -114,17 +113,17 @@ sealed class SuggestionWindow : Window
             }
             catch (Exception) { withCapture = false; }
             if (!withCapture)
-                ConfirmDialog.Inform(this, "No se pudo copiar la captura", "La sugerencia se abre igual; puedes adjuntar la imagen a mano en GitHub.");
+                ConfirmDialog.Inform(this, T.Actual.BuzonNoSePudoCopiar, T.Actual.BuzonNoSePudoCopiarTexto);
         }
 
-        var url = Suggestion.IssueUrl(_title.Text, _text.Text, SystemInfo(), withCapture);
+        var url = Suggestion.IssueUrl(_title.Text, _text.Text, SystemInfo(), withCapture, T.Actual);
         try
         {
             Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
         }
         catch (Exception ex)
         {
-            ConfirmDialog.Inform(this, "No se pudo abrir el navegador", ex.Message);
+            ConfirmDialog.Inform(this, T.Actual.BuzonNoSePudoAbrirNavegador, ex.Message);
             return;
         }
         Close();
@@ -133,7 +132,7 @@ sealed class SuggestionWindow : Window
     /// <summary>El pie del issue: los mismos datos que «Copiar información» en Ajustes › Acerca de.</summary>
     static string SystemInfo()
     {
-        string install = AppInfo.IsPackaged ? "Microsoft Store" : "sin instalar";
+        string install = AppInfo.IsPackaged ? "Microsoft Store" : T.Actual.BuzonSinInstalar;
         return $"{AppInfo.Name} {AppInfo.VersionText} · {install} · Windows {Environment.OSVersion.Version}";
     }
 

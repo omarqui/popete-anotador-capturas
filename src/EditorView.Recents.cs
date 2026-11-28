@@ -18,13 +18,13 @@ sealed partial class EditorView
 
     FrameworkElement BuildRecents()
     {
-        var title = new TextBlock { Text = "Capturas recientes", FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };
-        var close = Ui.IconBtn(Icons.Close, "Ocultar (Ctrl+H)", () => ToggleRecents(false));
+        var title = new TextBlock { Text = T.Actual.RecientesTitulo, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };
+        var close = Ui.IconBtn(Icons.Close, T.Actual.RecientesOcultarTip, () => ToggleRecents(false));
         close.Width = close.Height = 28;
 
-        _keepButton = Ui.Btn("", "Cuántas capturas se conservan; las más viejas se eliminan solas", () => ShowKeepMenu(), style: "EstiloPlano");
+        _keepButton = Ui.Btn("", T.Actual.RecientesConservarTip, () => ShowKeepMenu(), style: "EstiloPlano");
         UpdateKeepButton();
-        var deleteAll = Ui.Btn("Eliminar todas", "Eliminar del historial todas las capturas que no estén abiertas",
+        var deleteAll = Ui.Btn(T.Actual.RecientesEliminarTodas, T.Actual.RecientesEliminarTodasTip,
             DeleteAllRecents, Icons.Trash, "EstiloPlano");
         deleteAll.Margin = new Thickness(4, 0, 8, 0);
 
@@ -92,7 +92,7 @@ sealed partial class EditorView
         {
             var empty = new TextBlock
             {
-                Text = "Todavía no hay otras capturas en el historial.",
+                Text = T.Actual.RecientesVacio,
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(8, 0, 0, 0),
             };
@@ -112,7 +112,7 @@ sealed partial class EditorView
         bool abierta = !actual && EditorShell.IsOpen(s.Meta.Id);
         var label = new TextBlock
         {
-            Text = actual ? "Esta captura" : $"{s.Meta.Updated:dd/MM HH:mm}{(abierta ? " · abierta" : "")}",
+            Text = actual ? T.Actual.RecientesEsta : T.Actual.RecientesFecha(s.Meta.Updated, abierta),
             FontSize = 11,
             Margin = new Thickness(0, 4, 0, 0),
             HorizontalAlignment = HorizontalAlignment.Center,
@@ -126,7 +126,7 @@ sealed partial class EditorView
         var b = new Button
         {
             Content = stack,
-            ToolTip = actual ? "Es la captura que estás editando" : "Abrir esta captura",
+            ToolTip = actual ? T.Actual.RecientesEsLaActual : T.Actual.RecientesAbrirEsta,
         };
         b.SetResourceReference(StyleProperty, "EstiloMiniatura");
         if (actual)
@@ -142,7 +142,7 @@ sealed partial class EditorView
         // × para eliminarla; no en las que están abiertas (esta u otro editor)
         if (!actual && !abierta)
         {
-            var x = Ui.IconBtn(Icons.Close, "Eliminar del historial", () => DeleteRecent(s));
+            var x = Ui.IconBtn(Icons.Close, T.Actual.HistorialEliminarTip, () => DeleteRecent(s));
             x.Width = x.Height = 24;
             x.Margin = new Thickness(0, 4, 4, 0);
             x.HorizontalAlignment = HorizontalAlignment.Right;
@@ -156,7 +156,7 @@ sealed partial class EditorView
     void DeleteRecent(Session s)
     {
         try { History.Delete(s); }
-        catch (Exception ex) { _status.Text = "No se pudo eliminar: " + ex.Message; }
+        catch (Exception ex) { _status.Text = T.Actual.RapidoNoSePudoEliminar(ex.Message); }
         LoadRecents();
     }
 
@@ -164,10 +164,10 @@ sealed partial class EditorView
     {
         var deletable = History.List().Where(s => !EditorShell.Keeps(s.Meta.Id)).ToList();
         if (deletable.Count == 0) return;
-        var title = deletable.Count == 1 ? "¿Eliminar 1 captura?" : $"¿Eliminar {deletable.Count} capturas?";
+        var title = T.Actual.RecientesEliminarTitulo(deletable.Count);
         if (!ConfirmDialog.Ask(_owner.Window, title,
-                "Se borran del historial con sus anotaciones, y no se puede deshacer. Las que están abiertas se conservan.",
-                "Eliminar"))
+                T.Actual.RecientesEliminarTexto,
+                T.Actual.HistorialEliminar))
             return;
 
         int failed = 0;
@@ -176,14 +176,14 @@ sealed partial class EditorView
             try { History.Delete(s); }
             catch { failed++; }
         }
-        if (failed > 0) _status.Text = $"No se pudieron eliminar {failed} capturas.";
+        if (failed > 0) _status.Text = T.Actual.RecientesFallaron(failed);
         LoadRecents();
     }
 
     void UpdateKeepButton()
     {
         int max = AppSettings.Current.MaxCapturas;
-        _keepButton.Content = max > 0 ? $"Conservar las últimas {max} ▾" : "Conservar todas ▾";
+        _keepButton.Content = max > 0 ? T.Actual.RecientesConservarUltimas(max) : T.Actual.RecientesConservarTodas;
     }
 
     void ShowKeepMenu()
@@ -193,7 +193,7 @@ sealed partial class EditorView
         {
             var item = new MenuItem
             {
-                Header = option > 0 ? $"Las últimas {option}" : "Todas (sin límite)",
+                Header = T.Actual.RecientesOpcion(option),
                 IsCheckable = true,
                 IsChecked = AppSettings.Current.MaxCapturas == option,
             };

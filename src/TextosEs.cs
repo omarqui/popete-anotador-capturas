@@ -264,6 +264,7 @@ sealed class TextosEs : ITextos
     public string BarraAjustes => "Ajustes";
     public string BarraQuitarRecorte => "Quitar recorte";
     public string BarraQuitarRecorteTip => "Volver a la captura completa (se puede deshacer)";
+    public string BarraIdeas(int n) => n == 1 ? "1 idea" : $"{n} ideas";
 
     // ---- Lugar
     public string LugarMoverTip => "Arrastra para mover la barra";
@@ -279,6 +280,92 @@ sealed class TextosEs : ITextos
     public string LugarColorNombre(string nombre) => $"Color: {nombre}";
     public string LugarGrosorTip(double size) => $"Grosor: {size} px (clic para ver los tres; teclas − y +)";
     public string LugarGrosorNombre(double size) => $"Grosor: {size} px";
+    public string LugarTitulo(string app) => $"{app} — captura en el lugar";
+    public string LugarElegirTitulo(string app) => $"{app} — elegir la captura";
+
+    // ---- Pestañas
+    public string PestanasNoSePudoAbrir => "No se pudo abrir la captura";
+    public string PestanasYaNoEsta => "Ya no está en el historial.";
+    public string PestanasTitulo(string app, DateTime creada, int pestanas) => $"{app} — captura del {FechaCorta(creada)}" + (pestanas > 1 ? $" ({pestanas} pestañas)" : "");
+    public string PestanasCerrarTip => "Cerrar (Ctrl+W)";
+    public string PestanasCerrarOtras => "Cerrar las demás";
+    public string PestanasCerrarDerecha => "Cerrar las de la derecha";
+    public string PestanasCerrarTodas => "Cerrar todas";
+    public string PestanasMostrarExplorador => "Mostrar en el Explorador";
+    public string PestanasEliminarHistorial => "Eliminar del historial…";
+    public string PestanasEliminarTexto => "Se cierra la pestaña y se borra del historial con sus anotaciones. No se puede deshacer.";
+    public string PestanasMinimizar => "Minimizar";
+    public string PestanasMaximizar => "Maximizar";
+    public string PestanasRestaurar => "Restaurar";
+
+    // ---- Recientes
+    public string RecientesTitulo => "Capturas recientes";
+    public string RecientesOcultarTip => "Ocultar (Ctrl+H)";
+    public string RecientesConservarTip => "Cuántas capturas se conservan; las más viejas se eliminan solas";
+    public string RecientesEliminarTodas => "Eliminar todas";
+    public string RecientesEliminarTodasTip => "Eliminar del historial todas las capturas que no estén abiertas";
+    public string RecientesVacio => "Todavía no hay otras capturas en el historial.";
+    public string RecientesEsta => "Esta captura";
+    public string RecientesFecha(DateTime t, bool abierta) => $"{FechaDiaHora(t)}{(abierta ? " · abierta" : "")}";
+    public string RecientesEsLaActual => "Es la captura que estás editando";
+    public string RecientesAbrirEsta => "Abrir esta captura";
+    public string RecientesEliminarTitulo(int n) => n == 1 ? "¿Eliminar 1 captura?" : $"¿Eliminar {n} capturas?";
+    public string RecientesEliminarTexto => "Se borran del historial con sus anotaciones, y no se puede deshacer. Las que están abiertas se conservan.";
+    public string RecientesFallaron(int n) => $"No se pudieron eliminar {n} capturas.";
+    public string RecientesConservarUltimas(int n) => $"Conservar las últimas {n} ▾";
+    public string RecientesConservarTodas => "Conservar todas ▾";
+    public string RecientesOpcion(int n) => n > 0 ? $"Las últimas {n}" : "Todas (sin límite)";
+
+    // ---- Editor
+    public string EditorGuardado(DateTime t) => $"Guardado en historial {t:HH:mm:ss}";
+    public string EditorErrorGuardar(string motivo) => "Error al guardar: " + motivo;
+    public string EditorQuitarTitulo(int n) => n == 1 ? "¿Quitar la anotación?" : $"¿Quitar las {n} anotaciones?";
+    public string EditorQuitarTexto => "Se borran todos los trazos y textos de esta captura. Se puede deshacer con Ctrl+Z.";
+    public string EditorQuitar => "Quitar";
+    public string EditorQuitado(int n) => n == 1 ? "Se quitó la anotación · Ctrl+Z la recupera" : $"Se quitaron {n} anotaciones · Ctrl+Z las recupera";
+    public string EditorRecorteAyuda => "Arrastra los bordes o las esquinas · Enter aplica · Esc cancela";
+    public string EditorSueltaAqui => "Suelta para abrir la imagen aquí";
+    public string EditorSueltaPestana => "Suelta para abrir la imagen en otra pestaña";
+    public string EditorNoSePudoAbrirImagen => "No se pudo abrir esa imagen.";
+    public string EditorPx(double size) => $"{size} px";
+    public string EditorZoom(double pct) => $"{pct}%";
+    public string EditorNoPortapapeles => "No se pudo acceder al portapapeles. Intenta de nuevo.";
+    public string EditorCopiadaConIdeas => "✓ Imagen e ideas copiadas (en Claude Code: Ctrl+V pega las ideas y Alt+V la imagen)";
+    public string EditorCopiada => "✓ Imagen anotada copiada al portapapeles";
+    public string EditorGuardadoEn(string ruta) => $"✓ Guardado en {ruta}";
+    public string EditorFiltroGuardar => "Imagen PNG (*.png)|*.png|Imagen JPEG (*.jpg)|*.jpg";
+    public string EditorNoSePudoGuardar => "No se pudo guardar";
+
+    // ---- Ideas
+    public string IdeasTitulo => "Idea";
+    public string IdeasCerrarTip => "Cerrar (lo escrito queda guardado)";
+    public string IdeasQuitarTip => "Quitar la idea (Ctrl+Z la devuelve)";
+    public string IdeasArrastrarTip => "Arrastra para moverla";
+    public string IdeasGuia => "Qué quieres decir con este número…";
+    public string IdeasAtajos => "Enter guarda · Shift+Enter, otra línea · Esc cierra";
+    public string IdeasCampoTip => "No sale en la imagen: se copia junto a ella";
+    public string IdeasBotonTip => "Las ideas de esta captura: ir a una o copiar el texto";
+    public string IdeasCopiarTexto => "Copiar texto";
+    public string IdeasCopiarTextoTip => "Solo el texto de las ideas, con el encabezado de Ajustes";
+    public string IdeasCopiadas => "✓ Ideas copiadas al portapapeles";
+    public string IdeasFantasmaTip => "Clic para escribir su idea · sin idea no lleva número";
+    public string IdeasNumeroTip => "Clic para escribir su idea · arrastra para mover el número · doble clic: volver a su lugar";
+
+    // ---- Buzón
+    public string BuzonTitulo(string app) => $"Enviar una sugerencia — {app}";
+    public string BuzonIntro => "Se abre GitHub con la sugerencia ya escrita: revísala y toca «Submit new issue». Necesitas una cuenta de GitHub. Las sugerencias son públicas.";
+    public string BuzonCopiarCaptura => "Copiar la última captura para pegarla en GitHub con Ctrl+V (se verá en público)";
+    public string BuzonSinCapturas => "Todavía no hay capturas en el historial";
+    public string BuzonTituloCampo => "Título";
+    public string BuzonTextoCampo => "¿Qué te gustaría que cambie o que tenga Popete?";
+    public string BuzonAbrirGitHub => "Abrir en GitHub";
+    public string BuzonAbrirGitHubTip => "Abre el issue en el navegador para enviarlo (Ctrl+Enter)";
+    public string BuzonNoSePudoCopiar => "No se pudo copiar la captura";
+    public string BuzonNoSePudoCopiarTexto => "La sugerencia se abre igual; puedes adjuntar la imagen a mano en GitHub.";
+    public string BuzonNoSePudoAbrirNavegador => "No se pudo abrir el navegador";
+    public string BuzonSinInstalar => "sin instalar";
+    public string BuzonLineaCaptura => "**Captura:** (pégala aquí con Ctrl+V)";
+    public string BuzonCortado => "\n\n(El texto era muy largo para el enlace y se cortó: sigue escribiendo aquí.)";
 
     // ---- Fechas
     static readonly System.Globalization.CultureInfo Cult = new System.Globalization.CultureInfo("es");
@@ -296,6 +383,12 @@ sealed class TextosEs : ITextos
     {
         var s = t.ToString("dddd HH:mm", Cult);
         return s.Length == 0 ? s : char.ToUpper(s[0], Cult) + s[1..];
+    }
+    public string FechaDiaHora(DateTime t) => t.ToString("dd/MM HH:mm");
+    public string FechaPestanaSemana(DateTime t)
+    {
+        var s = t.ToString("ddd", Cult).TrimEnd('.');
+        return (s.Length == 0 ? s : char.ToUpper(s[0], Cult) + s[1..]) + t.ToString(" HH:mm");
     }
 
     // ---- Diálogo

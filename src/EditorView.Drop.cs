@@ -19,7 +19,7 @@ sealed partial class EditorView
         {
             if (!CaptureHost.HasImages(e.Data)) return;
             e.Effects = DragDropEffects.Copy;
-            _status.Text = IsEmpty ? "Suelta para abrir la imagen aquí" : "Suelta para abrir la imagen en otra pestaña";
+            _status.Text = IsEmpty ? T.Actual.EditorSueltaAqui : T.Actual.EditorSueltaPestana;
             e.Handled = true;
         };
         PreviewDragLeave += (s, e) => _status.Text = "";
@@ -30,7 +30,7 @@ sealed partial class EditorView
             _status.Text = "";
             CommitText();
             if (CaptureHost.OpenDropped(e.Data, this) == 0)
-                _status.Text = "No se pudo abrir esa imagen.";
+                _status.Text = T.Actual.EditorNoSePudoAbrirImagen;
         };
     }
 

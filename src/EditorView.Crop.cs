@@ -78,7 +78,7 @@ sealed partial class EditorView
         LayoutForImage();
         Dispatcher.InvokeAsync(FitZoom, DispatcherPriority.Loaded); // encuadrar la captura entera
         UpdateSelectionVisual();
-        _status.Text = "Arrastra los bordes o las esquinas · Enter aplica · Esc cancela";
+        _status.Text = T.Actual.EditorRecorteAyuda;
     }
 
     /// <summary>Lo llama SetTool al dejar Recortar: aplica el marco si cambió.</summary>

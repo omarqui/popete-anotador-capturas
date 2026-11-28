@@ -94,7 +94,7 @@ sealed partial class EditorView
             TextWrapping = TextWrapping.Wrap,
             AcceptsReturn = true,
             Text = IdeaOf(target) ?? "",
-            ToolTip = "No sale en la imagen: se copia junto a ella",
+            ToolTip = T.Actual.IdeasCampoTip,
         };
         _ideaBox.SetResourceReference(ForegroundProperty, "Texto");
         _ideaBox.CaretIndex = _ideaBox.Text.Length;
@@ -235,7 +235,7 @@ sealed partial class EditorView
 
     FrameworkElement BuildIdeasButton()
     {
-        _ideasButton = Ui.Btn("", "Las ideas de esta captura: ir a una o copiar el texto", ShowIdeasMenu, style: "EstiloPlano");
+        _ideasButton = Ui.Btn("", T.Actual.IdeasBotonTip, ShowIdeasMenu, style: "EstiloPlano");
         _ideasButton.Margin = new Thickness(0, 0, 8, 0);
         _ideasButton.Visibility = Visibility.Collapsed;
         return _ideasButton;
@@ -246,7 +246,7 @@ sealed partial class EditorView
     {
         if (_ideasButton == null) return;
         int n = Numbering().Count(i => Ideas.HasText(IdeaOf(i.target)));
-        _ideasButton.Content = n == 1 ? "1 idea" : $"{n} ideas";
+        _ideasButton.Content = T.Actual.BarraIdeas(n);
         _ideasButton.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -270,7 +270,7 @@ sealed partial class EditorView
             menu.Items.Add(item);
         }
         menu.Items.Add(new Separator());
-        var copy = new MenuItem { Header = "Copiar texto", ToolTip = "Solo el texto de las ideas, con el encabezado de Ajustes" };
+        var copy = new MenuItem { Header = T.Actual.IdeasCopiarTexto, ToolTip = T.Actual.IdeasCopiarTextoTip };
         copy.Click += (s, e) => CopyIdeasText();
         menu.Items.Add(copy);
         menu.IsOpen = true;
@@ -293,8 +293,8 @@ sealed partial class EditorView
         var text = IdeasText();
         if (text == null) return;
         _status.Text = ClipboardHelper.SetText(text)
-            ? "✓ Ideas copiadas al portapapeles"
-            : "No se pudo acceder al portapapeles. Intenta de nuevo.";
+            ? T.Actual.IdeasCopiadas
+            : T.Actual.EditorNoPortapapeles;
         MarkTouched(); // como copiar sin cerrar: una captura nueva no se cierra sola al irse a pegarlo
     }
 
@@ -327,7 +327,7 @@ sealed partial class EditorView
         var ghost = NumberBadge(Ideas.GhostNumber(candidates, index), NumberColorOf(target), r);
         ghost.Opacity = 0.45;
         ghost.Cursor = Cursors.Hand;
-        ghost.ToolTip = "Clic para escribir su idea · sin idea no lleva número";
+        ghost.ToolTip = T.Actual.IdeasFantasmaTip;
         var c = AutoNumberCenter(target);
         Canvas.SetLeft(ghost, c.X - r);
         Canvas.SetTop(ghost, c.Y - r);

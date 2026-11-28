@@ -16,8 +16,6 @@ sealed partial class EditorShell
     const double TabGap = 2;
     const double DragSpace = 56;
 
-    static readonly System.Globalization.CultureInfo Spanish = new System.Globalization.CultureInfo("es");
-
     readonly StackPanel _strip = new StackPanel { Orientation = Orientation.Horizontal };
     readonly ScrollViewer _stripScroll = new ScrollViewer
     {
@@ -64,7 +62,7 @@ sealed partial class EditorShell
         RenderOptions.SetBitmapScalingMode(tab.Thumb, BitmapScalingMode.HighQuality);
         tab.Text = new TextBlock { FontSize = 12, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
 
-        tab.CloseButton = Ui.IconBtn(Icons.Close, "Cerrar (Ctrl+W)", () => CloseTab(tab));
+        tab.CloseButton = Ui.IconBtn(Icons.Close, T.Actual.PestanasCerrarTip, () => CloseTab(tab));
         tab.CloseButton.Content = Ui.Icon(Icons.Close, 12, 2);
         tab.CloseButton.Width = tab.CloseButton.Height = 22;
         tab.CloseButton.Margin = new Thickness(4, 0, 0, 0);
@@ -86,7 +84,7 @@ sealed partial class EditorShell
             CornerRadius = new CornerRadius(8, 8, 0, 0),
             VerticalAlignment = VerticalAlignment.Bottom,
             Background = Brushes.Transparent,
-            ToolTip = $"{Capitalize(m.Created.ToString("dddd d 'de' MMMM, HH:mm", Spanish))} · {m.Width}×{m.Height}",
+            ToolTip = $"{T.Actual.FechaLarga(m.Created)} · {m.Width}×{m.Height}",
             ContextMenu = new ContextMenu(),
             Tag = tab,
         };
@@ -144,26 +142,24 @@ sealed partial class EditorShell
     {
         var today = DateTime.Today;
         if (t.Date == today) return t.ToString("HH:mm");
-        if (t.Date == today.AddDays(-1)) return $"Ayer {t:HH:mm}";
-        if (t.Date > today.AddDays(-7)) return Capitalize(t.ToString("ddd", Spanish).TrimEnd('.')) + t.ToString(" HH:mm");
-        return t.ToString("dd/MM HH:mm");
+        if (t.Date == today.AddDays(-1)) return T.Actual.FechaAyer(t);
+        if (t.Date > today.AddDays(-7)) return T.Actual.FechaPestanaSemana(t);
+        return T.Actual.FechaDiaHora(t);
     }
-
-    static string Capitalize(string s) => s.Length == 0 ? s : char.ToUpper(s[0], Spanish) + s[1..];
 
     // ------------------------------------------------------------------ menú del clic derecho
     void FillTabMenu(ContextMenu menu, Tab tab)
     {
         menu.Items.Clear();
         int index = _tabs.IndexOf(tab);
-        menu.Items.Add(Item("Cerrar", () => CloseTab(tab), "Ctrl+W"));
-        menu.Items.Add(Item("Cerrar las demás", () => CloseOthers(tab, _tabs.Where(t => t != tab).ToList()), enabled: _tabs.Count > 1));
-        menu.Items.Add(Item("Cerrar las de la derecha", () => CloseOthers(tab, _tabs.Skip(index + 1).ToList()), enabled: index < _tabs.Count - 1));
-        menu.Items.Add(Item("Cerrar todas", CloseAll));
+        menu.Items.Add(Item(T.Actual.ComunCerrar, () => CloseTab(tab), "Ctrl+W"));
+        menu.Items.Add(Item(T.Actual.PestanasCerrarOtras, () => CloseOthers(tab, _tabs.Where(t => t != tab).ToList()), enabled: _tabs.Count > 1));
+        menu.Items.Add(Item(T.Actual.PestanasCerrarDerecha, () => CloseOthers(tab, _tabs.Skip(index + 1).ToList()), enabled: index < _tabs.Count - 1));
+        menu.Items.Add(Item(T.Actual.PestanasCerrarTodas, CloseAll));
         menu.Items.Add(new Separator());
-        menu.Items.Add(Item("Guardar como…", () => SaveTabAs(tab), tab == _selected ? "Ctrl+S" : null));
-        menu.Items.Add(Item("Mostrar en el Explorador", () => ShowInExplorer(tab.Session)));
-        menu.Items.Add(Item("Eliminar del historial…", () => DeleteTab(tab)));
+        menu.Items.Add(Item(T.Actual.LugarGuardarComo, () => SaveTabAs(tab), tab == _selected ? "Ctrl+S" : null));
+        menu.Items.Add(Item(T.Actual.PestanasMostrarExplorador, () => ShowInExplorer(tab.Session)));
+        menu.Items.Add(Item(T.Actual.PestanasEliminarHistorial, () => DeleteTab(tab)));
     }
 
     static MenuItem Item(string header, Action action, string gesture = null, bool enabled = true)
@@ -200,7 +196,7 @@ sealed partial class EditorShell
             var image = History.LoadImage(File.Exists(s.PreviewPath) ? s.PreviewPath : s.OriginalPath);
             EditorView.SaveImageAs(this, image);
         }
-        catch (Exception ex) { ConfirmDialog.Inform(this, "No se pudo guardar", ex.Message); }
+        catch (Exception ex) { ConfirmDialog.Inform(this, T.Actual.EditorNoSePudoGuardar, ex.Message); }
     }
 
     static void ShowInExplorer(Session s)
@@ -211,14 +207,14 @@ sealed partial class EditorShell
 
     void DeleteTab(Tab tab)
     {
-        if (!ConfirmDialog.Ask(this, "¿Eliminar esta captura?",
-                "Se cierra la pestaña y se borra del historial con sus anotaciones. No se puede deshacer.", "Eliminar"))
+        if (!ConfirmDialog.Ask(this, T.Actual.HistorialEliminarTitulo,
+                T.Actual.PestanasEliminarTexto, T.Actual.HistorialEliminar))
             return;
         var session = tab.Session;
         bool last = _tabs.Count == 1;
         CloseTab(tab); // guarda lo pendiente y suelta el editor antes de borrar la carpeta
         try { History.Delete(session); }
-        catch (Exception ex) { ConfirmDialog.Inform(last ? null : this, "No se pudo eliminar", ex.Message); }
+        catch (Exception ex) { ConfirmDialog.Inform(last ? null : this, T.Actual.HistorialNoSePudoEliminar, ex.Message); }
     }
 
     // ------------------------------------------------------------------ arrastrar para reordenar

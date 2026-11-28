@@ -40,11 +40,11 @@ sealed partial class EditorShell
         RenderOptions.SetBitmapScalingMode(icon, BitmapScalingMode.HighQuality);
 
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top };
-        buttons.Children.Add(CaptionButton("", "Minimizar", () => WindowState = WindowState.Minimized, "EstiloBotonVentana"));
-        _maxButton = CaptionButton("", "Maximizar", ToggleMaximize, "EstiloBotonVentana");
+        buttons.Children.Add(CaptionButton("", T.Actual.PestanasMinimizar, () => WindowState = WindowState.Minimized, "EstiloBotonVentana"));
+        _maxButton = CaptionButton("", T.Actual.PestanasMaximizar, ToggleMaximize, "EstiloBotonVentana");
         _maxGlyph = (TextBlock)_maxButton.Content;
         buttons.Children.Add(_maxButton);
-        buttons.Children.Add(CaptionButton("", "Cerrar", Close, "EstiloCerrarVentana"));
+        buttons.Children.Add(CaptionButton("", T.Actual.ComunCerrar, Close, "EstiloCerrarVentana"));
 
         var bar = new DockPanel { Height = TitleBarHeight };
         DockPanel.SetDock(icon, Dock.Left);
@@ -98,7 +98,7 @@ sealed partial class EditorShell
         _root.Margin = max ? border : new Thickness(0);
         _chrome.CaptionHeight = TitleBarHeight + (max ? border.Top : 0);
         _maxGlyph.Text = max ? "" : "";
-        var tip = max ? "Restaurar" : "Maximizar";
+        var tip = max ? T.Actual.PestanasRestaurar : T.Actual.PestanasMaximizar;
         _maxButton.ToolTip = tip;
         System.Windows.Automation.AutomationProperties.SetName(_maxButton, tip);
     }

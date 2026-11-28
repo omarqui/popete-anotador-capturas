@@ -456,7 +456,7 @@ sealed partial class EditorView
     void RefreshSizes()
     {
         foreach (var (b, s) in _sizeButtons) b.IsChecked = s == _size;
-        _sizeText.Text = $"{_size} px";
+        _sizeText.Text = T.Actual.EditorPx(_size);
         RefreshPlacePickers();
     }
 

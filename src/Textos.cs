@@ -267,6 +267,7 @@ interface ITextos
     string BarraAjustes { get; }
     string BarraQuitarRecorte { get; }
     string BarraQuitarRecorteTip { get; }
+    string BarraIdeas(int n);
 
     // ---- Lugar
     string LugarMoverTip { get; }
@@ -282,6 +283,92 @@ interface ITextos
     string LugarColorNombre(string nombre);
     string LugarGrosorTip(double size);
     string LugarGrosorNombre(double size);
+    string LugarTitulo(string app);
+    string LugarElegirTitulo(string app);
+
+    // ---- Pestañas
+    string PestanasNoSePudoAbrir { get; }
+    string PestanasYaNoEsta { get; }
+    string PestanasTitulo(string app, DateTime creada, int pestanas);
+    string PestanasCerrarTip { get; }
+    string PestanasCerrarOtras { get; }
+    string PestanasCerrarDerecha { get; }
+    string PestanasCerrarTodas { get; }
+    string PestanasMostrarExplorador { get; }
+    string PestanasEliminarHistorial { get; }
+    string PestanasEliminarTexto { get; }
+    string PestanasMinimizar { get; }
+    string PestanasMaximizar { get; }
+    string PestanasRestaurar { get; }
+
+    // ---- Recientes
+    string RecientesTitulo { get; }
+    string RecientesOcultarTip { get; }
+    string RecientesConservarTip { get; }
+    string RecientesEliminarTodas { get; }
+    string RecientesEliminarTodasTip { get; }
+    string RecientesVacio { get; }
+    string RecientesEsta { get; }
+    string RecientesFecha(DateTime t, bool abierta);
+    string RecientesEsLaActual { get; }
+    string RecientesAbrirEsta { get; }
+    string RecientesEliminarTitulo(int n);
+    string RecientesEliminarTexto { get; }
+    string RecientesFallaron(int n);
+    string RecientesConservarUltimas(int n);
+    string RecientesConservarTodas { get; }
+    string RecientesOpcion(int n);
+
+    // ---- Editor
+    string EditorGuardado(DateTime t);
+    string EditorErrorGuardar(string motivo);
+    string EditorQuitarTitulo(int n);
+    string EditorQuitarTexto { get; }
+    string EditorQuitar { get; }
+    string EditorQuitado(int n);
+    string EditorRecorteAyuda { get; }
+    string EditorSueltaAqui { get; }
+    string EditorSueltaPestana { get; }
+    string EditorNoSePudoAbrirImagen { get; }
+    string EditorPx(double size);
+    string EditorZoom(double pct);
+    string EditorNoPortapapeles { get; }
+    string EditorCopiadaConIdeas { get; }
+    string EditorCopiada { get; }
+    string EditorGuardadoEn(string ruta);
+    string EditorFiltroGuardar { get; }
+    string EditorNoSePudoGuardar { get; }
+
+    // ---- Ideas
+    string IdeasTitulo { get; }
+    string IdeasCerrarTip { get; }
+    string IdeasQuitarTip { get; }
+    string IdeasArrastrarTip { get; }
+    string IdeasGuia { get; }
+    string IdeasAtajos { get; }
+    string IdeasCampoTip { get; }
+    string IdeasBotonTip { get; }
+    string IdeasCopiarTexto { get; }
+    string IdeasCopiarTextoTip { get; }
+    string IdeasCopiadas { get; }
+    string IdeasFantasmaTip { get; }
+    string IdeasNumeroTip { get; }
+
+    // ---- Buzón
+    string BuzonTitulo(string app);
+    string BuzonIntro { get; }
+    string BuzonCopiarCaptura { get; }
+    string BuzonSinCapturas { get; }
+    string BuzonTituloCampo { get; }
+    string BuzonTextoCampo { get; }
+    string BuzonAbrirGitHub { get; }
+    string BuzonAbrirGitHubTip { get; }
+    string BuzonNoSePudoCopiar { get; }
+    string BuzonNoSePudoCopiarTexto { get; }
+    string BuzonNoSePudoAbrirNavegador { get; }
+    string BuzonSinInstalar { get; }
+    string BuzonLineaCaptura { get; }
+    string BuzonCortado { get; }
 
     // ---- Fechas
     string FechaLarga(DateTime t);
@@ -291,6 +378,8 @@ interface ITextos
     string FechaHoy(DateTime t);
     string FechaAyer(DateTime t);
     string FechaDiaSemana(DateTime t);
+    string FechaDiaHora(DateTime t);
+    string FechaPestanaSemana(DateTime t);
 
     // ---- Diálogo
     string DialogoEntendido { get; }
