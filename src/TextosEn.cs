@@ -25,7 +25,7 @@ sealed class TextosEn : ITextos
 
     // ---- Ajustes
     public string AjustesIdioma => "Language";
-    public string AjustesIdiomaSistema => "Like Windows";
+    public string AjustesIdiomaSistema => "Same as Windows";
     public string AjustesIdiomaEspanol => "Español";
     public string AjustesIdiomaIngles => "English";
     public string AjustesIdiomaNota => "Applies to windows you open from now on. Restart Popete to see it everywhere.";

@@ -64,8 +64,8 @@ public static class Program
     /// </summary>
     public static void Restart()
     {
-        EditorShell.CloseWindow();
-        ReleaseMutex();
+        // El mutex NO se suelta aquí: esta instancia todavía tiene el atajo global y el hook del teclado.
+        // Se suelta al final de Main, cuando ya se cerró todo; la nueva espera ese momento (WaitOne).
         try
         {
             Process.Start(new ProcessStartInfo(Environment.ProcessPath, "--reinicio") { UseShellExecute = false });
@@ -73,7 +73,9 @@ public static class Program
         catch (Exception ex)
         {
             AppInfo.LogError(ex);
+            return; // no se pudo lanzar la nueva: Popete sigue funcionando
         }
+        EditorShell.CloseWindow();
         Application.Current.Shutdown();
     }
 
