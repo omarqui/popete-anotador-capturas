@@ -15,10 +15,6 @@ static class StartupHelper
     const string LegacyValueName = "AnotadorCapturas";
     const string TaskId = "PopeteInicio";
 
-    /// <summary>Aviso para cuando Windows no deja encender el inicio (lo apagó el usuario en Configuración).</summary>
-    public const string BlockedMessage =
-        "Windows tiene a Popete desactivado al iniciar sesión. Actívalo en Configuración › Aplicaciones › Inicio.";
-
     /// <summary>Si estaba activado con el nombre viejo, lo pasa al nuevo apuntando a este .exe.</summary>
     public static void MigrateLegacy()
     {

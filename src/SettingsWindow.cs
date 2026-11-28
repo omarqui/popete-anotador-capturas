@@ -31,7 +31,7 @@ sealed class SettingsWindow : Window
 
     SettingsWindow()
     {
-        Title = $"Ajustes — {AppInfo.Name}";
+        Title = T.Actual.AjustesTitulo(AppInfo.Name);
         Width = 800;
         Height = 580;
         MinWidth = 640;
@@ -40,21 +40,20 @@ sealed class SettingsWindow : Window
         Theme.Attach(this);
 
         var s = AppSettings.Current;
+        var t = T.Actual;
 
-        Page("General", Icons.Settings, "Apariencia y arranque de Popete.");
-        Choice("Modo de trabajo", new[] { ("En pestañas", ModoTrabajo.Pestanas), ("En el lugar", ModoTrabajo.EnElLugar) },
+        Page(t.AjustesPaginaGeneral, Icons.Settings, t.AjustesGeneralDesc);
+        Choice(t.AjustesModoTrabajo, new[] { (t.AjustesModoPestanas, ModoTrabajo.Pestanas), (t.AjustesModoLugar, ModoTrabajo.EnElLugar) },
             s.ModoTrabajo, v => Save(() => s.ModoTrabajo = v),
             CaptureHost.SnipHookFailed
-                ? "No se pudo tomar Win+Shift+S: sigue abriendo Recortes de Windows y la captura se abre en una pestaña."
-                : "En el lugar: Win+Shift+S abre la selección de Popete y la captura se anota donde estaba, sobre la pantalla. "
-                  + "En pestañas: Win+Shift+S es de Recortes de Windows y la captura se abre en el editor.");
-        Choice("Tema", new[] { ("Claro", ModoTema.Claro), ("Oscuro", ModoTema.Oscuro), ("Como Windows", ModoTema.Sistema) },
+                ? t.AjustesModoFallo
+                : t.AjustesModoNota);
+        Choice(t.AjustesTema, new[] { (t.AjustesTemaClaro, ModoTema.Claro), (t.AjustesTemaOscuro, ModoTema.Oscuro), (t.AjustesIdiomaSistema, ModoTema.Sistema) },
             s.Tema, v => Theme.SetMode(v));
         StackPanel idiomaLabels = null;
         StackPanel reiniciar = null; // la nota y el botón, debajo de la elección; solo mientras el idioma difiera del de esta sesión
-        var t0 = T.Actual;
-        Choice(t0.AjustesIdioma,
-            new[] { (t0.AjustesIdiomaSistema, ModoIdioma.Sistema), (t0.AjustesIdiomaEspanol, ModoIdioma.Espanol), (t0.AjustesIdiomaIngles, ModoIdioma.Ingles) },
+        Choice(t.AjustesIdioma,
+            new[] { (t.AjustesIdiomaSistema, ModoIdioma.Sistema), (t.AjustesIdiomaEspanol, ModoIdioma.Espanol), (t.AjustesIdiomaIngles, ModoIdioma.Ingles) },
             s.Idioma ?? ModoIdioma.Sistema, v =>
             {
                 Save(() => s.Idioma = v);
@@ -74,54 +73,54 @@ sealed class SettingsWindow : Window
                 idiomaLabels.Children.Add(reiniciar);
             }, extra: labels => idiomaLabels = labels);
         Action<bool> selectStartup = null;
-        selectStartup = Choice("Iniciar con Windows", new[] { ("Sí", true), ("No", false) },
+        selectStartup = Choice(t.BandejaIniciarConWindows, new[] { (t.ComunSi, true), (t.ComunNo, false) },
             StartupHelper.IsEnabled(), v =>
             {
                 // En el MSIX, Windows puede no dejar encenderlo: se muestra cómo quedó
                 if (StartupHelper.Set(v) == v) return;
                 selectStartup(!v);
-                ConfirmDialog.Inform(this, "Iniciar con Windows", StartupHelper.BlockedMessage);
-            }, "Popete espera en la bandeja y abre el editor con cada captura.");
+                ConfirmDialog.Inform(this, T.Actual.BandejaIniciarConWindows, T.Actual.AjustesInicioBloqueado);
+            }, t.AjustesInicioNota);
 
-        Page("Dibujo", Icons.Pen, "Cómo empiezan y se comportan los trazos en el editor.");
-        Choice("Grosor inicial", new[] { ("Fino", 2.0), ("Medio", 4.0), ("Grueso", 8.0) },
+        Page(t.AjustesPaginaDibujo, Icons.Pen, t.AjustesDibujoDesc);
+        Choice(t.AjustesGrosor, new[] { (t.AjustesGrosorFino, 2.0), (t.AjustesGrosorMedio, 4.0), (t.AjustesGrosorGrueso, 8.0) },
             s.GrosorInicial, v => Save(() => s.GrosorInicial = v));
-        Choice("Cambiar de color después de cada trazo", new[] { ("Sí", true), ("No", false) },
+        Choice(t.AjustesRotar, new[] { (t.ComunSi, true), (t.ComunNo, false) },
             s.RotarColores, v => Save(() => s.RotarColores = v),
-            "Rojo → amarillo → verde → azul → morado → naranja. El resaltador: amarillo → verde → azul.");
-        Choice("Lo recién dibujado queda seleccionado", new[] { ("No", 0), ("2 s", 2), ("3 s", 3), ("5 s", 5), ("10 s", 10) },
+            t.AjustesRotarNota);
+        Choice(t.AjustesSeleccion, new[] { (t.ComunNo, 0), (t.AjustesSegundos(2), 2), (t.AjustesSegundos(3), 3), (t.AjustesSegundos(5), 5), (t.AjustesSegundos(10), 10) },
             s.SegundosSeleccion, v => Save(() => s.SegundosSeleccion = v),
-            "Mientras está seleccionado, elegir color o grosor se le aplica.");
+            t.AjustesSeleccionNota);
 
-        Page("Ideas", Icons.Idea, "Las notas de cada número: no salen en la imagen y se copian junto a ella.");
+        Page(t.AjustesPaginaIdeas, Icons.Idea, t.AjustesIdeasDesc);
         IdeasHeaderRow();
-        Choice("Llevan número", new[] { ("Los que tienen idea", false), ("Todos", true) },
+        Choice(t.AjustesNumerar, new[] { (t.AjustesNumerarConIdea, false), (t.AjustesTodos, true) },
             s.NumerarSiempre, v => Save(() => s.NumerarSiempre = v),
-            "Todos: cada trazo y texto, con idea o sin ella. Las flechas que salen de un trazo nunca llevan número.");
-        Choice("Tamaño de los números", new[] { ("Normal", 1.0), ("Grande", 1.5), ("Muy grande", 2.0), ("Enorme", 2.6) },
+            t.AjustesNumerarNota);
+        Choice(t.AjustesTamanoNumeros, new[] { (t.AjustesTamanoNormal, 1.0), (t.AjustesTamanoGrande, 1.5), (t.AjustesTamanoMuyGrande, 2.0), (t.AjustesTamanoEnorme, 2.6) },
             s.TamanoNumeros, v => Save(() => s.TamanoNumeros = v));
 
-        Page("Copiar y guardar", Icons.Copy, "Qué pasa al terminar con una captura.");
-        Choice("Cerrar el editor al copiar", new[] { ("Sí", true), ("No", false) },
+        Page(t.AjustesPaginaCopiar, Icons.Copy, t.AjustesCopiarDesc);
+        Choice(t.AjustesCerrarAlCopiar, new[] { (t.ComunSi, true), (t.ComunNo, false) },
             s.CerrarAlCopiar, v => Save(() => s.CerrarAlCopiar = v),
-            "Con Ctrl+C, el clic derecho o el botón. Ctrl+Enter copia y cierra siempre.");
+            t.AjustesCerrarAlCopiarNota);
         FolderRow();
 
-        Page("Historial", Icons.Recents, "Las capturas que Popete guarda para retomarlas.");
+        Page(t.AjustesPaginaHistorial, Icons.Recents, t.AjustesHistorialDesc);
         HotkeyRow();
-        Choice("Conservar las últimas", AppSettings.MaxCapturasOpciones.Select(n => (n > 0 ? n.ToString() : "Todas", n)).ToArray(),
+        Choice(t.AjustesConservar, AppSettings.MaxCapturasOpciones.Select(n => (n > 0 ? n.ToString() : t.AjustesTodas, n)).ToArray(),
             s.MaxCapturas, v => { Save(() => s.MaxCapturas = v); CaptureHost.PruneHistory(); },
-            "Las más viejas se eliminan solas. Las capturas abiertas nunca se eliminan.");
-        ButtonRow("Carpeta del historial", History.Root, Ui.Btn("Abrir", "Abrir en el Explorador", () =>
+            t.AjustesConservarNota);
+        ButtonRow(t.AjustesCarpetaHistorial, History.Root, Ui.Btn(t.ComunAbrir, t.AjustesAbrirExplorador, () =>
         {
             History.EnsureRoot();
             Process.Start("explorer.exe", $"\"{History.Root}\"");
         }, Icons.Folder));
 
-        Page("Actualizaciones", Icons.Refresh, "Las versiones nuevas llegan desde la Microsoft Store.");
+        Page(t.AjustesPaginaActualizaciones, Icons.Refresh, t.AjustesActualizacionesDesc);
         UpdatesPage();
 
-        Page("Acerca de", Icons.Info, null);
+        Page(t.AjustesPaginaAcerca, Icons.Info, null);
         AboutPage();
 
         // Menú a la izquierda, sección a la derecha
@@ -240,24 +239,25 @@ sealed class SettingsWindow : Window
 
         void Refresh()
         {
+            var t = T.Actual;
             var checker = UpdateChecker.Current;
             var state = checker?.State ?? (AppInfo.IsPackaged ? UpdateState.NotChecked : UpdateState.NotFromStore);
-            string last = checker?.LastCheck is DateTime t
-                ? " · Última revisión: " + (t.Date == DateTime.Today ? "hoy" : t.ToString("d MMM")) + $" a las {t:HH:mm}"
+            string last = checker?.LastCheck is DateTime last0
+                ? t.AjustesUltimaRevision(last0)
                 : "";
-            string installed = $"Versión instalada: {AppInfo.VersionText}";
+            string installed = t.AjustesVersionInstalada(AppInfo.VersionText);
             (string icon, string brush, string head, string body) = state switch
             {
-                UpdateState.NotFromStore => (Icons.Info, "TextoSecundario", "Esta copia no viene de la Microsoft Store",
-                    $"{installed}. Se actualiza compilándola de nuevo desde el código."),
-                UpdateState.Checking => (Icons.Refresh, "Acento", "Buscando actualizaciones…", installed),
-                UpdateState.UpToDate => (Icons.Check, "Exito", "Popete está al día", installed + last),
-                UpdateState.Available => (Icons.Save, "Acento", $"Hay una versión nueva: {checker.AvailableVersion}",
-                    $"{installed}. Al actualizar, Popete se cierra y se vuelve a abrir solo; las capturas abiertas quedan guardadas."),
-                UpdateState.Installing => (Icons.Save, "Acento", "Descargando la versión nueva…", "Popete se va a cerrar y volver a abrir."),
-                UpdateState.Failed => (Icons.Info, "Error", "No se pudo consultar la Microsoft Store",
-                    "Revisa la conexión a internet e intenta de nuevo." + last),
-                _ => (Icons.Refresh, "TextoSecundario", "Todavía no se buscaron actualizaciones", installed),
+                UpdateState.NotFromStore => (Icons.Info, "TextoSecundario", t.AjustesActNoStore,
+                    t.AjustesActNoStoreDetalle(installed)),
+                UpdateState.Checking => (Icons.Refresh, "Acento", t.AjustesActBuscando, installed),
+                UpdateState.UpToDate => (Icons.Check, "Exito", t.AjustesActAlDia, installed + last),
+                UpdateState.Available => (Icons.Save, "Acento", t.AjustesActHayNueva(checker.AvailableVersion),
+                    t.AjustesActHayNuevaDetalle(installed)),
+                UpdateState.Installing => (Icons.Save, "Acento", t.AjustesActDescargando, t.AjustesActDescargandoDetalle),
+                UpdateState.Failed => (Icons.Info, "Error", t.AjustesActFallo,
+                    t.AjustesActFalloDetalle + last),
+                _ => (Icons.Refresh, "TextoSecundario", t.AjustesActNunca, installed),
             };
             var iconShape = Ui.Icon(icon, 32, 2);
             iconShape.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, brush);
@@ -267,9 +267,9 @@ sealed class SettingsWindow : Window
 
             action.Content = state switch
             {
-                UpdateState.Available => Ui.Btn("Actualizar ahora", "Descargar e instalar la versión nueva", () => checker.Install(), style: "EstiloPrimario"),
+                UpdateState.Available => Ui.Btn(t.AjustesActActualizarAhora, t.AjustesActActualizarAhoraTip, () => checker.Install(), style: "EstiloPrimario"),
                 UpdateState.NotChecked or UpdateState.UpToDate or UpdateState.Failed =>
-                    Ui.Btn("Buscar actualizaciones", "Preguntarle ahora a la Microsoft Store", () => _ = checker?.CheckNow(), Icons.Refresh),
+                    Ui.Btn(t.AjustesActBuscar, t.AjustesActBuscarTip, () => _ = checker?.CheckNow(), Icons.Refresh),
                 _ => null,
             };
         }
@@ -291,23 +291,25 @@ sealed class SettingsWindow : Window
         Refresh();
 
         if (!AppInfo.IsPackaged) return;
-        Choice("Buscar actualizaciones automáticamente", new[] { ("Sí", true), ("No", false) },
+        var t = T.Actual;
+        Choice(t.AjustesActAuto, new[] { (t.ComunSi, true), (t.ComunNo, false) },
             s.BuscarActualizaciones, v => Save(() => s.BuscarActualizaciones = v),
-            "Al rato de abrir Popete y cada 6 horas. Si hay una versión nueva, avisa en la bandeja.");
-        ButtonRow("Microsoft Store", "Novedades y reseñas de Popete",
-            Ui.Btn("Abrir", "La página de Popete en la Microsoft Store", UpdateChecker.OpenStorePage, Icons.Link));
+            t.AjustesActAutoNota);
+        ButtonRow("Microsoft Store", t.AjustesActStoreNota,
+            Ui.Btn(t.ComunAbrir, t.AjustesActStoreTip, UpdateChecker.OpenStorePage, Icons.Link));
     }
 
     // ------------------------------------------------------------------ acerca de
     void AboutPage()
     {
+        var t = T.Actual;
         // Cabecera: ícono, nombre, subtítulo y versión
         // 64 DIP: con escala de pantalla de hasta 200 %, el cuadro de 128 px o el de 256 px
         var icon = new Image { Source = AppInfo.LargeIcon(128), Width = 64, Height = 64, Margin = new Thickness(0, 0, 18, 0) };
         RenderOptions.SetBitmapScalingMode(icon, BitmapScalingMode.HighQuality);
         var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         names.Children.Add(new TextBlock { Text = AppInfo.Name, FontSize = 26, FontWeight = FontWeights.SemiBold });
-        var sub = new TextBlock { Text = $"{char.ToUpper(AppInfo.Subtitle[0])}{AppInfo.Subtitle[1..]}, en Windows" };
+        var sub = new TextBlock { Text = t.AjustesSubtituloAcercaDe(AppInfo.Subtitle) };
         sub.SetResourceReference(TextBlock.ForegroundProperty, "TextoSecundario");
         names.Children.Add(sub);
         var header = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 18) };
@@ -316,16 +318,16 @@ sealed class SettingsWindow : Window
         _body.Children.Insert(1, header); // debajo del título «Acerca de»
 
         string version = AppInfo.VersionText;
-        string install = AppInfo.IsPackaged ? "Microsoft Store" : "Sin instalar (compilada desde el código)";
+        string install = AppInfo.IsPackaged ? "Microsoft Store" : t.AjustesSinInstalar;
         string runtime = $".NET {Environment.Version}";
         string windows = $"Windows {Environment.OSVersion.Version}";
 
-        InfoRow("Versión", version);
-        InfoRow("Autor", AppInfo.Author);
-        LinkRow("Contacto", AppInfo.Email, "mailto:" + AppInfo.Email);
-        InfoRow("Instalación", install);
-        InfoRow("Sistema", $"{windows} · {runtime}");
-        ButtonRow("Datos de Popete", AppInfo.DataRoot, Ui.Btn("Abrir", "Abrir en el Explorador", () =>
+        InfoRow(t.AjustesVersion, version);
+        InfoRow(t.AjustesAutor, AppInfo.Author);
+        LinkRow(t.AjustesContacto, AppInfo.Email, "mailto:" + AppInfo.Email);
+        InfoRow(t.AjustesInstalacion, install);
+        InfoRow(t.AjustesSistema, $"{windows} · {runtime}");
+        ButtonRow(t.AjustesDatos, AppInfo.DataRoot, Ui.Btn(t.ComunAbrir, t.AjustesAbrirExplorador, () =>
         {
             Directory.CreateDirectory(AppInfo.DataRoot);
             Process.Start("explorer.exe", $"\"{AppInfo.DataRoot}\"");
@@ -334,14 +336,14 @@ sealed class SettingsWindow : Window
         // Acciones: copiar los datos para reportar un problema y ver las novedades (WhatsNewWindow)
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0) };
         Button copy = null;
-        copy = Ui.Btn("Copiar información", "Versión y sistema, para reportar un problema", () =>
+        copy = Ui.Btn(t.AjustesCopiarInfo, t.AjustesCopiarInfoTip, () =>
         {
             var text = $"{AppInfo.Name} {version} · {install} · {windows} · {runtime}";
-            copy.Content = Ui.Label(ClipboardHelper.SetText(text) ? "Copiada" : "No se pudo copiar", Icons.Check);
+            copy.Content = Ui.Label(ClipboardHelper.SetText(text) ? T.Actual.AjustesCopiada : T.Actual.AjustesNoSePudoCopiar, Icons.Check);
         }, Icons.Copy);
         actions.Children.Add(copy);
-        actions.Children.Add(Ui.Btn("Novedades", "Lo nuevo de esta versión", () => WhatsNewWindow.Show(this), Icons.Info));
-        actions.Children.Add(Ui.Btn("Enviar una sugerencia", "Abre un issue en GitHub con tu idea ya escrita", () => SuggestionWindow.Show(this), Icons.Idea));
+        actions.Children.Add(Ui.Btn(t.AjustesNovedades, t.AjustesNovedadesTip, () => WhatsNewWindow.Show(this), Icons.Info));
+        actions.Children.Add(Ui.Btn(t.AjustesSugerencia, t.AjustesSugerenciaTip, () => SuggestionWindow.Show(this), Icons.Idea));
         _body.Children.Add(actions);
 
         var copyright = new TextBlock { Text = $"© {DateTime.Now.Year} {AppInfo.Author}", FontSize = 12, Margin = new Thickness(0, 20, 0, 0) };
@@ -447,16 +449,14 @@ sealed class SettingsWindow : Window
     /// </summary>
     void HotkeyRow()
     {
-        const string Help = "Abre las capturas desde cualquier lugar, aunque Popete esté solo en la bandeja. "
-            + "Mantén los modificadores y repite la tecla para bajar; al soltar se abre la elegida.";
         var s = AppSettings.Current;
         bool recording = false;
 
         var note = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) };
-        var record = new Button { MinWidth = 120, ToolTip = "Cambiar la combinación" };
+        var record = new Button { MinWidth = 120, ToolTip = T.Actual.AjustesAtajoCambiarTip };
         record.SetResourceReference(StyleProperty, "EstiloSecundario");
         Button clear = null; // Refresh lo usa: tiene que estar asignado antes de la lambda que lo llama
-        clear = Ui.Btn("Quitar", "Dejar el historial rápido sin atajo", () =>
+        clear = Ui.Btn(T.Actual.AjustesAtajoQuitar, T.Actual.AjustesAtajoQuitarTip, () =>
         {
             Save(() => s.AtajoHistorial = null);
             Refresh();
@@ -465,14 +465,15 @@ sealed class SettingsWindow : Window
 
         void Refresh(string message = null, bool error = false)
         {
-            record.Content = recording ? "Presiona la combinación…" : s.AtajoHistorial?.Text ?? "Sin atajo";
+            var t = T.Actual;
+            record.Content = recording ? t.AjustesAtajoGrabando : s.AtajoHistorial?.Text ?? t.AjustesAtajoNinguno;
             clear.Visibility = !recording && s.AtajoHistorial != null ? Visibility.Visible : Visibility.Collapsed;
             if (message == null && !recording && CaptureHost.HotkeyFailed)
             {
-                message = "Otro programa ya usa esta combinación: elige otra.";
+                message = t.AjustesAtajoOcupado;
                 error = true;
             }
-            note.Text = message ?? (recording ? "Usa Ctrl o Alt, con Shift si quieres. Esc cancela." : Help);
+            note.Text = message ?? (recording ? t.AjustesAtajoGrabandoNota : t.AjustesAtajoAyuda);
             note.SetResourceReference(TextBlock.ForegroundProperty, error ? "Error" : "TextoSecundario");
         }
 
@@ -499,7 +500,7 @@ sealed class SettingsWindow : Window
             if (key == Key.Escape) Finish(null);
             else if (Hotkey.IsModifier(key)) return; // espera la tecla
             else if (new Hotkey(Keyboard.Modifiers, key) is { IsValid: true } chosen) Finish(chosen);
-            else Refresh("Esa combinación no sirve: usa Ctrl o Alt (con Shift si quieres) y otra tecla. Esc cancela.", error: true);
+            else Refresh(T.Actual.AjustesAtajoInvalido, error: true);
         };
         // Al alt-tabular o cerrar a mitad de la grabación, se cancela
         Deactivated += (o, e) => Finish(null);
@@ -511,7 +512,7 @@ sealed class SettingsWindow : Window
         buttons.Children.Add(clear);
 
         var labels = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 16, 0) };
-        labels.Children.Add(new TextBlock { Text = "Atajo del historial rápido" });
+        labels.Children.Add(new TextBlock { Text = T.Actual.AjustesAtajo });
         labels.Children.Add(note);
 
         var row = new DockPanel { Margin = new Thickness(0, 6, 0, 6) };
@@ -543,11 +544,11 @@ sealed class SettingsWindow : Window
         box.LostKeyboardFocus += (o, e) => Apply();
         Closed += (o, e) => Apply();
 
-        var note = new TextBlock { Text = "Va antes de la lista al copiar. Vacío: solo la lista.", FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) };
+        var note = new TextBlock { Text = T.Actual.AjustesEncabezadoNota, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) };
         note.SetResourceReference(TextBlock.ForegroundProperty, "TextoSecundario");
 
         var row = new StackPanel { Margin = new Thickness(0, 6, 0, 6) };
-        row.Children.Add(new TextBlock { Text = "Encabezado de las ideas" });
+        row.Children.Add(new TextBlock { Text = T.Actual.AjustesEncabezado });
         row.Children.Add(note);
         row.Children.Add(box);
         AddRow(row);
@@ -565,7 +566,7 @@ sealed class SettingsWindow : Window
         };
         path.SetResourceReference(TextBlock.ForegroundProperty, "TextoSecundario");
 
-        var change = Ui.Btn("Cambiar…", "Elegir la carpeta", () =>
+        var change = Ui.Btn(T.Actual.AjustesCambiar, T.Actual.AjustesCambiarTip, () =>
         {
             var dlg = new OpenFolderDialog { InitialDirectory = AppSettings.Current.CarpetaGuardarEfectiva };
             if (dlg.ShowDialog(this) != true) return;
@@ -575,7 +576,7 @@ sealed class SettingsWindow : Window
         change.VerticalAlignment = VerticalAlignment.Center;
 
         var labels = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 16, 0) };
-        labels.Children.Add(new TextBlock { Text = "Carpeta para «Guardar»" });
+        labels.Children.Add(new TextBlock { Text = T.Actual.AjustesCarpetaGuardar });
         labels.Children.Add(path);
 
         var row = new DockPanel { Margin = new Thickness(0, 6, 0, 6) };

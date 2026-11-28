@@ -11,8 +11,9 @@ sealed class ConfirmDialog : Window
     bool _confirmed;
 
     /// <summary>Pregunta y devuelve true si se eligió <paramref name="confirm"/>.</summary>
-    public static bool Ask(Window owner, string title, string message, string confirm, string cancel = "Cancelar")
+    public static bool Ask(Window owner, string title, string message, string confirm, string cancel = null)
     {
+        cancel ??= T.Actual.ComunCancelar;
         var d = new ConfirmDialog(owner, title, message, confirm, cancel);
         d.ShowDialog();
         return d._confirmed;
@@ -20,7 +21,7 @@ sealed class ConfirmDialog : Window
 
     /// <summary>Aviso con un solo botón.</summary>
     public static void Inform(Window owner, string title, string message) =>
-        new ConfirmDialog(owner, title, message, "Entendido", null).ShowDialog();
+        new ConfirmDialog(owner, title, message, T.Actual.DialogoEntendido, null).ShowDialog();
 
     ConfirmDialog(Window owner, string title, string message, string confirm, string cancel)
     {

@@ -464,7 +464,7 @@ sealed class CaptureHost : IDisposable
         bool on = !StartupHelper.IsEnabled();
         bool now = StartupHelper.Set(on);
         _startupItem.Checked = now;
-        if (on && !now) ConfirmDialog.Inform(null, "Iniciar con Windows", StartupHelper.BlockedMessage);
+        if (on && !now) ConfirmDialog.Inform(null, "Iniciar con Windows", T.Actual.AjustesInicioBloqueado);
     }
 
     public void Dispose()

@@ -51,22 +51,22 @@ sealed record Hotkey(ModifierKeys Modificadores, Key Tecla)
     {
         switch (k)
         {
-            case Key.Space: return "Espacio";
+            case Key.Space: return T.Actual.ComunTeclaEspacio;
             case Key.Enter: return "Enter";
-            case Key.Back: return "Retroceso";
-            case Key.Delete: return "Supr";
-            case Key.Insert: return "Insert";
-            case Key.Home: return "Inicio";
-            case Key.End: return "Fin";
-            case Key.PageUp: return "RePág";
-            case Key.PageDown: return "AvPág";
+            case Key.Back: return T.Actual.ComunTeclaRetroceso;
+            case Key.Delete: return T.Actual.ComunTeclaSupr;
+            case Key.Insert: return T.Actual.ComunTeclaInsert;
+            case Key.Home: return T.Actual.ComunTeclaInicio;
+            case Key.End: return T.Actual.ComunTeclaFin;
+            case Key.PageUp: return T.Actual.ComunTeclaRePag;
+            case Key.PageDown: return T.Actual.ComunTeclaAvPag;
             case Key.Left: return "←";
             case Key.Right: return "→";
             case Key.Up: return "↑";
             case Key.Down: return "↓";
         }
         if (k >= Key.F1 && k <= Key.F24) return k.ToString();
-        if (k >= Key.NumPad0 && k <= Key.NumPad9) return "Num " + (k - Key.NumPad0);
+        if (k >= Key.NumPad0 && k <= Key.NumPad9) return T.Actual.ComunTeclaNum(k - Key.NumPad0);
         // El bit alto marca una tecla muerta (acentos): se usa igual el carácter
         uint ch = MapVirtualKey((uint)KeyInterop.VirtualKeyFromKey(k), MAPVK_VK_TO_CHAR) & 0x7FFFFFFF;
         return ch > ' ' ? char.ToUpperInvariant((char)ch).ToString() : k.ToString();

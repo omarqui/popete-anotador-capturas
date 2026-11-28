@@ -8,8 +8,8 @@
 static class AppInfo
 {
     public const string Name = "Popete";
-    public const string Subtitle = "notas visuales para la IA";
-    public const string FullName = Name + " · " + Subtitle;
+    public static string Subtitle => T.Actual.ComunSubtitulo;
+    public static string FullName => Name + " · " + Subtitle;
 
     // Para «Acerca de» en Ajustes (los mismos datos que PRIVACIDAD.md)
     public const string Author = "Omarqui Aybar";
@@ -27,7 +27,7 @@ static class AppInfo
             var info = System.Reflection.CustomAttributeExtensions
                 .GetCustomAttribute<System.Reflection.AssemblyInformationalVersionAttribute>(typeof(AppInfo).Assembly)?.InformationalVersion ?? "";
             int plus = info.IndexOf('+');
-            return plus >= 0 && info.Length > plus + 7 ? $"desarrollo (commit {info.Substring(plus + 1, 7)})" : "desarrollo";
+            return T.Actual.AjustesVersionDesarrollo(plus >= 0 && info.Length > plus + 7 ? info.Substring(plus + 1, 7) : null);
         }
     }
 
