@@ -70,8 +70,6 @@ sealed class QuickHistoryWindow : Window
     const double ScreenShare = 0.8, MinWindowWidth = 760, MinWindowHeight = 480;
     const int PageStep = 5;
 
-    static readonly System.Globalization.CultureInfo Spanish = new System.Globalization.CultureInfo("es");
-
     readonly Hotkey _hotkey;
     readonly IntPtr _target;  // la ventana que estaba al frente al tocar el atajo: ahí se pega
     readonly List<Session> _sessions;
@@ -93,7 +91,7 @@ sealed class QuickHistoryWindow : Window
     {
         _hotkey = hotkey;
         _target = GetForegroundWindow(); // antes de mostrarse
-        Title = $"Historial rápido — {AppInfo.Name}";
+        Title = T.Actual.RapidoTitulo(AppInfo.Name);
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
         ShowInTaskbar = false;
@@ -160,10 +158,10 @@ sealed class QuickHistoryWindow : Window
 
     FrameworkElement BuildHeader()
     {
-        var title = new TextBlock { Text = "Historial rápido", FontSize = 14, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };
+        var title = new TextBlock { Text = T.Actual.RapidoEncabezado, FontSize = 14, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };
 
         var hints = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        foreach (var (key, text) in new[] { (_hotkey.Text, "siguiente"), ("Enter", "pegar"), ("E", "editar"), ("Supr", "eliminar"), ("Esc", "cerrar") })
+        foreach (var (key, text) in new[] { (_hotkey.Text, T.Actual.RapidoAyudaSiguiente), ("Enter", T.Actual.RapidoAyudaPegar), ("E", T.Actual.RapidoAyudaEditar), (T.Actual.ComunTeclaSupr, T.Actual.RapidoAyudaEliminar), ("Esc", T.Actual.RapidoAyudaCerrar) })
         {
             hints.Children.Add(Ui.Keycap(key));
             var t = new TextBlock { Text = text, FontSize = 12, Margin = new Thickness(5, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center };
@@ -180,7 +178,7 @@ sealed class QuickHistoryWindow : Window
         dock.Children.Add(_notice); // avisos de eliminar, entre el título y las teclas
 
         // Fondo transparente (no nulo) para que toda la franja reciba el clic: arrastrarla mueve la ventana
-        var bar = new Border { Child = dock, BorderThickness = new Thickness(0, 0, 0, 1), Background = Brushes.Transparent, ToolTip = "Arrastra para mover la ventana" };
+        var bar = new Border { Child = dock, BorderThickness = new Thickness(0, 0, 0, 1), Background = Brushes.Transparent, ToolTip = T.Actual.RapidoArrastrar };
         bar.SetResourceReference(Border.BorderBrushProperty, "Borde");
         bar.MouseLeftButtonDown += (o, e) =>
         {
@@ -219,7 +217,7 @@ sealed class QuickHistoryWindow : Window
         bool abierta = EditorShell.IsOpen(s.Meta.Id);
         var details = new TextBlock
         {
-            Text = $"{s.Meta.Width}×{s.Meta.Height}{(abierta ? " · abierta" : "")}",
+            Text = T.Actual.RapidoDetalleFila(s.Meta.Width, s.Meta.Height, abierta),
             FontSize = 12,
             Margin = new Thickness(0, 2, 0, 0),
             TextTrimming = TextTrimming.CharacterEllipsis,
@@ -245,7 +243,7 @@ sealed class QuickHistoryWindow : Window
         FrameworkElement delete = null;
         if (!abierta)
         {
-            var x = Ui.IconBtn(Icons.Close, "Eliminar del historial (Supr)", () => DeleteSession(s));
+            var x = Ui.IconBtn(Icons.Close, T.Actual.RapidoEliminarTip, () => DeleteSession(s));
             x.Width = x.Height = 26;
             x.Margin = new Thickness(4, 0, 0, 0);
             x.Visibility = Visibility.Hidden;
@@ -308,7 +306,7 @@ sealed class QuickHistoryWindow : Window
 
         if (_sessions.Count == 0)
         {
-            _previewInfo.Text = "Todavía no hay capturas. Toma una con Impr Pant o Win+Shift+S.";
+            _previewInfo.Text = T.Actual.HistorialVacio;
             _previewInfo.VerticalAlignment = VerticalAlignment.Center;
             _previewInfo.TextWrapping = TextWrapping.Wrap;
             _previewInfo.Margin = new Thickness(24);
@@ -324,7 +322,7 @@ sealed class QuickHistoryWindow : Window
         _preview.MouseLeftButtonDown += (o, e) => { _dragDown = e.GetPosition(this); e.Handled = true; };
         _preview.MouseMove += (o, e) => MaybeStartDrag(e);
 
-        var open = Ui.Btn("Abrir en Popete", "Abrir en el editor para seguir anotando (E)", OpenSelected, Icons.Pen);
+        var open = Ui.Btn(T.Actual.RapidoAbrir, T.Actual.RapidoAbrirTip, OpenSelected, Icons.Pen);
         open.Margin = new Thickness(12, 0, 0, 0);
         var footer = new DockPanel { Margin = new Thickness(PreviewMargin, 0, PreviewMargin, 12) };
         DockPanel.SetDock(open, Dock.Right);
@@ -377,7 +375,7 @@ sealed class QuickHistoryWindow : Window
         _releaseWatch.Stop();
         if (EditorShell.IsOpen(s.Meta.Id))
         {
-            _notice.Text = "Está abierta en el editor: ciérrala para eliminarla";
+            _notice.Text = T.Actual.RapidoAbiertaEnEditor;
             return;
         }
 
@@ -385,8 +383,8 @@ sealed class QuickHistoryWindow : Window
         _confirming = true;
         try
         {
-            ok = ConfirmDialog.Ask(this, "¿Eliminar esta captura?",
-                "Se borra del historial con sus anotaciones, y no se puede deshacer.", "Eliminar");
+            ok = ConfirmDialog.Ask(this, T.Actual.HistorialEliminarTitulo,
+                T.Actual.HistorialEliminarTexto, T.Actual.HistorialEliminar);
         }
         finally { _confirming = false; }
         Activate(); // el foco vuelve aquí: las flechas, Enter y Supr siguen funcionando
@@ -395,7 +393,7 @@ sealed class QuickHistoryWindow : Window
         try { History.Delete(s); }
         catch (Exception ex)
         {
-            _notice.Text = "No se pudo eliminar: " + ex.Message;
+            _notice.Text = T.Actual.RapidoNoSePudoEliminar(ex.Message);
             return;
         }
         i = _sessions.IndexOf(s);
@@ -404,7 +402,7 @@ sealed class QuickHistoryWindow : Window
         _sessions.RemoveAt(i);
         _rows.RemoveAt(i);
         _list.Children.RemoveAt(i);
-        _notice.Text = "Se eliminó la captura";
+        _notice.Text = T.Actual.RapidoEliminada;
         // Si era la elegida, pasa a la que seguía; si no (la × de otra fila), la elegida sigue siéndolo
         int next = _index > i ? _index - 1 : _index < i ? _index : Math.Min(i, _sessions.Count - 1);
         _index = -1;
@@ -412,7 +410,7 @@ sealed class QuickHistoryWindow : Window
         else
         {
             _preview.Source = null;
-            _previewInfo.Text = "No quedan capturas en el historial.";
+            _previewInfo.Text = T.Actual.RapidoNoQuedan;
         }
     }
 
@@ -436,8 +434,7 @@ sealed class QuickHistoryWindow : Window
         var path = File.Exists(s.PreviewPath) ? s.PreviewPath : s.OriginalPath;
         _preview.Source = TryLoad(path, Math.Min(s.Meta.Width, _previewDecodeWidth));
         bool abierta = EditorShell.IsOpen(s.Meta.Id);
-        _previewInfo.Text = $"{Capitalize(s.Meta.Updated.ToString("dddd d 'de' MMMM, HH:mm", Spanish))}"
-            + $"   ·   {s.Meta.Width}×{s.Meta.Height}{(abierta ? "   ·   abierta" : "")}";
+        _previewInfo.Text = T.Actual.RapidoDetalleVista(s.Meta.Updated, s.Meta.Width, s.Meta.Height, abierta);
     }
 
     // ------------------------------------------------------------------ teclado
@@ -513,7 +510,7 @@ sealed class QuickHistoryWindow : Window
         catch (Exception) { copied = false; } // archivo borrado o dañado
         Close();
         if (copied) PasteInto(_target);
-        else CaptureHost.Notify("No se pudo copiar la captura al portapapeles.");
+        else CaptureHost.Notify(T.Actual.RapidoNoSePudoCopiar);
     }
 
     /// <summary>
@@ -572,7 +569,7 @@ sealed class QuickHistoryWindow : Window
     {
         string file;
         try { file = DragCopy(s); }
-        catch (Exception) { CaptureHost.Notify("No se pudo preparar la captura para arrastrarla."); return; }
+        catch (Exception) { CaptureHost.Notify(T.Actual.RapidoNoSePudoArrastrar); return; }
 
         _dragging = true;
         _repeated = false; // soltar los modificadores durante el arrastre no pega
@@ -626,7 +623,7 @@ sealed class QuickHistoryWindow : Window
             catch { /* en uso: la próxima vez */ }
         }
         var source = File.Exists(s.PreviewPath) ? s.PreviewPath : s.OriginalPath;
-        var file = Path.Combine(DragFolder, $"Captura {s.Meta.Updated:yyyy-MM-dd HHmmss}.png");
+        var file = Path.Combine(DragFolder, T.Actual.RapidoNombreArchivo(s.Meta.Updated));
         File.Copy(source, file, overwrite: true);
         File.SetLastWriteTime(file, DateTime.Now); // para la limpieza; File.Copy conserva la fecha del original
         return file;
@@ -660,13 +657,11 @@ sealed class QuickHistoryWindow : Window
     {
         var now = DateTime.Now;
         var ago = now - t;
-        if (ago.TotalMinutes < 1) return "Hace un momento";
-        if (ago.TotalMinutes < 60) return $"Hace {(int)ago.TotalMinutes} min";
-        if (t.Date == now.Date) return $"Hoy {t:HH:mm}";
-        if (t.Date == now.Date.AddDays(-1)) return $"Ayer {t:HH:mm}";
-        if (ago.TotalDays < 7) return Capitalize(t.ToString("dddd HH:mm", Spanish));
-        return t.ToString("dd/MM/yyyy HH:mm");
+        if (ago.TotalMinutes < 1) return T.Actual.FechaHaceUnMomento;
+        if (ago.TotalMinutes < 60) return T.Actual.FechaHaceMin((int)ago.TotalMinutes);
+        if (t.Date == now.Date) return T.Actual.FechaHoy(t);
+        if (t.Date == now.Date.AddDays(-1)) return T.Actual.FechaAyer(t);
+        if (ago.TotalDays < 7) return T.Actual.FechaDiaSemana(t);
+        return T.Actual.FechaCorta(t);
     }
-
-    static string Capitalize(string s) => s.Length == 0 ? s : char.ToUpper(s[0], Spanish) + s[1..];
 }

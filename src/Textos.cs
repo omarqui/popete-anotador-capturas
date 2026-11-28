@@ -38,6 +38,17 @@ interface ITextos
     string BandejaSalir { get; }
     string BandejaEnPausa { get; }
     string BandejaActualizar { get; }
+    string BandejaCargando { get; }
+    string BandejaSinCapturas { get; }
+    string BandejaVerHistorialCompleto { get; }
+    string BandejaFilaCaptura(DateTime t, int ancho, int alto, bool abierta);
+    string BandejaActivo { get; }
+    string BandejaSnipFallo { get; }
+    string BandejaAtajoOcupado(string atajo);
+    string BandejaSinImagen { get; }
+    string BandejaVersionNueva { get; }
+    string BandejaVersionNuevaTexto { get; }
+    string BandejaDescargando { get; }
 
     // ---- Ajustes
     string AjustesIdioma { get; }
@@ -148,6 +159,62 @@ interface ITextos
     string AjustesSugerencia { get; }
     string AjustesSugerenciaTip { get; }
     string AjustesVersionDesarrollo(string commit);
+
+    // ---- Rápido
+    string RapidoTitulo(string app);
+    string RapidoEncabezado { get; }
+    string RapidoAyudaSiguiente { get; }
+    string RapidoAyudaPegar { get; }
+    string RapidoAyudaEditar { get; }
+    string RapidoAyudaEliminar { get; }
+    string RapidoAyudaCerrar { get; }
+    string RapidoArrastrar { get; }
+    string RapidoEliminarTip { get; }
+    string RapidoAbrir { get; }
+    string RapidoAbrirTip { get; }
+    string RapidoAbiertaEnEditor { get; }
+    string RapidoNoSePudoEliminar(string motivo);
+    string RapidoEliminada { get; }
+    string RapidoNoQuedan { get; }
+    string RapidoNoSePudoCopiar { get; }
+    string RapidoNoSePudoArrastrar { get; }
+    string RapidoDetalleFila(int ancho, int alto, bool abierta);
+    string RapidoDetalleVista(DateTime t, int ancho, int alto, bool abierta);
+    string RapidoNombreArchivo(DateTime t);
+
+    // ---- Historial
+    string HistorialTitulo(string app);
+    string HistorialActualizar { get; }
+    string HistorialActualizarTip { get; }
+    string HistorialAbrirCarpeta { get; }
+    string HistorialAbrirCarpetaTip { get; }
+    string HistorialContador(int n);
+    string HistorialVacio { get; }
+    string HistorialRetomar { get; }
+    string HistorialRetomarTip { get; }
+    string HistorialEliminar { get; }
+    string HistorialEliminarTip { get; }
+    string HistorialDobleClic { get; }
+    string HistorialAbiertaTitulo { get; }
+    string HistorialAbiertaTexto { get; }
+    string HistorialEliminarTitulo { get; }
+    string HistorialEliminarTexto { get; }
+    string HistorialNoSePudoEliminar { get; }
+    string HistorialFila(DateTime t, int ancho, int alto, bool abierta);
+
+    // ---- Novedades
+    string NovedadesTitulo(string app);
+    string NovedadesGlobo(string version);
+    string NovedadesGloboTexto { get; }
+
+    // ---- Fechas
+    string FechaLarga(DateTime t);
+    string FechaCorta(DateTime t);
+    string FechaHaceUnMomento { get; }
+    string FechaHaceMin(int n);
+    string FechaHoy(DateTime t);
+    string FechaAyer(DateTime t);
+    string FechaDiaSemana(DateTime t);
 
     // ---- Diálogo
     string DialogoEntendido { get; }

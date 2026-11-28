@@ -15,17 +15,17 @@ sealed class HistoryWindow : Window
     public HistoryWindow(Action<Session> open)
     {
         _open = open;
-        Title = $"Historial — {AppInfo.Name}";
+        Title = T.Actual.HistorialTitulo(AppInfo.Name);
         Width = 980;
         Height = 640;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         Theme.Attach(this);
 
         var buttons = new StackPanel { Orientation = Orientation.Horizontal };
-        var refresh = Ui.Btn("Actualizar", "Recargar la lista", Refresh, Icons.Refresh);
+        var refresh = Ui.Btn(T.Actual.HistorialActualizar, T.Actual.HistorialActualizarTip, Refresh, Icons.Refresh);
         refresh.Margin = new Thickness(0, 0, 8, 0);
         buttons.Children.Add(refresh);
-        buttons.Children.Add(Ui.Btn("Abrir carpeta", "Abrir la carpeta del historial en el Explorador", () =>
+        buttons.Children.Add(Ui.Btn(T.Actual.HistorialAbrirCarpeta, T.Actual.HistorialAbrirCarpetaTip, () =>
         {
             History.EnsureRoot();
             Process.Start("explorer.exe", $"\"{History.Root}\"");
@@ -71,13 +71,13 @@ sealed class HistoryWindow : Window
     {
         _panel.Children.Clear();
         var sessions = History.List();
-        _count.Text = sessions.Count == 1 ? "1 captura" : $"{sessions.Count} capturas";
+        _count.Text = T.Actual.HistorialContador(sessions.Count);
 
         if (sessions.Count == 0)
         {
             var empty = new TextBlock
             {
-                Text = "Todavía no hay capturas. Toma una con Impr Pant o Win+Shift+S.",
+                Text = T.Actual.HistorialVacio,
                 Margin = new Thickness(10),
             };
             empty.SetResourceReference(TextBlock.ForegroundProperty, "TextoSecundario");
@@ -95,16 +95,16 @@ sealed class HistoryWindow : Window
         bool abierta = EditorShell.IsOpen(s.Meta.Id);
         var info = new TextBlock
         {
-            Text = $"{s.Meta.Updated:dd/MM/yyyy HH:mm}   ·   {s.Meta.Width}×{s.Meta.Height}{(abierta ? "   ·   abierta" : "")}",
+            Text = T.Actual.HistorialFila(s.Meta.Updated, s.Meta.Width, s.Meta.Height, abierta),
             FontSize = 12,
         };
         info.SetResourceReference(TextBlock.ForegroundProperty, "TextoSecundario");
 
         var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
-        var resume = Ui.Btn("Retomar", "Abrir para seguir editando", () => _open(s), Icons.Pen, "EstiloPrimario");
+        var resume = Ui.Btn(T.Actual.HistorialRetomar, T.Actual.HistorialRetomarTip, () => _open(s), Icons.Pen, "EstiloPrimario");
         resume.Margin = new Thickness(0, 0, 8, 0);
         bar.Children.Add(resume);
-        bar.Children.Add(Ui.Btn("Eliminar", "Eliminar del historial", () => Delete(s), Icons.Trash));
+        bar.Children.Add(Ui.Btn(T.Actual.HistorialEliminar, T.Actual.HistorialEliminarTip, () => Delete(s), Icons.Trash));
 
         var stack = new StackPanel();
         stack.Children.Add(thumb);
@@ -120,7 +120,7 @@ sealed class HistoryWindow : Window
             BorderThickness = new Thickness(1),
             Child = stack,
             Cursor = Cursors.Hand,
-            ToolTip = "Doble clic para retomar",
+            ToolTip = T.Actual.HistorialDobleClic,
         };
         card.SetResourceReference(Border.BackgroundProperty, "Superficie");
         card.SetResourceReference(Border.BorderBrushProperty, "Borde");
@@ -132,16 +132,16 @@ sealed class HistoryWindow : Window
     {
         if (EditorShell.IsOpen(s.Meta.Id))
         {
-            ConfirmDialog.Inform(this, "Esta captura está abierta",
-                "Ciérrala antes de eliminarla, o elimínala con el clic derecho en su pestaña.");
+            ConfirmDialog.Inform(this, T.Actual.HistorialAbiertaTitulo,
+                T.Actual.HistorialAbiertaTexto);
             _open(s); // lleva a su pestaña
             return;
         }
-        if (!ConfirmDialog.Ask(this, "¿Eliminar esta captura?",
-                "Se borra del historial con sus anotaciones, y no se puede deshacer.", "Eliminar"))
+        if (!ConfirmDialog.Ask(this, T.Actual.HistorialEliminarTitulo,
+                T.Actual.HistorialEliminarTexto, T.Actual.HistorialEliminar))
             return;
         try { History.Delete(s); }
-        catch (Exception ex) { ConfirmDialog.Inform(this, "No se pudo eliminar", ex.Message); }
+        catch (Exception ex) { ConfirmDialog.Inform(this, T.Actual.HistorialNoSePudoEliminar, ex.Message); }
         Refresh();
     }
 }

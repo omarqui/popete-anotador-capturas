@@ -45,8 +45,8 @@ sealed class WhatsNewWindow : Window
         tray.BalloonTipClicked += (s, e) => { if (_balloonIsOurs) Show(null); };
         tray.BalloonTipClosed += (s, e) => _balloonIsOurs = false;
         _balloonIsOurs = true;
-        tray.ShowBalloonTip(10000, $"Popete se actualizó a la versión {installed}",
-            "Haz clic aquí para ver las novedades. También están en Ajustes › Acerca de.",
+        tray.ShowBalloonTip(10000, T.Actual.NovedadesGlobo(installed),
+            T.Actual.NovedadesGloboTexto,
             System.Windows.Forms.ToolTipIcon.Info);
         return true;
     }
@@ -106,7 +106,7 @@ sealed class WhatsNewWindow : Window
 
     WhatsNewWindow(Window owner, string text)
     {
-        Title = $"Novedades de {AppInfo.Name}";
+        Title = T.Actual.NovedadesTitulo(AppInfo.Name);
         Width = 520;
         SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize;
@@ -147,7 +147,7 @@ sealed class WhatsNewWindow : Window
         content.Children.Add(heading);
         content.Children.Add(scroll);
 
-        var close = Ui.Btn("Cerrar", "", Close, style: "EstiloPrimario");
+        var close = Ui.Btn(T.Actual.ComunCerrar, "", Close, style: "EstiloPrimario");
         close.Margin = new Thickness(0);
         close.MinWidth = 120;
         close.HorizontalAlignment = HorizontalAlignment.Right;

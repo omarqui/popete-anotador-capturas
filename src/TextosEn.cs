@@ -32,6 +32,18 @@ sealed class TextosEn : ITextos
     public string BandejaSalir => "Quit";
     public string BandejaEnPausa => " (paused)";
     public string BandejaActualizar => "Update Popete";
+    public string BandejaCargando => "(loading…)";
+    public string BandejaSinCapturas => "(no captures yet)";
+    public string BandejaVerHistorialCompleto => "View full history…";
+    public string BandejaFilaCaptura(DateTime t, int ancho, int alto, bool abierta) =>
+        $"{t.ToString("MM/dd HH:mm", System.Globalization.CultureInfo.InvariantCulture)}   ·   {ancho}×{alto}{(abierta ? "   (open)" : "")}";
+    public string BandejaActivo => "Active. Take a capture with Print Screen or Win+Shift+S.";
+    public string BandejaSnipFallo => "Couldn't take Win+Shift+S: Windows Snipping Tool opens and the capture opens in a tab.";
+    public string BandejaAtajoOcupado(string atajo) => $"Another program already uses {atajo}, the Quick history shortcut. Pick another in Settings.";
+    public string BandejaSinImagen => "There's no image on the clipboard.";
+    public string BandejaVersionNueva => "There's a new version of Popete";
+    public string BandejaVersionNuevaTexto => "Click here to update; Popete reopens by itself. It's also in the tray menu.";
+    public string BandejaDescargando => "Downloading the new version…";
 
     // ---- Ajustes
     public string AjustesIdioma => "Language";
@@ -142,6 +154,73 @@ sealed class TextosEn : ITextos
     public string AjustesSugerencia => "Send a suggestion";
     public string AjustesSugerenciaTip => "Opens a GitHub issue with your idea already written";
     public string AjustesVersionDesarrollo(string commit) => commit == null ? "development" : $"development (commit {commit})";
+
+    // ---- Rápido
+    public string RapidoTitulo(string app) => $"Quick history — {app}";
+    public string RapidoEncabezado => "Quick history";
+    public string RapidoAyudaSiguiente => "next";
+    public string RapidoAyudaPegar => "paste";
+    public string RapidoAyudaEditar => "edit";
+    public string RapidoAyudaEliminar => "delete";
+    public string RapidoAyudaCerrar => "close";
+    public string RapidoArrastrar => "Drag to move the window";
+    public string RapidoEliminarTip => "Delete from history (Del)";
+    public string RapidoAbrir => "Open in Popete";
+    public string RapidoAbrirTip => "Open in the editor to keep annotating (E)";
+    public string RapidoAbiertaEnEditor => "It's open in the editor: close it to delete it";
+    public string RapidoNoSePudoEliminar(string motivo) => "Couldn't delete: " + motivo;
+    public string RapidoEliminada => "Capture deleted";
+    public string RapidoNoQuedan => "No captures left in history.";
+    public string RapidoNoSePudoCopiar => "Couldn't copy the capture to the clipboard.";
+    public string RapidoNoSePudoArrastrar => "Couldn't prepare the capture for dragging.";
+    public string RapidoDetalleFila(int ancho, int alto, bool abierta) => $"{ancho}×{alto}{(abierta ? " · open" : "")}";
+    public string RapidoDetalleVista(DateTime t, int ancho, int alto, bool abierta) =>
+        $"{FechaLarga(t)}   ·   {ancho}×{alto}{(abierta ? "   ·   open" : "")}";
+    public string RapidoNombreArchivo(DateTime t) => $"Capture {t.ToString("yyyy-MM-dd HHmmss", System.Globalization.CultureInfo.InvariantCulture)}.png";
+
+    // ---- Historial
+    public string HistorialTitulo(string app) => $"History — {app}";
+    public string HistorialActualizar => "Refresh";
+    public string HistorialActualizarTip => "Reload the list";
+    public string HistorialAbrirCarpeta => "Open folder";
+    public string HistorialAbrirCarpetaTip => "Open the history folder in File Explorer";
+    public string HistorialContador(int n) => n == 1 ? "1 capture" : $"{n} captures";
+    public string HistorialVacio => "No captures yet. Take one with Print Screen or Win+Shift+S.";
+    public string HistorialRetomar => "Resume";
+    public string HistorialRetomarTip => "Open to keep editing";
+    public string HistorialEliminar => "Delete";
+    public string HistorialEliminarTip => "Delete from history";
+    public string HistorialDobleClic => "Double-click to resume";
+    public string HistorialAbiertaTitulo => "This capture is open";
+    public string HistorialAbiertaTexto => "Close it before deleting it, or delete it with a right-click on its tab.";
+    public string HistorialEliminarTitulo => "Delete this capture?";
+    public string HistorialEliminarTexto => "It's removed from history along with its annotations, and this can't be undone.";
+    public string HistorialNoSePudoEliminar => "Couldn't delete";
+    public string HistorialFila(DateTime t, int ancho, int alto, bool abierta) =>
+        $"{FechaCorta(t)}   ·   {ancho}×{alto}{(abierta ? "   ·   open" : "")}";
+
+    // ---- Novedades
+    public string NovedadesTitulo(string app) => $"What's new in {app}";
+    public string NovedadesGlobo(string version) => $"Popete updated to version {version}";
+    public string NovedadesGloboTexto => "Click here to see what's new. It's also in Settings › About.";
+
+    // ---- Fechas
+    static readonly System.Globalization.CultureInfo Cult = new System.Globalization.CultureInfo("en");
+    public string FechaLarga(DateTime t)
+    {
+        var s = t.ToString("dddd, MMMM d, HH:mm", Cult);
+        return s.Length == 0 ? s : char.ToUpper(s[0], Cult) + s[1..];
+    }
+    public string FechaCorta(DateTime t) => t.ToString("MM/dd/yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+    public string FechaHaceUnMomento => "Just now";
+    public string FechaHaceMin(int n) => $"{n} min ago";
+    public string FechaHoy(DateTime t) => $"Today {t.ToString("HH:mm", Cult)}";
+    public string FechaAyer(DateTime t) => $"Yesterday {t.ToString("HH:mm", Cult)}";
+    public string FechaDiaSemana(DateTime t)
+    {
+        var s = t.ToString("dddd HH:mm", Cult);
+        return s.Length == 0 ? s : char.ToUpper(s[0], Cult) + s[1..];
+    }
 
     // ---- Diálogo
     public string DialogoEntendido => "Got it";

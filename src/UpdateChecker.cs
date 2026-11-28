@@ -114,8 +114,8 @@ sealed class UpdateChecker
             if (_notified || manual) return;
             _notified = true;
             _balloonIsOurs = true;
-            _tray.ShowBalloonTip(10000, "Hay una versión nueva de Popete",
-                "Haz clic aquí para actualizar; Popete se vuelve a abrir solo. También está en el menú de la bandeja.",
+            _tray.ShowBalloonTip(10000, T.Actual.BandejaVersionNueva,
+                T.Actual.BandejaVersionNuevaTexto,
                 System.Windows.Forms.ToolTipIcon.Info);
         }
         catch
@@ -139,7 +139,7 @@ sealed class UpdateChecker
                 // La ventana del editor se cierra antes: guarda lo pendiente y sus pestañas vuelven después
                 EditorShell.CloseWindow();
                 RegisterApplicationRestart(null, 0); // que Windows vuelva a abrir Popete después de instalar
-                _tray.ShowBalloonTip(3000, AppInfo.Name, "Descargando la versión nueva…", System.Windows.Forms.ToolTipIcon.Info);
+                _tray.ShowBalloonTip(3000, AppInfo.Name, T.Actual.BandejaDescargando, System.Windows.Forms.ToolTipIcon.Info);
                 var result = await store.TrySilentDownloadAndInstallStorePackageUpdatesAsync(_updates).AsTask();
                 if (result.OverallState == Windows.Services.Store.StorePackageUpdateState.Completed) return; // Windows cierra Popete
             }

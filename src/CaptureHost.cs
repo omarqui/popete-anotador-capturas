@@ -78,11 +78,11 @@ sealed class CaptureHost : IDisposable
         AppSettings.Changed += UpdateSnipHook;
         if (SnipHookFailed)
             _tray.ShowBalloonTip(4000, AppInfo.Name,
-                "No se pudo tomar Win+Shift+S: abre Recortes de Windows y la captura se abre en una pestaña.",
+                T.Actual.BandejaSnipFallo,
                 System.Windows.Forms.ToolTipIcon.Warning);
         if (HotkeyFailed)
             _tray.ShowBalloonTip(4000, AppInfo.Name,
-                $"Otro programa ya usa {AppSettings.Current.AtajoHistorial.Text}, el atajo del historial rápido. Elige otro en Ajustes.",
+                T.Actual.BandejaAtajoOcupado(AppSettings.Current.AtajoHistorial.Text),
                 System.Windows.Forms.ToolTipIcon.Warning);
     }
 
@@ -265,7 +265,7 @@ sealed class CaptureHost : IDisposable
         var img = ClipboardHelper.TryGetImage();
         if (img == null)
         {
-            _tray.ShowBalloonTip(2000, AppInfo.Name, "No hay ninguna imagen en el portapapeles.",
+            _tray.ShowBalloonTip(2000, AppInfo.Name, T.Actual.BandejaSinImagen,
                 System.Windows.Forms.ToolTipIcon.Info);
             return;
         }
@@ -291,7 +291,7 @@ sealed class CaptureHost : IDisposable
         var menu = new System.Windows.Forms.ContextMenuStrip();
 
         _resumeItem = new System.Windows.Forms.ToolStripMenuItem();
-        _resumeItem.DropDownItems.Add("(cargando…)"); // para que muestre la flecha del submenú
+        _resumeItem.DropDownItems.Add(T.Actual.BandejaCargando); // para que muestre la flecha del submenú
         _resumeItem.DropDownOpening += (s, e) => BuildResumeMenu();
         menu.Items.Add(_resumeItem);
         _historyItem = menu.Items.Add("", null, (s, e) => ShowHistory());
@@ -339,7 +339,7 @@ sealed class CaptureHost : IDisposable
         // Después de actualizar, el globo de las novedades reemplaza al de «Activo»
         if (!WhatsNewWindow.OfferAfterUpdate(_tray))
             _tray.ShowBalloonTip(2500, AppInfo.FullName,
-                "Activo. Toma una captura con Impr Pant o Win+Shift+S.", System.Windows.Forms.ToolTipIcon.Info);
+                T.Actual.BandejaActivo, System.Windows.Forms.ToolTipIcon.Info);
 
         _updates = new UpdateChecker(_tray, menu); // aviso de versión nueva (solo desde la Store)
     }
@@ -411,7 +411,7 @@ sealed class CaptureHost : IDisposable
         var sessions = History.List().Take(12).ToList();
         if (sessions.Count == 0)
         {
-            _resumeItem.DropDownItems.Add(new System.Windows.Forms.ToolStripMenuItem("(sin capturas todavía)") { Enabled = false });
+            _resumeItem.DropDownItems.Add(new System.Windows.Forms.ToolStripMenuItem(T.Actual.BandejaSinCapturas) { Enabled = false });
             return;
         }
 
@@ -420,7 +420,7 @@ sealed class CaptureHost : IDisposable
             var session = s;
             bool abierta = EditorShell.IsOpen(s.Meta.Id);
             var item = new System.Windows.Forms.ToolStripMenuItem(
-                $"{s.Meta.Updated:dd/MM HH:mm}   ·   {s.Meta.Width}×{s.Meta.Height}{(abierta ? "   (abierta)" : "")}",
+                T.Actual.BandejaFilaCaptura(s.Meta.Updated, s.Meta.Width, s.Meta.Height, abierta),
                 LoadMenuThumb(s.ThumbPath),
                 (o, e) => OpenEditor(session))
             {
@@ -429,7 +429,7 @@ sealed class CaptureHost : IDisposable
             _resumeItem.DropDownItems.Add(item);
         }
         _resumeItem.DropDownItems.Add(new System.Windows.Forms.ToolStripSeparator());
-        _resumeItem.DropDownItems.Add("Ver historial completo…", null, (o, e) => ShowHistory());
+        _resumeItem.DropDownItems.Add(T.Actual.BandejaVerHistorialCompleto, null, (o, e) => ShowHistory());
     }
 
     System.Drawing.Image LoadMenuThumb(string path)
@@ -464,7 +464,7 @@ sealed class CaptureHost : IDisposable
         bool on = !StartupHelper.IsEnabled();
         bool now = StartupHelper.Set(on);
         _startupItem.Checked = now;
-        if (on && !now) ConfirmDialog.Inform(null, "Iniciar con Windows", T.Actual.AjustesInicioBloqueado);
+        if (on && !now) ConfirmDialog.Inform(null, T.Actual.BandejaIniciarConWindows, T.Actual.AjustesInicioBloqueado);
     }
 
     public void Dispose()
