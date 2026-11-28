@@ -266,7 +266,7 @@ partial class IntroWindow
     {
         var shadow = new Border
         {
-            Background = Blanco,
+            Background = (content as Border)?.Background ?? Blanco, // del color del contenido: la burbuja no es blanca
             CornerRadius = new CornerRadius(radius),
             Effect = new System.Windows.Media.Effects.DropShadowEffect
             {
