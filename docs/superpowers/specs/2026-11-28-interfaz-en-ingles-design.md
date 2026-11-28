@@ -1,6 +1,6 @@
 # Interfaz en inglés — diseño
 
-**Fecha:** 2026-11-28 · **Versión prevista:** 1.5.0
+**Fecha:** 2026-11-28 · **Versión prevista:** 1.5.0 · **Incluye:** interfaz en inglés e intro del primer uso
 
 ## Por qué
 
@@ -92,10 +92,42 @@ Tiene que coincidir con la ficha en inglés (`marketing/ficha.md`): idea → **n
 - Ficha EN (`marketing/ficha.md` y Partner Center): quitar «Popete's interface is in Spanish.» y la característica «Interface in Spanish»; agregar que la app está en inglés y en español.
 - `marketing/tomas/ajustes-en.json` con `"Idioma": "Ingles"`. Volver a grabar las tomas en inglés y re-renderizar las imágenes y el tráiler en inglés, porque hoy muestran la interfaz en español. El español no cambia.
 
+## Intro del primer uso (agregada el 2026-11-28)
+
+### Por qué
+
+Hoy el primer arranque solo muestra el globo «Activo» en la bandeja. Quien instala desde la Store no sabe que se usa con Win+Shift+S. Además, en el MSIX «Iniciar con Windows» viene apagado, así que pierde Popete al reiniciar la PC. La intro configura lo básico (incluido el idioma) y enseña el truco principal en menos de un minuto.
+
+### Quién la ve
+
+- **Instalaciones nuevas**: no había `ajustes.json`.
+- **Usuarios actuales, una sola vez**, al primer arranque de la 1.5.0. Les aparece con «Español» ya elegido (por la regla de migración de «Elegir el idioma»): si solo tocan «Siguiente», nada cambia. Para ellos la intro **reemplaza la ventana de novedades de la 1.5.0**, que se marca como vista (`UltimaVersionVista`), para no mostrar dos ventanas seguidas (decisión del diseñador).
+- Se guarda que ya se vio (por ejemplo, `AppSettings.IntroVista`, bool). La decisión «¿se muestra?» es lógica pura con tests: depende de si había archivo, del valor guardado y de la versión.
+- Se vuelve a abrir desde **Ajustes › Acerca de › «Ver la introducción»**.
+
+### Cómo es
+
+La maqueta aprobada es `docs/superpowers/specs/2026-11-28-intro-maqueta.html`: abrirla en el navegador. Hay que construirla en WPF con los recursos del tema, como `SettingsWindow` (tarjetas `AddRow`, botones segmentados, interruptores).
+
+- **Ventana**: `IntroWindow`, de unos 760×480 y centrada, con la barra del tema (`Theme`), sin barra de tareas propia y sin redimensionar. Se divide en dos:
+  - **Izquierda (300 px)**: el lienzo de puntos de Popete (recurso `Lienzo`), con el logo y la palabra «Popete» arriba, y una ilustración por paso dibujada con las marcas de Popete (rectángulo rojo, círculo con número, tarjeta de idea, flecha amarilla, teclas). Son dibujos simples hechos con formas de WPF, no capturas.
+  - **Derecha**: barra de progreso de tres tramos arriba, título (Segoe UI Variable Display, 26 px, semibold), un texto breve y los ajustes. Pie con «Omitir» (enlace, a la izquierda) y «Atrás» / «Siguiente» (a la derecha).
+- **Paso 1 · «Te damos la bienvenida»**: qué es Popete en una frase, **Idioma** (botón segmentado Español / English, elegido según Windows, o Español para usuarios actuales) y **Tema** (tres miniaturas: Como Windows / Claro / Oscuro).
+  - Cambiar el idioma **rehace la intro al momento en el idioma nuevo**: es la única ventana que cambia en caliente. También rehace el menú de la bandeja y fija `T.Actual`.
+  - Cambiar el tema se ve al momento (el tema ya cambia en caliente).
+- **Paso 2 · «Elige cómo capturar»**: dos tarjetas con un dibujo de cada modo («En el lugar», de fábrica, y «En pestañas») e **Iniciar con Windows** como interruptor, **encendido de fábrica**. Usa `StartupHelper.Set`; si el usuario lo bloqueó en Configuración, el interruptor muestra el estado real y un texto que lo explica.
+- **Paso 3 · «Pruébalo ahora»**: los tres pasos con teclas (Win Shift S → marca y escribe una idea → Ctrl C y pega en tu chat de IA), «Atrás» y **«Probar ahora»** (principal). «Omitir» pasa a llamarse «Cerrar».
+  - «Probar ahora» cierra la intro y empieza una captura: en «En el lugar», `ScreenSnip.Start()`; en «En pestañas», abre la Herramienta Recortes con `ms-screenclip:`, y la captura llega por el portapapeles y abre en pestaña, como siempre.
+- **Omitir, ✕ o Esc**: guardan lo elegido hasta ese momento y marcan la intro como vista.
+- Todos los textos van en `ITextos`, en los dos idiomas.
+- Respeta `SystemParameters.ClientAreaAnimation`: si Windows apagó las animaciones, se pasa de paso sin efecto. Si hay animación, es una sola y corta al cambiar de paso.
+
 ## Pruebas
 
 - Tests unitarios (sin WPF): `Idiomas.Resolver` (es-ES, es-MX, es-419 → es; en-US, pt-BR, fr-FR → en; ajustes forzados), `Idiomas.Inicial` (usuario existente sin «Idioma» → Español; instalación nueva → Como Windows; guardado → se respeta), el encabezado efectivo (null, el de fábrica de cada idioma, vacío, personalizado), el reemplazo del encabezado al pegar desde el historial rápido y el filtro de idioma de las novedades de la Store.
 - La completitud de las traducciones la garantiza el compilador (`ITextos`).
+- Tests de la intro: cuándo se muestra (instalación nueva → sí; usuario actual sin `IntroVista` → sí, una vez; ya vista → no).
+- Prueba manual nueva en AGENTS (34): borrar `ajustes.json` (o usar `POPETE_DATOS` con una carpeta vacía) → sale la intro en el idioma de Windows. Cambiar el idioma en el paso 1 → la intro y la bandeja cambian al instante. El tema se ve al momento. «Iniciar con Windows» queda encendido. «Probar ahora» abre la selección. No vuelve a salir al reiniciar. Con un `ajustes.json` de la 1.4.x → sale una vez, en español, sin la ventana de novedades. Ajustes › Acerca de › «Ver la introducción» la abre.
 - Prueba manual nueva en AGENTS (33): con Windows en inglés, o con el ajuste en English, recorrer bandeja, captura en el lugar, pestañas, historial rápido, Ajustes (todas las páginas), buzón, novedades, diálogos de eliminar/limpiar y el texto copiado con ideas. Ninguna palabra en español. Cambiar a Español → nota y Reiniciar → todo en español. Un `ajustes.json` viejo con el encabezado en español → en inglés sale el encabezado en inglés.
 - Ayuda para la revisión: un script que liste los literales con tildes o palabras españolas que queden en `src/` fuera de `TextosEs.cs` y de los comentarios (como el de la investigación). Al terminar debería dar cero, salvo excepciones justificadas.
 
