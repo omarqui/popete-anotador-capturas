@@ -528,7 +528,7 @@ sealed class SettingsWindow : Window
         var s = AppSettings.Current;
         var box = new TextBox
         {
-            Text = s.EncabezadoIdeas ?? "",
+            Text = Ideas.EffectiveHeader(s.EncabezadoIdeas, T.Lang),
             Margin = new Thickness(0, 6, 0, 0),
             Padding = new Thickness(6, 4, 6, 4),
             BorderThickness = new Thickness(1),
@@ -539,7 +539,9 @@ sealed class SettingsWindow : Window
         box.SetResourceReference(BorderBrushProperty, "Borde");
         void Apply()
         {
-            if (box.Text != s.EncabezadoIdeas) Save(() => s.EncabezadoIdeas = box.Text);
+            // Solo si cambió lo que rige: un cuadro sin tocar no reescribe lo guardado
+            if (box.Text != Ideas.EffectiveHeader(s.EncabezadoIdeas, T.Lang))
+                Save(() => s.EncabezadoIdeas = Ideas.HeaderToSave(box.Text, T.Lang));
         }
         box.LostKeyboardFocus += (o, e) => Apply();
         Closed += (o, e) => Apply();

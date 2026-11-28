@@ -25,8 +25,11 @@ sealed class AppSettings
     /// <summary>Segundos que el trazo recién dibujado queda seleccionado. 0 = no se selecciona.</summary>
     public int SegundosSeleccion { get; set; } = 3;
 
-    /// <summary>Va antes de la lista de ideas al copiar (Ideas.WithHeader). Vacío: solo la lista.</summary>
-    public string EncabezadoIdeas { get; set; } = Ideas.DefaultHeader;
+    /// <summary>
+    /// Va antes de la lista de ideas al copiar (Ideas.WithHeader). null: el de fábrica del idioma
+    /// de la interfaz (Ideas.EffectiveHeader). Vacío: solo la lista.
+    /// </summary>
+    public string EncabezadoIdeas { get; set; }
 
     /// <summary>
     /// Numerar todos los trazos y textos, con idea o sin ella (menos las flechas que salen de un

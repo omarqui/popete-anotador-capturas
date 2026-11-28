@@ -503,7 +503,7 @@ sealed class QuickHistoryWindow : Window
         try
         {
             // Con ideas, como al copiar en el editor: las de ideas.txt, del último guardado
-            var ideas = File.Exists(s.IdeasPath) && File.Exists(s.PreviewPath) ? File.ReadAllText(s.IdeasPath).Trim() : "";
+            var ideas = File.Exists(s.IdeasPath) && File.Exists(s.PreviewPath) ? Ideas.LocalizeHeader(File.ReadAllText(s.IdeasPath).Trim(), T.Lang) : "";
             copied = ClipboardHelper.SetPng(File.ReadAllBytes(File.Exists(s.PreviewPath) ? s.PreviewPath : s.OriginalPath),
                 s, ideas.Length > 0 ? ideas : null);
         }

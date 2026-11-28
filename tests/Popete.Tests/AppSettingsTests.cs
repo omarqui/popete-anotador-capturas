@@ -26,6 +26,10 @@ public class AppSettingsTests
     }
 
     [Fact]
+    public void Sin_EncabezadoIdeas_en_el_archivo_es_null()
+        => Assert.Null(Read("{}").EncabezadoIdeas);
+
+    [Fact]
     public void Sin_Idioma_en_el_archivo_es_null()
         => Assert.Null(Read("{}").Idioma);
 

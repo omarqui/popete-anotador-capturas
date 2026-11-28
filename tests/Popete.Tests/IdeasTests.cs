@@ -67,8 +67,35 @@ public class IdeasTests
     [Fact]
     public void WithHeader_casos()
     {
-        Assert.Null(Ideas.WithHeader(Ideas.DefaultHeader, ""));
+        Assert.Null(Ideas.WithHeader(Ideas.DefaultHeaderEs, ""));
         Assert.Equal("1. a", Ideas.WithHeader("  ", "1. a"));
-        Assert.Equal("En la imagen, cada número marca un punto:\r\n\r\n1. a", Ideas.WithHeader(Ideas.DefaultHeader, "1. a"));
+        Assert.Equal("En la imagen, cada número marca un punto:\r\n\r\n1. a", Ideas.WithHeader(Ideas.DefaultHeaderEs, "1. a"));
+    }
+
+    [Fact]
+    public void EffectiveHeader_casos()
+    {
+        Assert.Equal(Ideas.DefaultHeaderEn, Ideas.EffectiveHeader(null, "en"));
+        Assert.Equal(Ideas.DefaultHeaderEn, Ideas.EffectiveHeader(Ideas.DefaultHeaderEs, "en"));
+        Assert.Equal(Ideas.DefaultHeaderEs, Ideas.EffectiveHeader(Ideas.DefaultHeaderEn, "es"));
+        Assert.Equal("", Ideas.EffectiveHeader("", "en"));
+        Assert.Equal("Mira:", Ideas.EffectiveHeader("Mira:", "en"));
+    }
+
+    [Fact]
+    public void HeaderToSave_casos()
+    {
+        Assert.Null(Ideas.HeaderToSave(Ideas.DefaultHeaderEn, "en"));
+        // Escrito a propósito en el otro idioma: se guarda, pero EffectiveHeader igual lo sigue al idioma
+        Assert.Equal(Ideas.DefaultHeaderEs, Ideas.HeaderToSave(Ideas.DefaultHeaderEs, "en"));
+    }
+
+    [Fact]
+    public void LocalizeHeader_casos()
+    {
+        Assert.Equal(Ideas.DefaultHeaderEn + "\r\n\r\n1. a", Ideas.LocalizeHeader(Ideas.DefaultHeaderEs + "\r\n\r\n1. a", "en"));
+        Assert.Equal("Mira:\r\n\r\n1. a", Ideas.LocalizeHeader("Mira:\r\n\r\n1. a", "en"));
+        Assert.Equal("1. a", Ideas.LocalizeHeader("1. a", "en"));
+        Assert.Null(Ideas.LocalizeHeader(null, "en"));
     }
 }

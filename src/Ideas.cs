@@ -11,7 +11,37 @@ readonly record struct NumberCandidate(long Order, bool HasIdea);
 
 static class Ideas
 {
-    public const string DefaultHeader = "En la imagen, cada número marca un punto:";
+    public const string DefaultHeaderEs = "En la imagen, cada número marca un punto:";
+    public const string DefaultHeaderEn = "In the image, each number marks a point:";
+
+    /// <summary>El encabezado de fábrica de <paramref name="lang"/>: "es" el español; cualquier otro, el inglés.</summary>
+    public static string DefaultHeader(string lang) => lang == "es" ? DefaultHeaderEs : DefaultHeaderEn;
+
+    static bool IsFactory(string header) => header == DefaultHeaderEs || header == DefaultHeaderEn;
+
+    /// <summary>
+    /// El encabezado que rige: el de fábrica del idioma si no hay uno guardado o el guardado es
+    /// cualquiera de los dos de fábrica; si no, el guardado (también "", que es «sin encabezado»).
+    /// </summary>
+    public static string EffectiveHeader(string saved, string lang)
+        => saved == null || IsFactory(saved) ? DefaultHeader(lang) : saved;
+
+    /// <summary>Lo que se guarda en los ajustes: null si lo escrito es el de fábrica del idioma (así sigue al idioma).</summary>
+    public static string HeaderToSave(string written, string lang)
+        => written == DefaultHeader(lang) ? null : written;
+
+    /// <summary>
+    /// Un texto ya armado (ideas.txt): si empieza con un encabezado de fábrica, lo cambia por el de
+    /// <paramref name="lang"/>; si no, queda igual. null da null.
+    /// </summary>
+    public static string LocalizeHeader(string copied, string lang)
+    {
+        if (copied == null) return null;
+        foreach (var factory in new[] { DefaultHeaderEs, DefaultHeaderEn })
+            if (copied.StartsWith(factory, StringComparison.Ordinal))
+                return DefaultHeader(lang) + copied.Substring(factory.Length);
+        return copied;
+    }
 
     const string NewLine = "\r\n";
 

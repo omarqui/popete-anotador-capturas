@@ -251,7 +251,7 @@ sealed partial class EditorView
     }
 
     /// <summary>Lo que se copia: el encabezado de Ajustes y la lista. null si no hay ideas.</summary>
-    string IdeasText() => Ideas.WithHeader(AppSettings.Current.EncabezadoIdeas, IdeasList());
+    string IdeasText() => Ideas.WithHeader(Ideas.EffectiveHeader(AppSettings.Current.EncabezadoIdeas, T.Lang), IdeasList());
 
     void ShowIdeasMenu()
     {
