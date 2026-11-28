@@ -64,7 +64,7 @@ Popete no trae IA ni envía tus capturas a ningún sitio: tus capturas y tus not
 10. Tema claro y oscuro, al estilo de Windows 11
 11. Tus capturas se quedan en tu equipo: sin cuentas ni nube
 
-**Palabras clave:** notas para IA · captura de pantalla · anotar captura · prompt visual · screenshot · marcar imagen · flechas en imagen
+**Palabras clave:** anotar · screenshot · recortes · marcar imagen · notas para IA · captura de pantalla · prompt visual (en Partner Center no se pueden quitar las que ya había: las cuatro primeras son de antes)
 
 **Leyendas de las capturas** (en orden):
 
@@ -135,7 +135,7 @@ Popete has no AI built in and doesn't send your captures anywhere: your captures
 11. Your captures stay on your PC: no accounts, no cloud
 12. Interface in Spanish
 
-**Keywords:** AI notes · screenshot · annotate screenshot · visual prompt · screen capture · markup · arrows on image
+**Keywords:** AI notes · visual prompt · markup · arrows on image · Screenshot markup tool · Annotate screenshots · Screen capture notes (en Partner Center, lo que empieza con «screen» choca con su autocompletado: las tres últimas son sus sugerencias)
 
 **Screenshot captions** (in order):
 

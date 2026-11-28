@@ -15,6 +15,9 @@
 //   http://127.0.0.1:8765/info           { nombre, bytes, version }
 //
 // Se cierra solo despues de servir el paquete y las novedades, o a los 30 minutos.
+//
+// Con --carpeta <dir> sirve ademas los archivos de esa carpeta en /archivos/<ruta> (imagenes,
+// trailer y textos de la ficha, marketing\README.md) y no se cierra hasta los 30 minutos.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,11 +27,15 @@ const ORIGIN = 'https://partner.microsoft.com';
 const PORT = 8765;
 const LIMIT_MS = 30 * 60 * 1000;
 
-const msix = process.argv[2];
+const args = process.argv.slice(2);
+const flag = args.indexOf('--carpeta');
+const folder = flag >= 0 ? path.resolve(args.splice(flag, 2)[1]) : null;
+const msix = args[0];
 if (!msix || !fs.existsSync(msix)) {
-  console.error('Uso: node tools/servir-paquete.mjs <ruta del .msix>');
+  console.error('Uso: node tools/servir-paquete.mjs <ruta del .msix> [--carpeta <dir>]');
   process.exit(1);
 }
+const TYPES = { '.png': 'image/png', '.mp4': 'video/mp4', '.json': 'application/json; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const notesPath = path.join(root, 'novedades.txt');
 const name = path.basename(msix);
@@ -38,7 +45,7 @@ const version = /_(\d+\.\d+\.\d+\.\d+)_/.exec(name)?.[1] ?? null;
 const served = new Set();
 function done(what) {
   served.add(what);
-  if (served.has('paquete') && served.has('novedades')) {
+  if (!folder && served.has('paquete') && served.has('novedades')) {
     console.log('Paquete y novedades servidos: listo.');
     setTimeout(() => process.exit(0), 1000);
   }
@@ -67,6 +74,14 @@ const server = http.createServer((req, res) => {
     const stream = fs.createReadStream(msix);
     stream.on('end', () => done('paquete'));
     return stream.pipe(res);
+  }
+  if (folder && req.url.startsWith('/archivos/')) {
+    const file = path.resolve(folder, decodeURIComponent(req.url.slice('/archivos/'.length)));
+    if (file.startsWith(folder + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile()) {
+      const type = TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream';
+      res.writeHead(200, { 'Content-Type': type, 'Content-Length': fs.statSync(file).size });
+      return fs.createReadStream(file).pipe(res);
+    }
   }
   res.writeHead(404);
   res.end();
