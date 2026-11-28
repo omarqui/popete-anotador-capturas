@@ -23,9 +23,18 @@ node montaje/render.mjs es fotos
 node montaje/render.mjs es video
 node montaje/render.mjs en fotos
 node montaje/render.mjs en video
+
+# 3. Textos de ficha.md en JSON, para cargarlos en Partner Center
+node montaje/ficha-json.mjs
 ```
 
-Sale todo en `salida\ficha-<lang>\` (ignorada por git). Las imágenes finales se copian a `packaging\store\<lang>\`; el tráiler no se versiona.
+Sale todo en `salida\ficha-<lang>\` (ignorada por git). Las imágenes finales se copian a `packaging\store\<lang>\`; el tráiler no se versiona. La carga en Partner Center (servidor local con `--carpeta`, `partner-center.js` y palabras clave a mano) está en la skill `.claude\skills\actualizar-ficha-store`.
+
+Otras herramientas:
+
+- `node montaje/vista-demo.mjs [es|en]`: las pantallas de demo a PNG, para revisarlas antes de grabar.
+- `tomas\Pestanas.ps1 -Lang es`: repite solo la toma de pestañas (captura 7), con los datos que dejó `Grabar.ps1`.
+- `node montaje/render.mjs es vista 7 12 18`: cuadros sueltos del tráiler en `salida\vista\`.
 
 ## Cómo funciona
 
@@ -33,6 +42,7 @@ Sale todo en `salida\ficha-<lang>\` (ignorada por git). Las imágenes finales se
 - `tomas\Escena.ps1`: cierra el Popete del usuario y abre otro con `POPETE_DATOS` apuntando a `salida\datos-<lang>` (ajustes de `tomas\ajustes-<lang>.json`, historial vacío), así nunca aparece el historial real. Las demos se abren en Edge en modo quiosco con un perfil aparte.
 - `tomas\Entrada.ps1`: ratón y teclado con `SendInput` (el hook de Win+Shift+S solo ignora las teclas que inyecta el propio Popete), capturas con `CopyFromScreen` y grabación con `ffmpeg -f gdigrab`.
 - `tomas\Grabar.ps1`: el guion. Los textos de las ideas están en `tomas\guion-<lang>.json`.
+- `partner-center.js`: ayudantes que se pegan en la página de la ficha de Partner Center (textos, capturas de a una, leyendas, arte 16:9 y tráiler), con las trampas de esa página documentadas arriba.
 - `montaje\montaje.html` + `montaje.js`: las imágenes (`FOTOS`: toma y recorte) y el tráiler (`ESCENAS`: qué parte de cada grabación, a qué velocidad y con qué texto). `render.mjs` pasa las grabaciones a mp4 con todos los cuadros clave (para buscar exacto), dibuja cada cuadro con `cuadro(t)` y se lo da a ffmpeg (H.264 High, 30 fps, con una pista AAC muda).
 
 ## Trampas

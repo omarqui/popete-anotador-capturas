@@ -9,6 +9,8 @@ La cuenta de Partner Center es **Individual**: no admite apps de Microsoft Entra
 
 Producto: **Popete · notas visuales para la IA** (hasta la 1.4.1, «anotador de capturas»), Store ID `9N90ZWQLXHZ0`. Overview: https://partner.microsoft.com/en-us/dashboard/products/9N90ZWQLXHZ0/overview. Partner Center está en inglés.
 
+Hay varios Chrome conectados a la extensión. El correcto es el que abre el overview sin pedir login; si aparece otra cuenta de Microsoft o una pantalla de términos de otra cuenta, es el equivocado (`switch_browser`). La ficha (capturas, tráiler, textos en español e inglés) es otra skill, `actualizar-ficha-store`. La ficha en inglés existe desde la 1.4.2: si hay novedades, van también en su «What's new».
+
 ## 1. Qué está publicado
 
 Abre el overview en una pestaña nueva (`tabs_context_mcp` primero).

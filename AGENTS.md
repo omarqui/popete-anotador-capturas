@@ -15,7 +15,7 @@ powershell -File tools\empaquetar-msix.ps1   # paquete MSIX (ver README)
 # Store desde CI: .github/workflows/publicar-store.yml (tag vX.Y.Z → X.Y.Z.0 y Release; sin credenciales saltea la Store)
 powershell -File tools\preparar-store.ps1    # versión para subir a mano a la Store (skill publicar-store, notas 46 y 52; antes, novedades.txt)
 node tools/servir-paquete.mjs <ruta .msix>  # sirve paquete y novedades a Partner Center para que Claude in Chrome los suba (nota 46)
-# Imágenes y tráiler de la ficha de la Store: marketing\README.md (nota 56)
+# Imágenes, tráiler y carga de la ficha de la Store: marketing\README.md y skill actualizar-ficha-store (nota 56)
 ```
 
 Si la app ya está abierta, `dotnet run` sale enseguida por el mutex de instancia única: hay que cerrarla antes desde la bandeja (**Salir**).
