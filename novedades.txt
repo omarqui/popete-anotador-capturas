@@ -1,7 +1,8 @@
-Novedades de la versión 1.4.1:
+Novedades de la versión 1.4.2:
 
-• Lo que escribes en una idea se guarda solo mientras escribes: ya no se pierde aunque Popete se cierre de golpe.
-• La × de la tarjeta de una idea ahora la cierra guardando lo escrito; para quitar la idea, usa la papelera (Ctrl+Z la devuelve).
+• Popete ahora se llama «Popete · notas visuales para la IA»: marca la pantalla, escribe una idea en cada número y pega imagen y notas en tu chat de IA.
+
+Versión 1.4.1: lo que escribes en una idea se guarda mientras escribes, y la × de su tarjeta la cierra guardando.
 
 Versión 1.4.0: cambiar de herramienta con el teclado (Tab, 1–9, Espacio) y grosor con − y +; Ctrl+Z devuelve el color; arrastrar, eliminar y mover en el historial rápido; «Guardar como…» en cada pestaña; buzón de sugerencias.
 

@@ -1,0 +1,49 @@
+<!doctype html>
+<html translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<title>Registro</title>
+<link rel="stylesheet" href="comun.css">
+<style>
+  body { background: linear-gradient(135deg, #fdf2f8, #eef2ff 60%, #ecfeff); }
+  .centro { height: 100vh; display: grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 0 140px; gap: 120px; }
+  .promo h1 { font-size: 54px; line-height: 1.08; letter-spacing: -.03em; margin: 0 0 18px; }
+  .promo p { font-size: 20px; color: var(--suave); line-height: 1.5; margin: 0; max-width: 560px; }
+  .form { padding: 40px 44px; width: 560px; justify-self: end; }
+  .form h2 { margin: 0 0 6px; font-size: 26px; } .form > p { margin: 0 0 26px; color: var(--suave); }
+  label { display: block; font-size: 14px; font-weight: 600; margin: 16px 0 6px; }
+  .campo { height: 48px; border: 1px solid var(--borde); border-radius: 10px; padding: 0 14px; display: flex; align-items: center; font-size: 16px; color: var(--texto); background: #fff; }
+  .campo.error { border-color: var(--alerta); box-shadow: 0 0 0 3px #fee4e2; }
+  .msgerr { color: var(--alerta); font-size: 13px; margin-top: 6px; }
+  .check { display: flex; gap: 10px; align-items: center; margin: 22px 0; font-size: 14px; color: var(--suave); }
+  .check i { width: 18px; height: 18px; border: 2px solid #c3c6cf; border-radius: 5px; display: block; }
+  .form .boton { width: 100%; justify-content: center; height: 50px; font-size: 16px; opacity: .55; }
+  .marca { position: absolute; top: 40px; left: 140px; display: flex; gap: 12px; align-items: center; font-weight: 700; font-size: 22px; }
+  .marca i { width: 36px; height: 36px; border-radius: 11px; background: linear-gradient(135deg, #f472b6, #8b5cf6); display: block; }
+</style>
+</head>
+<body>
+<div class="marca"><i></i>Vela</div>
+<div class="centro">
+  <div class="promo"><h1 data-t="h1"></h1><p data-t="p"></p></div>
+  <div class="tarjeta form">
+    <h2 data-t="crear"></h2><p data-t="gratis"></p>
+    <label data-t="nombre"></label><div class="campo">Lucía Romero</div>
+    <label data-t="correo"></label><div class="campo">lucia.romero@ejemplo.com</div>
+    <label data-t="clave"></label><div class="campo error">••••••</div><div class="msgerr" data-t="err"></div>
+    <div class="check"><i></i><span data-t="acepto"></span></div>
+    <span class="boton primario" data-t="boton"></span>
+  </div>
+</div>
+<script src="textos.js"></script>
+<script>
+aplicarTextos({
+  es: { h1: 'Organiza tus viajes en un solo lugar', p: 'Reservas, billetes y planes del día, siempre a mano y sin conexión.', crear: 'Crea tu cuenta', gratis: 'Gratis durante 30 días.',
+    nombre: 'Nombre', correo: 'Correo electrónico', clave: 'Contraseña', err: 'La contraseña no cumple los requisitos.', acepto: 'Acepto las condiciones de uso', boton: 'Crear cuenta' },
+  en: { h1: 'All your trips in one place', p: 'Bookings, tickets and daily plans, always at hand and offline.', crear: 'Create your account', gratis: 'Free for 30 days.',
+    nombre: 'Name', correo: 'Email', clave: 'Password', err: 'The password doesn’t meet the requirements.', acepto: 'I accept the terms of use', boton: 'Create account' }
+});
+</script>
+</body>
+</html>

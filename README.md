@@ -1,6 +1,8 @@
-# Popete · anotador de capturas
+# Popete · notas visuales para la IA
 
-App de Windows que vive en la bandeja del sistema. Cuando tomas una captura de pantalla, se abre sola con herramientas para dibujar, subrayar y escribir sobre la imagen. Cada captura queda guardada en un historial y la puedes retomar después.
+App de Windows que vive en la bandeja del sistema para tomar notas visuales para la IA. Con Win+Shift+S marcas la captura en el mismo lugar, le escribes una idea a cada número y, al copiar, se llevan juntas la imagen anotada y la lista de ideas, listas para pegar en un chat de IA. Cada captura queda guardada en un historial y la puedes retomar después.
+
+El material de la ficha de la Microsoft Store (pantallas de demostración, tomas, imágenes y tráiler) está en `marketing/` (ver `marketing/README.md`).
 
 Es un proyecto WPF de .NET 10. El código está en `src/`.
 

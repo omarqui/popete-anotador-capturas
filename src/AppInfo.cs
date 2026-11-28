@@ -8,7 +8,7 @@
 static class AppInfo
 {
     public const string Name = "Popete";
-    public const string Subtitle = "anotador de capturas";
+    public const string Subtitle = "notas visuales para la IA";
     public const string FullName = Name + " · " + Subtitle;
 
     // Para «Acerca de» en Ajustes (los mismos datos que PRIVACIDAD.md)
@@ -95,7 +95,14 @@ static class AppInfo
     /// </summary>
     public static string DataRoot =>
         IsPackaged ? Windows.Storage.ApplicationData.Current.LocalFolder.Path
-        : !Directory.Exists(NewRoot) && Directory.Exists(LegacyRoot) ? LegacyRoot : NewRoot;
+        : DemoRoot ?? (!Directory.Exists(NewRoot) && Directory.Exists(LegacyRoot) ? LegacyRoot : NewRoot);
+
+    /// <summary>
+    /// Sin paquete, la variable de entorno POPETE_DATOS cambia la carpeta de datos: la usan
+    /// las tomas de la ficha de la Store (marketing\) para no mostrar el historial real.
+    /// </summary>
+    static readonly string DemoRoot =
+        Environment.GetEnvironmentVariable("POPETE_DATOS") is { Length: > 0 } d ? Path.GetFullPath(d) : null;
 
     /// <summary>
     /// Anota un error inesperado en errores.log (carpeta de datos). Solo datos técnicos

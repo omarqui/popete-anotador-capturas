@@ -1,0 +1,124 @@
+<!doctype html>
+<html translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<title>Factura</title>
+<link rel="stylesheet" href="comun.css">
+<style>
+  .rejilla { display: grid; grid-template-columns: 1fr 420px; gap: 28px; }
+  .factura { padding: 32px 36px; }
+  .fila-cab { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 28px; }
+  .fila-cab h2 { margin: 0; font-size: 22px; }
+  .fila-cab p { margin: 4px 0 0; color: var(--suave); font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th { text-align: left; color: var(--suave); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; padding: 0 0 12px; border-bottom: 1px solid var(--borde); }
+  td { padding: 16px 0; border-bottom: 1px solid var(--borde); }
+  td.n, th.n { text-align: right; }
+  td small { display: block; color: var(--suave); font-size: 13px; margin-top: 2px; }
+  .totales { margin: 22px 0 0 auto; width: 380px; font-size: 15px; }
+  .totales div { display: flex; justify-content: space-between; padding: 7px 0; }
+  .totales .desc { color: var(--ok); }
+  .totales .total { border-top: 1px solid var(--borde); margin-top: 8px; padding-top: 14px; font-size: 22px; font-weight: 700; }
+  .pago { padding: 28px; align-self: start; }
+  .pago h3 { margin: 0 0 18px; font-size: 18px; }
+  .importe { font-size: 40px; font-weight: 700; letter-spacing: -.02em; margin: 4px 0 2px; }
+  .vence { color: var(--alerta); font-weight: 600; font-size: 14px; margin-bottom: 22px; }
+  .metodo { display: flex; align-items: center; gap: 14px; padding: 14px; border: 1px solid var(--borde); border-radius: 12px; margin-bottom: 12px; font-size: 15px; }
+  .metodo i { width: 44px; height: 30px; border-radius: 6px; background: linear-gradient(135deg, #1d2230, #4b5265); display: block; }
+  .metodo.sel { border-color: var(--marca); background: var(--marca-suave); }
+  .acciones { display: flex; gap: 12px; margin-top: 22px; }
+  .acciones .boton { flex: 1; justify-content: center; }
+  .aviso { margin-top: 28px; padding: 22px 24px; display: flex; gap: 16px; align-items: center; }
+  .aviso b { width: 42px; height: 42px; border-radius: 12px; background: #fff4e5; color: #b54708; display: grid; place-items: center; font-size: 20px; }
+  .aviso p { margin: 0; color: var(--suave); font-size: 14px; }
+  .aviso strong { display: block; color: var(--texto); font-size: 15px; margin-bottom: 2px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="lateral">
+    <div class="logo"><i></i>Nimbo</div>
+    <a><b></b><span data-t="inicio"></span></a>
+    <a class="activo"><b></b><span data-t="facturas"></span></a>
+    <a><b></b><span data-t="consumo"></span></a>
+    <a><b></b><span data-t="pagos"></span></a>
+    <a><b></b><span data-t="ayuda"></span></a>
+  </nav>
+  <main class="principal">
+    <header class="cabecera"><div class="buscar" data-t="buscar"></div><div class="avatar">LR</div></header>
+    <section class="contenido">
+      <h1 data-t="titulo"></h1>
+      <p class="sub" data-t="sub"></p>
+      <div class="rejilla">
+        <div>
+          <div class="tarjeta factura">
+            <div class="fila-cab">
+              <div><h2 data-t="num"></h2><p data-t="periodo"></p></div>
+              <span class="etiqueta" style="background:#fff4e5;color:#b54708" data-t="pendiente"></span>
+            </div>
+            <table>
+              <thead><tr><th data-t="concepto"></th><th class="n" data-t="cant"></th><th class="n" data-t="importe"></th></tr></thead>
+              <tbody>
+                <tr><td><span data-t="l1"></span><small data-t="l1d"></small></td><td class="n">1</td><td class="n">49,90 €</td></tr>
+                <tr><td><span data-t="l2"></span><small data-t="l2d"></small></td><td class="n">2</td><td class="n">12,00 €</td></tr>
+                <tr><td><span data-t="l3"></span><small data-t="l3d"></small></td><td class="n">1</td><td class="n">9,99 €</td></tr>
+                <tr><td><span data-t="l4"></span><small data-t="l4d"></small></td><td class="n">1</td><td class="n">4,50 €</td></tr>
+              </tbody>
+            </table>
+            <div class="totales">
+              <div><span data-t="subtotal"></span><span>76,39 €</span></div>
+              <div class="desc"><span data-t="descuento"></span><span>−7,64 €</span></div>
+              <div><span data-t="iva"></span><span>14,44 €</span></div>
+              <div class="total"><span data-t="total"></span><span>83,19 €</span></div>
+            </div>
+          </div>
+          <div class="tarjeta aviso"><b>!</b><p><strong data-t="avisoT"></strong><span data-t="avisoD"></span></p></div>
+        </div>
+        <div class="tarjeta pago">
+          <h3 data-t="pagar"></h3>
+          <div style="color:var(--suave);font-size:14px" data-t="aPagar"></div>
+          <div class="importe">83,19 €</div>
+          <div class="vence" data-t="vence"></div>
+          <div class="metodo sel"><i></i><div><div data-t="tarjeta"></div><div style="color:var(--suave);font-size:13px">•••• 4821</div></div></div>
+          <div class="metodo"><i style="background:linear-gradient(135deg,#12a150,#0b6b35)"></i><div data-t="domiciliar"></div></div>
+          <div class="metodo"><i style="background:linear-gradient(135deg,#f79009,#b54708)"></i><div data-t="cuotas"></div></div>
+          <div class="acciones"><span class="boton" data-t="descargar"></span><span class="boton primario" data-t="pagarYa"></span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="textos.js"></script>
+<script>
+aplicarTextos({
+  es: {
+    inicio: 'Inicio', facturas: 'Facturas', consumo: 'Consumo', pagos: 'Pagos', ayuda: 'Ayuda',
+    buscar: 'Buscar facturas, pagos…', titulo: 'Factura de noviembre', sub: 'Plan Hogar Fibra 600 Mb · Cliente 20-48117',
+    num: 'Factura N.º 2026-1147', periodo: '1 – 30 de noviembre de 2026', pendiente: 'Pendiente',
+    concepto: 'Concepto', cant: 'Cant.', importe: 'Importe',
+    l1: 'Fibra 600 Mb', l1d: 'Cuota mensual', l2: 'Línea móvil adicional', l2d: '6,00 € por línea',
+    l3: 'Servicio Premium', l3d: 'Alta el 14/11/2026', l4: 'Alquiler del router', l4d: 'Equipo Wi-Fi 6',
+    subtotal: 'Subtotal', descuento: 'Descuento de bienvenida (10 %)', iva: 'IVA (21 %)', total: 'Total',
+    avisoT: 'Tu factura subió 14,49 € respecto a octubre', avisoD: 'Revisa los conceptos nuevos de este mes.',
+    pagar: 'Pagar factura', aPagar: 'Importe a pagar', vence: 'Vence el 5 de diciembre',
+    tarjeta: 'Tarjeta', domiciliar: 'Domiciliación bancaria', cuotas: 'Pagar en cuotas',
+    descargar: 'Descargar PDF', pagarYa: 'Pagar ahora'
+  },
+  en: {
+    inicio: 'Home', facturas: 'Bills', consumo: 'Usage', pagos: 'Payments', ayuda: 'Help',
+    buscar: 'Search bills, payments…', titulo: 'November bill', sub: 'Home Fiber 600 Mb plan · Customer 20-48117',
+    num: 'Bill No. 2026-1147', periodo: 'November 1 – 30, 2026', pendiente: 'Due',
+    concepto: 'Item', cant: 'Qty', importe: 'Amount',
+    l1: 'Fiber 600 Mb', l1d: 'Monthly fee', l2: 'Extra mobile line', l2d: '€6.00 per line',
+    l3: 'Premium Service', l3d: 'Added on 11/14/2026', l4: 'Router rental', l4d: 'Wi-Fi 6 device',
+    subtotal: 'Subtotal', descuento: 'Welcome discount (10%)', iva: 'VAT (21%)', total: 'Total',
+    avisoT: 'Your bill went up €14.49 from October', avisoD: 'Check this month’s new items.',
+    pagar: 'Pay bill', aPagar: 'Amount due', vence: 'Due December 5',
+    tarjeta: 'Card', domiciliar: 'Direct debit', cuotas: 'Pay in installments',
+    descargar: 'Download PDF', pagarYa: 'Pay now'
+  }
+});
+</script>
+</body>
+</html>

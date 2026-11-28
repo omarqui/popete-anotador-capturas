@@ -7,7 +7,7 @@ description: Publicar una versión nueva de Popete en la Microsoft Store desde P
 
 La cuenta de Partner Center es **Individual**: no admite apps de Microsoft Entra, así que no hay API ni `msstore`, y el workflow `publicar-store.yml` saltea la Store. Se publica desde el navegador, con la sesión que el usuario ya tiene iniciada en su Chrome. Nunca escribas su contraseña: si Partner Center pide iniciar sesión, pide al usuario que la inicie.
 
-Producto: **Popete · anotador de capturas**, Store ID `9N90ZWQLXHZ0`. Overview: https://partner.microsoft.com/en-us/dashboard/products/9N90ZWQLXHZ0/overview. Partner Center está en inglés.
+Producto: **Popete · notas visuales para la IA** (hasta la 1.4.1, «anotador de capturas»), Store ID `9N90ZWQLXHZ0`. Overview: https://partner.microsoft.com/en-us/dashboard/products/9N90ZWQLXHZ0/overview. Partner Center está en inglés.
 
 ## 1. Qué está publicado
 

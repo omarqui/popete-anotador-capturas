@@ -1,0 +1,67 @@
+<!doctype html>
+<html translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<title>Tablero</title>
+<link rel="stylesheet" href="comun.css">
+<style>
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 24px; }
+  .kpi { padding: 22px 24px; }
+  .kpi span { color: var(--suave); font-size: 14px; }
+  .kpi b { display: block; font-size: 32px; margin: 6px 0 4px; letter-spacing: -.02em; }
+  .kpi em { font-style: normal; font-size: 13px; font-weight: 600; }
+  .up { color: var(--ok); } .down { color: var(--alerta); }
+  .graficos { display: grid; grid-template-columns: 1fr 460px; gap: 20px; }
+  .grafico { padding: 26px 28px; }
+  .grafico h3 { margin: 0 0 4px; font-size: 18px; } .grafico p { margin: 0 0 22px; color: var(--suave); font-size: 14px; }
+  .barras { display: flex; align-items: flex-end; gap: 18px; height: 380px; border-bottom: 1px solid var(--borde); padding: 0 6px; }
+  .barras div { flex: 1; border-radius: 8px 8px 0 0; background: linear-gradient(180deg, #7c74ff, #4f46e5); position: relative; }
+  .barras div.baja { background: linear-gradient(180deg, #fda29b, #d92d20); }
+  .meses { display: flex; gap: 18px; padding: 10px 6px 0; color: var(--suave); font-size: 13px; } .meses span { flex: 1; text-align: center; }
+  .lista div { display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid var(--borde); font-size: 15px; }
+  .lista div:last-child { border: 0; }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="lateral">
+    <div class="logo"><i style="background:linear-gradient(135deg,#34d399,#059669)"></i>Brisa</div>
+    <a class="activo"><b></b><span data-t="resumen"></span></a><a><b></b><span data-t="ventas"></span></a><a><b></b><span data-t="clientes"></span></a><a><b></b><span data-t="informes"></span></a>
+  </nav>
+  <main class="principal">
+    <header class="cabecera"><div class="buscar" data-t="buscar"></div><div class="avatar" style="background:#d1fadf;color:#05603a">MC</div></header>
+    <section class="contenido">
+      <h1 data-t="titulo"></h1><p class="sub" data-t="sub"></p>
+      <div class="kpis">
+        <div class="tarjeta kpi"><span data-t="k1"></span><b>48.210 €</b><em class="up">+12,4 %</em></div>
+        <div class="tarjeta kpi"><span data-t="k2"></span><b>1.284</b><em class="up">+8,1 %</em></div>
+        <div class="tarjeta kpi"><span data-t="k3"></span><b>37,55 €</b><em class="down">−3,2 %</em></div>
+        <div class="tarjeta kpi"><span data-t="k4"></span><b>2,9 %</b><em class="down">−0,6 pts</em></div>
+      </div>
+      <div class="graficos">
+        <div class="tarjeta grafico"><h3 data-t="g1"></h3><p data-t="g1s"></p>
+          <div class="barras"><div style="height:52%"></div><div style="height:61%"></div><div style="height:58%"></div><div style="height:70%"></div><div style="height:66%"></div><div style="height:78%"></div><div style="height:74%"></div><div style="height:83%"></div><div class="baja" style="height:41%"></div><div style="height:88%"></div><div style="height:92%"></div></div>
+          <div class="meses" id="meses"></div>
+        </div>
+        <div class="tarjeta grafico"><h3 data-t="g2"></h3><p data-t="g2s"></p>
+          <div class="lista"><div><span data-t="p1"></span><b>12.480 €</b></div><div><span data-t="p2"></span><b>9.920 €</b></div><div><span data-t="p3"></span><b>7.310 €</b></div><div><span data-t="p4"></span><b>5.045 €</b></div><div><span data-t="p5"></span><b>3.870 €</b></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="textos.js"></script>
+<script>
+const T = aplicarTextos({
+  es: { resumen: 'Resumen', ventas: 'Ventas', clientes: 'Clientes', informes: 'Informes', buscar: 'Buscar…', titulo: 'Resumen de ventas', sub: 'Tienda online · enero – noviembre 2026',
+    k1: 'Ingresos', k2: 'Pedidos', k3: 'Ticket medio', k4: 'Conversión', g1: 'Ingresos por mes', g1s: 'En miles de euros', g2: 'Más vendidos', g2s: 'Este mes',
+    p1: 'Mochila urbana', p2: 'Botella térmica', p3: 'Auriculares', p4: 'Agenda 2027', p5: 'Lámpara de escritorio', meses: 'Ene Feb Mar Abr May Jun Jul Ago Sep Oct Nov' },
+  en: { resumen: 'Overview', ventas: 'Sales', clientes: 'Customers', informes: 'Reports', buscar: 'Search…', titulo: 'Sales overview', sub: 'Online store · January – November 2026',
+    k1: 'Revenue', k2: 'Orders', k3: 'Average order', k4: 'Conversion', g1: 'Revenue by month', g1s: 'In thousands of euros', g2: 'Best sellers', g2s: 'This month',
+    p1: 'City backpack', p2: 'Insulated bottle', p3: 'Headphones', p4: '2027 planner', p5: 'Desk lamp', meses: 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov' }
+});
+document.getElementById('meses').innerHTML = T.meses.split(' ').map(m => `<span>${m}</span>`).join('');
+</script>
+</body>
+</html>

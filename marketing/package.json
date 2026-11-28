@@ -1,0 +1,9 @@
+{
+  "name": "popete-ficha-store",
+  "private": true,
+  "description": "Material de la ficha de la Microsoft Store: pantallas de demostración, capturas y tráiler.",
+  "type": "module",
+  "dependencies": {
+    "playwright-core": "1.65.1"
+  }
+}

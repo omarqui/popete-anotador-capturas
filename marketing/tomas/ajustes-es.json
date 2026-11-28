@@ -1,0 +1,30 @@
+{
+  "Tema": "Claro",
+  "MaxCapturas": 50,
+  "SegundosSeleccion": 3,
+  "NumerarSiempre": false,
+  "TextoConFondo": true,
+  "RotarColores": true,
+  "TamanoNumeros": 2,
+  "GrosorInicial": 4,
+  "CerrarAlCopiar": true,
+  "BuscarActualizaciones": false,
+  "UltimaVersionVista": "9.9.9",
+  "ModoDeTrabajo": "EnElLugar",
+  "AtajoHistorial": {
+    "Modificadores": "Alt",
+    "Tecla": "Oem3"
+  },
+  "UltimaHerramienta": "Rectangle",
+  "BarraHerramientas": [
+    "Select",
+    "Pen",
+    "Arrow",
+    "Rectangle",
+    "Highlighter",
+    "Otras",
+    "Crop"
+  ],
+  "CarpetaGuardar": null,
+  "EncabezadoIdeas": "En la imagen, cada número marca un punto:"
+}

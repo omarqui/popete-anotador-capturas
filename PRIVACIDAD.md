@@ -1,12 +1,13 @@
 # Política de privacidad de Popete
 
-**Última actualización:** 22 de octubre de 2026
+**Última actualización:** 28 de noviembre de 2026
 
-Popete (anotador de capturas) es una aplicación para Windows creada por Omarqui Aybar. Esta política explica qué datos usa la aplicación y qué hace con ellos.
+Popete (notas visuales para la IA) es una aplicación para Windows creada por Omarqui Aybar. Esta política explica qué datos usa la aplicación y qué hace con ellos.
 
 ## En resumen
 
-- Popete **no envía ningún dato a internet**. No se conecta a servidores, no tiene cuentas de usuario, publicidad ni analíticas.
+- Popete **no envía tus capturas, anotaciones ni ideas a ningún lado**. No tiene IA propia, cuentas de usuario, publicidad ni analíticas: tú decides dónde pegar lo que copias.
+- Su única conexión es con la **Microsoft Store**, para saber si hay una versión nueva y mostrar sus novedades (ver «Conexiones»).
 - Todo lo que guarda queda **en tu equipo**, en tu carpeta de usuario.
 - Tú decides qué se conserva: puedes borrar cualquier captura, o todas, cuando quieras.
 
@@ -44,7 +45,12 @@ Si desinstalas la versión de la Microsoft Store, Windows borra la carpeta de la
 
 ## Con quién se comparte
 
-Con nadie. Popete no transmite tus capturas, anotaciones ni ajustes a ningún lugar.
+Con nadie. Popete no transmite tus capturas, anotaciones ni ajustes a ningún lugar. Las ideas que escribes viajan solo cuando tú copias la captura y las pegas en otro programa, por ejemplo en un chat de IA: desde ahí las maneja ese programa con sus propias condiciones.
+
+## Conexiones
+
+- **Actualizaciones:** la versión de la Microsoft Store consulta a la Store, al rato de arrancar y cada 6 horas, si hay una versión nueva, y después de actualizar pide sus novedades. Lo hace con el mecanismo de la propia Store, sin enviar nada tuyo. Lo puedes apagar en **Ajustes › Actualizaciones**.
+- **Sugerencias:** **Enviar una sugerencia** abre en tu navegador una página de GitHub con el texto que escribiste, y solo se publica si tú la envías desde ahí. Si marcas «Copiar la última captura», la captura va al portapapeles para que la pegues tú.
 
 ## Inicio con Windows
 

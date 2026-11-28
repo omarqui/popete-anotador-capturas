@@ -1,0 +1,60 @@
+<!doctype html>
+<html translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<title>Montaje de la ficha</title>
+<style>
+  :root { --fondo: #0d1020; --amarillo: #ffd600; --texto: #f4f5fa; --suave: #a8adc4; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--fondo); }
+  body { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; color: var(--texto); -webkit-font-smoothing: antialiased; }
+  .fondo { position: absolute; inset: 0; background:
+      radial-gradient(900px 600px at 12% -10%, rgba(255, 214, 0, .16), transparent 70%),
+      radial-gradient(1100px 700px at 100% 110%, rgba(64, 120, 255, .22), transparent 70%),
+      linear-gradient(160deg, #12162c, #0b0d1a 70%); }
+  .rejilla { position: absolute; inset: 0; opacity: .5;
+      background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size: 28px 28px;
+      mask-image: linear-gradient(180deg, transparent, #000 40%, #000 70%, transparent); }
+  .grupo { position: absolute; inset: 0; opacity: 0; }
+  .marca { position: absolute; left: 56px; top: 44px; display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 24px; color: #fff; }
+  .marca img { width: 40px; height: 40px; }
+  b { color: var(--amarillo); font-weight: inherit; }
+  .titulo { position: absolute; left: 0; right: 0; text-align: center; font-weight: 700; letter-spacing: -.02em; }
+  .titulo.foto { top: 58px; font-size: 62px; line-height: 1.1; }
+  .sub { position: absolute; left: 0; right: 0; top: 146px; text-align: center; font-size: 28px; color: var(--suave); font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif; }
+  .titulo.clip { top: 56px; font-size: 54px; }
+  .marco { position: absolute; overflow: hidden; border-radius: 18px; background: #fff;
+      box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08); }
+  .marco > img, .marco > video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; max-width: none; }
+  .parche { position: absolute; transform-origin: 0 0; }
+  .burbuja { position: absolute; overflow: hidden; border-radius: 22px; box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.1); background: #fbfbfa; }
+  .burbuja > img { position: absolute; transform-origin: 0 0; max-width: none; }
+  /* Gancho */
+  .gancho-t { position: absolute; top: 250px; left: 160px; right: 160px; text-align: center; font-size: 68px; font-weight: 700; letter-spacing: -.02em; line-height: 1.12; }
+  .caja { position: absolute; left: 360px; right: 360px; top: 560px; min-height: 200px; border-radius: 28px; background: #fff; color: #23242a; padding: 34px 40px;
+      font: 32px/1.45 "Segoe UI Variable Text", "Segoe UI", sans-serif; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+  .caja .cursor { display: inline-block; width: 3px; height: 38px; background: #23242a; vertical-align: -6px; margin-left: 2px; }
+  .gran { position: absolute; inset: 0; display: grid; place-items: center; font-size: 132px; font-weight: 800; letter-spacing: -.035em; }
+  /* Cierre */
+  .fin { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+  .fin img { width: 210px; height: 210px; filter: drop-shadow(0 24px 50px rgba(0,0,0,.5)); }
+  .fin .n { font-size: 120px; font-weight: 800; letter-spacing: -.035em; line-height: 1; margin-top: 10px; }
+  .fin .l { font-size: 44px; color: var(--amarillo); font-weight: 600; }
+  .chips { display: flex; gap: 14px; margin-top: 16px; }
+  .chips span { padding: 10px 22px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); color: #dfe2ef; font-size: 24px; background: rgba(255,255,255,.04); }
+  .tienda { margin-top: 26px; padding: 16px 34px; border-radius: 14px; background: #fff; color: #111; font-weight: 700; font-size: 30px; }
+  /* Arte 16:9 sin texto */
+  .arte .fondo { background:
+      radial-gradient(900px 700px at 0% 0%, rgba(255, 214, 0, .22), transparent 70%),
+      radial-gradient(1100px 800px at 100% 100%, rgba(64, 120, 255, .28), transparent 70%),
+      linear-gradient(160deg, #12162c, #0b0d1a 70%); }
+</style>
+</head>
+<body>
+<div class="fondo"></div><div class="rejilla"></div>
+<div id="escena"></div>
+<script src="textos.js"></script>
+<script src="montaje.js"></script>
+</body>
+</html>

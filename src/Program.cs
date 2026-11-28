@@ -1,5 +1,5 @@
 // ============================================================================
-//  Popete · anotador de capturas (.NET 10, WPF + WinForms)
+//  Popete · notas visuales para la IA (.NET 10, WPF + WinForms)
 //
 //  Ejecutar:   dotnet run --project src
 //  Publicar:   dotnet publish src   (genera un .exe)

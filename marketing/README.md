@@ -1,0 +1,42 @@
+# Material de la ficha de la Store
+
+Imágenes, arte y tráiler de la ficha de Popete («notas visuales para la IA»), en español e inglés. Todo sale de la app real: un guion maneja Popete sobre pantallas de demostración ficticias, graba la pantalla y después una página HTML monta las imágenes y el video. Los textos de la ficha están en `ficha.md`.
+
+## Requisitos
+
+- Windows con la pantalla en 1920×1080 al 100 %: las coordenadas del guion son fijas.
+- Popete compilado (`dotnet build src`), Edge y ffmpeg en el PATH (`scoop install ffmpeg`).
+- `npm install` en esta carpeta (solo `playwright-core`, que usa el Edge instalado).
+
+## Pasos
+
+```powershell
+# 1. Tomas reales (toma el ratón y el teclado ~2,5 min por idioma: no tocar la PC)
+powershell -NoProfile -ExecutionPolicy Bypass -File marketing\tomas\Grabar.ps1 -Lang es
+powershell -NoProfile -ExecutionPolicy Bypass -File marketing\tomas\Grabar.ps1 -Lang en
+# Al terminar, vuelve a abrir el Popete de siempre:
+powershell -NoProfile -Command ". marketing\tomas\Escena.ps1; Restaurar-Popete"
+
+# 2. Imágenes (8 capturas, arte 16:9 sin texto y miniatura del tráiler) y tráiler (~4,5 min)
+cd marketing
+node montaje/render.mjs es fotos
+node montaje/render.mjs es video
+node montaje/render.mjs en fotos
+node montaje/render.mjs en video
+```
+
+Sale todo en `salida\ficha-<lang>\` (ignorada por git). Las imágenes finales se copian a `packaging\store\<lang>\`; el tráiler no se versiona.
+
+## Cómo funciona
+
+- `demo\`: pantallas ficticias (factura, tablero, registro y un chat de IA genérico, sin marcas reales) con `?lang=en`. El chat acepta el pegado real de Popete: la imagen como adjunto y el texto de las ideas en el cuadro.
+- `tomas\Escena.ps1`: cierra el Popete del usuario y abre otro con `POPETE_DATOS` apuntando a `salida\datos-<lang>` (ajustes de `tomas\ajustes-<lang>.json`, historial vacío), así nunca aparece el historial real. Las demos se abren en Edge en modo quiosco con un perfil aparte.
+- `tomas\Entrada.ps1`: ratón y teclado con `SendInput` (el hook de Win+Shift+S solo ignora las teclas que inyecta el propio Popete), capturas con `CopyFromScreen` y grabación con `ffmpeg -f gdigrab`.
+- `tomas\Grabar.ps1`: el guion. Los textos de las ideas están en `tomas\guion-<lang>.json`.
+- `montaje\montaje.html` + `montaje.js`: las imágenes (`FOTOS`: toma y recorte) y el tráiler (`ESCENAS`: qué parte de cada grabación, a qué velocidad y con qué texto). `render.mjs` pasa las grabaciones a mp4 con todos los cuadros clave (para buscar exacto), dibuja cada cuadro con `cuadro(t)` y se lo da a ffmpeg (H.264 High, 30 fps, con una pista AAC muda).
+
+## Trampas
+
+- La máquina de desarrollo muestra la marca de agua «Activate Windows» abajo a la derecha y, cuando Edge pierde el frente, la barra de tareas. Los recortes de `FOTOS` y `ESCENAS` las dejan afuera; en el chat se tapa con un parche del color del fondo (`parches`).
+- Si se cambia el guion, cambian los tiempos de las grabaciones: revisar `ESCENAS` con `node montaje/render.mjs es vista 7 12 18` (cuadros sueltos en `salida\vista\`).
+- `seeked` no alcanza para capturar un video en pausa: `buscar` espera a `requestVideoFrameCallback`.

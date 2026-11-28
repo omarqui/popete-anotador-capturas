@@ -284,7 +284,7 @@ sealed class SettingsWindow : Window
         RenderOptions.SetBitmapScalingMode(icon, BitmapScalingMode.HighQuality);
         var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         names.Children.Add(new TextBlock { Text = AppInfo.Name, FontSize = 26, FontWeight = FontWeights.SemiBold });
-        var sub = new TextBlock { Text = $"{char.ToUpper(AppInfo.Subtitle[0])}{AppInfo.Subtitle[1..]} para Windows" };
+        var sub = new TextBlock { Text = $"{char.ToUpper(AppInfo.Subtitle[0])}{AppInfo.Subtitle[1..]}, en Windows" };
         sub.SetResourceReference(TextBlock.ForegroundProperty, "TextoSecundario");
         names.Children.Add(sub);
         var header = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 18) };
