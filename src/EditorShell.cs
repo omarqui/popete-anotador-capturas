@@ -34,7 +34,7 @@ sealed partial class EditorShell : Window, IEditorHost
         public TextBlock Text;
         public Button CloseButton;
         public bool Engaged;        // se abrió en esta ventana o se eligió a mano (no es solo restaurada)
-        public bool AutoClose;      // captura nueva del portapapeles: se cierra sola si no se toca
+        public bool AutoClose;      // captura nueva (de Popete o del portapapeles): se cierra sola si no se toca
         public Tab ReturnTo;        // la que estaba elegida cuando se abrió esta: al cerrarla se vuelve ahí
     }
 
@@ -58,7 +58,7 @@ sealed partial class EditorShell : Window, IEditorHost
     /// Abre <paramref name="s"/> en una pestaña (o elige la que ya la tiene) y trae la ventana al
     /// frente. Si la ventana estaba cerrada, se abre con las pestañas de la vez anterior.
     /// </summary>
-    /// <param name="autoClose">Captura nueva del portapapeles: se cierra sola si se deja sin tocar.</param>
+    /// <param name="autoClose">Captura nueva (de Popete o del portapapeles): se cierra sola si se deja sin tocar.</param>
     public static void Open(Session s, bool autoClose = false)
     {
         if (!File.Exists(s.OriginalPath))

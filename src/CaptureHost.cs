@@ -287,7 +287,7 @@ sealed class CaptureHost : IDisposable
         History.Prune(AppSettings.Current.MaxCapturas, s => EditorShell.Keeps(s.Meta.Id));
 
     /// <summary>Abre la captura en una pestaña de la ventana del editor (o elige la que ya la tiene).</summary>
-    /// <param name="autoClose">Captura nueva del portapapeles: se cierra sola si se deja sin tocar.</param>
+    /// <param name="autoClose">Captura nueva (de Popete o del portapapeles): se cierra sola si se deja sin tocar.</param>
     public static void OpenEditor(Session s, bool autoClose = false) => EditorShell.Open(s, autoClose);
 
     /// <summary>Globo en la bandeja: para avisos de ventanas que ya se cerraron (el historial rápido).</summary>

@@ -4,8 +4,9 @@
 //  Ejecutar:   dotnet run --project src
 //  Publicar:   dotnet publish src   (genera un .exe)
 //
-//  Queda en la bandeja del sistema. Cada imagen NUEVA que llega al
-//  portapapeles (Impr Pant, Win+Shift+S, Recortes...) abre un editor.
+//  Queda en la bandeja del sistema. Win+Shift+S, Impr Pant o un clic en el
+//  ícono abren la selección de Popete, y la captura se anota en su lugar o en
+//  una pestaña. Con un ajuste, también las imágenes nuevas del portapapeles.
 //  Cada captura se guarda en un historial con sus anotaciones y puede
 //  retomarse desde el ícono de la bandeja.
 //

@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------------------
 //  Editor — cierre automático de capturas nuevas sin tocar
 //
-//  Una captura recién detectada en el portapapeles abre una pestaña; si solo se
+//  Una captura recién tomada (o detectada en el portapapeles) abre una pestaña; si solo se
 //  quería pegar en otro lado, estorba. Si la ventana pierde el foco y no se anotó
 //  nada, se sale a los AutoCloseDelay segundos (volver antes lo cancela) con la
 //  misma salida rápida que copiar y cerrar (EditorShell.Dismiss). La captura se
@@ -9,7 +9,8 @@
 //  Cualquier cambio (trazo, texto, recorte), empezar a escribir, "Guardar como",
 //  copiar sin cerrar o cambiar de pestaña a mano lo desactivan para siempre en esa
 //  pestaña. No se cierra si la ventana tiene otra propia abierta (Ajustes, una
-//  confirmación).
+//  confirmación) ni mientras la ventana está oculta por otra captura (NewCapture).
+//  Sin tocar, Ctrl+W o la × la descartan con esa misma salida rápida (IsFreshCapture).
 // ----------------------------------------------------------------------------
 sealed partial class EditorView
 {
@@ -18,7 +19,7 @@ sealed partial class EditorView
     DispatcherTimer _autoCloseTimer;
     bool _touched;   // hubo alguna edición: ya no se cierra solo
 
-    /// <summary>Lo llama EditorShell al crear la pestaña de una captura nueva del portapapeles.</summary>
+    /// <summary>Lo llama EditorShell al crear la pestaña de una captura nueva (de Popete o del portapapeles).</summary>
     public void EnableAutoClose()
     {
         _autoCloseTimer = new DispatcherTimer { Interval = AutoCloseDelay };
