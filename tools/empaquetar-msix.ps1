@@ -109,7 +109,7 @@ $utf8 = New-Object Text.UTF8Encoding $false
 # resources.pri: resuelve Assets\X.png a X.scale-200.png, X.targetsize-24.png...
 # Se indexa una copia solo con los logos, para no meter las DLL como recursos.
 $priConfig = Join-Path $out 'priconfig.xml'
-Run $makepri @('createconfig', '/cf', $priConfig, '/dq', 'es-ES', '/pv', '10.0.0', '/o')
+Run $makepri @('createconfig', '/cf', $priConfig, '/dq', 'es-ES_en-US', '/pv', '10.0.0', '/o')
 # Sin <packaging>: si no, makepri parte los recursos por escala (resources.scale-200.pri...),
 # que solo sirven en un bundle; en un .msix suelto los logos grandes no se encontrarian.
 [xml]$cfg = Get-Content -Raw $priConfig

@@ -32,6 +32,7 @@
 
   <Resources>
     <Resource Language="es-ES" />
+    <Resource Language="en-US" />
   </Resources>
 
   <Applications>
