@@ -4,7 +4,10 @@
 
 $Raiz = (Resolve-Path "$PSScriptRoot\..\..").Path
 $Mkt = Join-Path $Raiz 'marketing'
-$Exe = Join-Path $Raiz 'src\bin\Debug\net10.0-windows10.0.19041.0\Popete.exe'
+# El Popete del usuario (Restaurar-Popete). Las tomas usan $env:POPETE_EXE si esta: otro compilado, por
+# ejemplo con --artifacts-path, cuando el .exe del usuario esta bloqueado o es mas viejo que el codigo.
+$ExeUsuario = Join-Path $Raiz 'src\bin\Debug\net10.0-windows10.0.19041.0\Popete.exe'
+$Exe = if ($env:POPETE_EXE) { $env:POPETE_EXE } else { $ExeUsuario }
 $Edge = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 $PerfilEdge = Join-Path $Mkt 'salida\perfil-edge'
 
@@ -29,7 +32,7 @@ function Iniciar-Popete([string]$lang, [switch]$Limpio) {
 # Vuelve a abrir el Popete del usuario, con sus datos de siempre.
 function Restaurar-Popete {
     Cerrar-Popete
-    $psi = New-Object System.Diagnostics.ProcessStartInfo $Exe
+    $psi = New-Object System.Diagnostics.ProcessStartInfo $ExeUsuario
     $psi.UseShellExecute = $false
     $psi.EnvironmentVariables.Remove('POPETE_DATOS')
     [System.Diagnostics.Process]::Start($psi) | Out-Null

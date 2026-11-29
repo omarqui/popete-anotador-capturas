@@ -79,6 +79,7 @@ sealed partial class EditorView
             Text = T.Actual.IdeasGuia,
             FontSize = IdeaFontSize,
             Margin = new Thickness(12, 4, 12, 4),
+            TextTrimming = TextTrimming.CharacterEllipsis, // un texto guía largo (otro idioma) no se corta a la mitad
             IsHitTestVisible = false,
             Visibility = box.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed,
         };

@@ -363,7 +363,7 @@ sealed class TextosEn : ITextos
     public string IdeasCerrarTip => "Close (what you typed is kept)";
     public string IdeasQuitarTip => "Remove the note (Ctrl+Z brings it back)";
     public string IdeasArrastrarTip => "Drag to move it";
-    public string IdeasGuia => "What do you want to say about this number…";
+    public string IdeasGuia => "What do you want to say about it…";
     public string IdeasAtajos => "Enter saves · Shift+Enter, new line · Esc closes";
     public string IdeasCampoTip => "Not shown in the image: it's copied along with it";
     public string IdeasBotonTip => "This capture's notes: jump to one or copy the text";
