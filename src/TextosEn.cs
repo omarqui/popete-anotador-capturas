@@ -25,13 +25,13 @@ sealed class TextosEn : ITextos
     public string BandejaRetomar => "Resume capture";
     public string BandejaHistorial => "View history…";
     public string BandejaAbrirPortapapeles => "Open image from clipboard";
-    public string BandejaPausar => "Pause detection";
-    public string BandejaReanudar => "Resume detection";
+    public string BandejaPausar => "Pause shortcuts";
+    public string BandejaReanudar => "Resume shortcuts";
     public string BandejaIniciarConWindows => "Start with Windows";
     public string BandejaAjustes => "Settings…";
     public string BandejaSugerencia => "Send a suggestion…";
     public string BandejaSalir => "Quit";
-    public string BandejaEnPausa => " (paused)";
+    public string BandejaEnPausa => " (shortcuts paused)";
     public string BandejaActualizar => "Update Popete";
     public string BandejaCargando => "(loading…)";
     public string BandejaSinCapturas => "(no captures yet)";
@@ -39,7 +39,7 @@ sealed class TextosEn : ITextos
     public string BandejaFilaCaptura(DateTime t, int ancho, int alto, bool abierta) =>
         $"{t.ToString("MM/dd HH:mm", System.Globalization.CultureInfo.InvariantCulture)}   ·   {ancho}×{alto}{(abierta ? "   (open)" : "")}";
     public string BandejaActivo => "Active. Take a capture with Print Screen or Win+Shift+S.";
-    public string BandejaSnipFallo => "Couldn't take Win+Shift+S: Windows Snipping Tool opens and the capture opens in a tab.";
+    public string BandejaSnipFallo => "Popete couldn't take over Win+Shift+S or Print Screen: they still belong to Windows. To open those captures in Popete, turn on Settings › General › Also open captures from other tools.";
     public string BandejaAtajoOcupado(string atajo) => $"Another program already uses {atajo}, the Quick history shortcut. Pick another in Settings.";
     public string BandejaSinImagen => "There's no image on the clipboard.";
     public string BandejaVersionNueva => "There's a new version of Popete";
@@ -59,8 +59,8 @@ sealed class TextosEn : ITextos
     public string AjustesModoTrabajo => "Work mode";
     public string AjustesModoPestanas => "In tabs";
     public string AjustesModoLugar => "In place";
-    public string AjustesModoFallo => "Popete couldn't take over Win+Shift+S: Windows' Snipping Tool still opens, and the capture opens in a tab.";
-    public string AjustesModoNota => "In place: Win+Shift+S opens Popete's selection and you annotate the capture right where it was, on the screen. In tabs: Win+Shift+S belongs to Windows' Snipping Tool and the capture opens in the editor.";
+    public string AjustesModoFallo => "Popete couldn't take over Win+Shift+S or Print Screen: they still belong to Windows. To open those captures in Popete, turn on “Also open captures from other tools”.";
+    public string AjustesModoNota => "Win+Shift+S and Print Screen open Popete's selection. In place: you annotate the capture right where it was, on the screen. In tabs: it opens in the editor.";
     public string AjustesTema => "Theme";
     public string AjustesTemaClaro => "Light";
     public string AjustesTemaOscuro => "Dark";

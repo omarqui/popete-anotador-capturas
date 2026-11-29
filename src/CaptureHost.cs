@@ -42,7 +42,7 @@ sealed class CaptureHost : IDisposable
     bool _paused;
     Hotkey _hotkey;        // el atajo del historial rápido registrado ahora (null = ninguno)
     bool _hotkeyPaused;    // Ajustes está grabando una combinación nueva
-    KeyboardHook _snipHook; // Win+Shift+S para Popete (modo de trabajo «En el lugar»)
+    KeyboardHook _snipHook; // Win+Shift+S e Impr Pant para Popete (salvo con «Pausar atajos»)
 
     public CaptureHost(Application app)
     {
@@ -132,17 +132,17 @@ sealed class CaptureHost : IDisposable
             HotkeyFailed = true;
     }
 
-    // ------------------------------------------------------------------ Win+Shift+S (captura en el lugar)
-    /// <summary>Con el modo «En el lugar», Windows no dejó instalar el hook: Win+Shift+S sigue siendo de Recortes.</summary>
+    // ------------------------------------------------------------------ Win+Shift+S e Impr Pant
+    /// <summary>Windows no dejó instalar el hook: Win+Shift+S e Impr Pant siguen siendo de Windows.</summary>
     public static bool SnipHookFailed { get; private set; }
 
     /// <summary>
-    /// Instala o quita el hook de Win+Shift+S según el modo de trabajo y la pausa (corre también en
-    /// cada AppSettings.Changed). Con el modo de pestañas no queda ningún hook.
+    /// Instala o quita el hook de Win+Shift+S e Impr Pant según la pausa (corre también en cada
+    /// AppSettings.Changed), en los dos modos de trabajo. Con «Pausar atajos» no queda ninguno.
     /// </summary>
     void UpdateSnipHook()
     {
-        bool wanted = AppSettings.Current.ModoTrabajo == ModoTrabajo.EnElLugar && !_paused;
+        bool wanted = !_paused;
         if (wanted == (_snipHook != null)) return;
         if (wanted)
         {
@@ -470,7 +470,7 @@ sealed class CaptureHost : IDisposable
     {
         _paused = !_paused;
         ApplyTrayTexts();
-        UpdateSnipHook(); // en pausa, Win+Shift+S vuelve a ser de Recortes
+        UpdateSnipHook(); // en pausa, Win+Shift+S e Impr Pant vuelven a ser de Windows
     }
 
     void ToggleStartup()

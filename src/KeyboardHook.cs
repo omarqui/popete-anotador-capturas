@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------------------
-//  Win+Shift+S para Popete: hook de teclado de bajo nivel (WH_KEYBOARD_LL)
+//  Win+Shift+S e Impr Pant para Popete: hook de teclado de bajo nivel (WH_KEYBOARD_LL)
 //
 //  RegisterHotKey no sirve: Windows ya registró Win+Shift+S para Recortes. El
 //  hook ve cada tecla de todo el sistema antes que Windows y SnipKeys decide.
@@ -8,11 +8,11 @@
 //  (guardando, exportando) el teclado de todos los programas se demoraría.
 //  La callback solo decide y publica en el dispatcher.
 //
-//  Al tragar la S se inyecta una tecla sin asignar (0xE8, como PowerToys, con la marca
+//  Al tragar la tecla se inyecta una tecla sin asignar (0xE8, como PowerToys, con la marca
 //  OwnMark para no tomarla como del teclado): con
 //  Win apretada, Windows ve otra tecla y al soltar Win no abre el menú Inicio.
 //  Con una ventana de administrador al frente Windows no le pasa sus teclas al
-//  hook: ahí Win+Shift+S abre Recortes, como siempre.
+//  hook: ahí Win+Shift+S e Impr Pant son de Windows, como siempre.
 // ----------------------------------------------------------------------------
 sealed class KeyboardHook : IDisposable
 {
@@ -61,14 +61,14 @@ sealed class KeyboardHook : IDisposable
     const uint KEYEVENTF_KEYUP = 0x2;
     const byte VK_DUMMY = 0xE8; // sin asignar
 
-    /// <summary>Sin latido del hilo de WPF por más que esto, Popete está colgado: Win+Shift+S queda para Recortes.</summary>
+    /// <summary>Sin latido del hilo de WPF por más que esto, Popete está colgado: los atajos quedan para Windows.</summary>
     const long HangMs = 1000;
 
     readonly SnipKeys _keys;
     readonly object _lock = new object();
     readonly DispatcherTimer _heartbeat;
     long _lastBeat;          // Environment.TickCount64 del último latido del hilo de WPF
-    int _pending;            // hay un Win+Shift+S publicado que el hilo de WPF todavía no atendió
+    int _pending;            // hay una captura publicada que el hilo de WPF todavía no atendió
     readonly Dispatcher _dispatcher;
     readonly Action _onTrigger, _onCancel;
     readonly LowLevelKeyboardProc _proc; // en un campo: si el GC lo junta, Windows llamaría a la nada
@@ -76,7 +76,7 @@ sealed class KeyboardHook : IDisposable
     uint _threadId;
     IntPtr _hook;
 
-    /// <summary>Si Windows aceptó el hook. Si no, Win+Shift+S sigue siendo de Recortes.</summary>
+    /// <summary>Si Windows aceptó el hook. Si no, Win+Shift+S e Impr Pant siguen siendo de Windows.</summary>
     public bool Installed { get; private set; }
 
     /// <summary>Se está eligiendo el recuadro: Esc cancela aunque la selección no tenga el foco.</summary>
@@ -119,14 +119,14 @@ sealed class KeyboardHook : IDisposable
 
         // Sin using: si el hilo tardara más que la espera, Set() sobre un evento liberado tiraría el proceso
         var ready = new ManualResetEventSlim();
-        _thread = new Thread(() => Run(ready)) { IsBackground = true, Name = "Popete: Win+Shift+S" };
+        _thread = new Thread(() => Run(ready)) { IsBackground = true, Name = "Popete: atajos de captura" };
         _thread.Start();
         ready.Wait(TimeSpan.FromSeconds(2));
     }
 
     /// <summary>
     /// Popete puede atender una captura: el hilo de WPF latió hace poco y no quedó otra sin atender.
-    /// Si no, Win+Shift+S le llega a Windows y abre Recortes.
+    /// Si no, el atajo le llega a Windows.
     /// </summary>
     bool Ready() =>
         Environment.TickCount64 - Volatile.Read(ref _lastBeat) < HangMs && Volatile.Read(ref _pending) == 0;
@@ -140,7 +140,7 @@ sealed class KeyboardHook : IDisposable
         ready.Set();
         if (!Installed)
         {
-            AppInfo.LogError(new System.ComponentModel.Win32Exception(error, "No se pudo instalar el hook de teclado para Win+Shift+S"));
+            AppInfo.LogError(new System.ComponentModel.Win32Exception(error, "No se pudo instalar el hook de teclado para Win+Shift+S e Impr Pant"));
             return;
         }
         while (GetMessage(out _, IntPtr.Zero, 0, 0) > 0) { } // el hook necesita un bucle de mensajes en su hilo

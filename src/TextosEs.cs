@@ -25,13 +25,13 @@ sealed class TextosEs : ITextos
     public string BandejaRetomar => "Retomar captura";
     public string BandejaHistorial => "Ver historial…";
     public string BandejaAbrirPortapapeles => "Abrir imagen del portapapeles";
-    public string BandejaPausar => "Pausar detección";
-    public string BandejaReanudar => "Reanudar detección";
+    public string BandejaPausar => "Pausar atajos";
+    public string BandejaReanudar => "Reanudar atajos";
     public string BandejaIniciarConWindows => "Iniciar con Windows";
     public string BandejaAjustes => "Ajustes…";
     public string BandejaSugerencia => "Enviar una sugerencia…";
     public string BandejaSalir => "Salir";
-    public string BandejaEnPausa => " (en pausa)";
+    public string BandejaEnPausa => " (atajos en pausa)";
     public string BandejaActualizar => "Actualizar Popete";
     public string BandejaCargando => "(cargando…)";
     public string BandejaSinCapturas => "(sin capturas todavía)";
@@ -39,7 +39,7 @@ sealed class TextosEs : ITextos
     public string BandejaFilaCaptura(DateTime t, int ancho, int alto, bool abierta) =>
         $"{t:dd/MM HH:mm}   ·   {ancho}×{alto}{(abierta ? "   (abierta)" : "")}";
     public string BandejaActivo => "Activo. Toma una captura con Impr Pant o Win+Shift+S.";
-    public string BandejaSnipFallo => "No se pudo tomar Win+Shift+S: abre Recortes de Windows y la captura se abre en una pestaña.";
+    public string BandejaSnipFallo => "No se pudo tomar Win+Shift+S ni Impr Pant: siguen siendo de Windows. Para abrir esas capturas en Popete, enciende Ajustes › General › Abrir también las capturas de otras herramientas.";
     public string BandejaAtajoOcupado(string atajo) => $"Otro programa ya usa {atajo}, el atajo del historial rápido. Elige otro en Ajustes.";
     public string BandejaSinImagen => "No hay ninguna imagen en el portapapeles.";
     public string BandejaVersionNueva => "Hay una versión nueva de Popete";
@@ -59,8 +59,8 @@ sealed class TextosEs : ITextos
     public string AjustesModoTrabajo => "Modo de trabajo";
     public string AjustesModoPestanas => "En pestañas";
     public string AjustesModoLugar => "En el lugar";
-    public string AjustesModoFallo => "No se pudo tomar Win+Shift+S: sigue abriendo Recortes de Windows y la captura se abre en una pestaña.";
-    public string AjustesModoNota => "En el lugar: Win+Shift+S abre la selección de Popete y la captura se anota donde estaba, sobre la pantalla. En pestañas: Win+Shift+S es de Recortes de Windows y la captura se abre en el editor.";
+    public string AjustesModoFallo => "No se pudo tomar Win+Shift+S ni Impr Pant: siguen siendo de Windows. Para abrir esas capturas en Popete, enciende «Abrir también las capturas de otras herramientas».";
+    public string AjustesModoNota => "Win+Shift+S e Impr Pant abren la selección de Popete. En el lugar: la captura se anota donde estaba, sobre la pantalla. En pestañas: se abre en el editor.";
     public string AjustesTema => "Tema";
     public string AjustesTemaClaro => "Claro";
     public string AjustesTemaOscuro => "Oscuro";

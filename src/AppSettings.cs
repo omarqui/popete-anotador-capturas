@@ -3,7 +3,7 @@
 // ----------------------------------------------------------------------------
 enum ModoTema { Sistema, Claro, Oscuro }
 
-/// <summary>Pestanas: Win+Shift+S es de Recortes y la captura abre en una pestaña. EnElLugar: Popete captura y se anota sobre la pantalla.</summary>
+/// <summary>Dónde se abre la captura que toma Popete: Pestanas, en el editor; EnElLugar, sobre la pantalla, donde estaba.</summary>
 enum ModoTrabajo { Pestanas, EnElLugar }
 
 /// <summary>Idioma de la interfaz. Sistema sigue al de Windows.</summary>
@@ -68,8 +68,9 @@ sealed class AppSettings
     public bool IntroVista { get; set; }
 
     /// <summary>
-    /// Modo de trabajo. Con EnElLugar, Popete se queda con Win+Shift+S (KeyboardHook), elige el recuadro
-    /// él mismo (ScreenSnip) y la captura se anota donde estaba (InPlaceWindow). De fábrica, en el lugar
+    /// Modo de trabajo: dónde se abre la captura que Popete toma él mismo (Win+Shift+S e Impr Pant con
+    /// KeyboardHook, la bandeja; ScreenSnip). Con EnElLugar se anota donde estaba (InPlaceWindow); con
+    /// Pestanas, en una pestaña del editor. Desde el editor («+», Ctrl+N), siempre en pestaña. De fábrica, en el lugar
     /// (desde la 1.3.1). En el archivo va como "ModoDeTrabajo" a propósito: la 1.3.0 guardaba
     /// "ModoTrabajo" con pestañas de fábrica, casi nadie lo eligió, y así todos pasan al modo nuevo.
     /// </summary>
