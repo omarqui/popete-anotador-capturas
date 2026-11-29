@@ -49,6 +49,12 @@ sealed partial class EditorView
         }, DispatcherPriority.ApplicationIdle);
     }
 
+    /// <summary>
+    /// Captura recién tomada que todavía nadie tocó: Ctrl+W o la × de su pestaña la descartan con la
+    /// salida rápida (EditorShell.CloseTabByUser), como si se hubiera ido sola.
+    /// </summary>
+    public bool IsFreshCapture => _autoCloseTimer != null && !_touched;
+
     /// <summary>Hubo una edición: el editor ya no se cierra solo.</summary>
     void MarkTouched()
     {

@@ -3,7 +3,7 @@
 //
 //  Lo de ventana (título, tamaño, foco, cerrar) es de EditorShell. La pestaña
 //  avisa con Closed cuando se cierra (para soltar eventos estáticos) y pide
-//  salir con Dismiss (copiar y cerrar, Esc, cierre automático).
+//  salir con Dismiss (copiar y cerrar, cierre automático; Esc solo en el lugar).
 // ----------------------------------------------------------------------------
 enum Tool { Select, Pen, Highlighter, Line, Arrow, Rectangle, Text, Eraser, Crop, Ellipse }
 
@@ -358,7 +358,7 @@ sealed partial class EditorView : UserControl
         Closed?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Salida rápida (copiar y cerrar, Esc, cierre automático): ver EditorShell.Dismiss.</summary>
+    /// <summary>Salida rápida (copiar y cerrar, cierre automático; Esc solo en el lugar): ver EditorShell.Dismiss.</summary>
     void Dismiss()
     {
         if (!_closed) _owner.Dismiss(this);
@@ -736,9 +736,10 @@ sealed partial class EditorView : UserControl
             case Key.Delete: case Key.Back: DeleteSelection(); break;
             case Key.Enter when _cropMode: ConfirmCrop(); break;
             case Key.Escape:
+                // En una pestaña, Esc solo cancela (issue #2): cerrar es Ctrl+W, la ×, copiar y cerrar
                 if (_cropMode) CancelCrop();
                 else if (HasSelection) ClearSelection();
-                else Dismiss();
+                else if (_owner.InPlace) Dismiss(); // la captura en el lugar sí se cierra sin copiar
                 break;
             default: return;
         }

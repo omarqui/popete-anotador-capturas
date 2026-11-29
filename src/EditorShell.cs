@@ -10,10 +10,12 @@
 //  cada cambio (ShellState). Al cerrar con la X quedan guardadas y vuelven la
 //  próxima vez que se abre la ventana; "Cerrar todas" las vacía.
 //
-//  Salida rápida (copiar y cerrar, Esc, cierre automático): cierra la pestaña y,
-//  si las que quedan son solo restauradas que nadie tocó, también la ventana
-//  (Dismiss). Así, una captura nueva que abrió la ventana se copia y se vuelve
-//  al programa de antes, como cuando cada captura era su propia ventana.
+//  Salida rápida (copiar y cerrar, cierre automático, y Ctrl+W o la × en una
+//  captura nueva sin tocar): cierra la pestaña y, si las que quedan son solo
+//  restauradas que nadie tocó, también la ventana (Dismiss). Así, una captura
+//  nueva que abrió la ventana se copia (o se descarta) y se vuelve al programa
+//  de antes, como cuando cada captura era su propia ventana. Esc nunca cierra
+//  una pestaña (issue #2).
 // ----------------------------------------------------------------------------
 sealed partial class EditorShell : Window, IEditorHost
 {
@@ -443,7 +445,7 @@ sealed partial class EditorShell : Window, IEditorHost
     }
 
     /// <summary>
-    /// Salida rápida desde una pestaña (copiar y cerrar, Esc, cierre automático): la cierra y, si
+    /// Salida rápida desde una pestaña (copiar y cerrar, cierre automático): la cierra y, si
     /// las que quedan son solo restauradas que nadie tocó, cierra también la ventana (quedan
     /// guardadas para la próxima vez).
     /// </summary>
@@ -452,6 +454,16 @@ sealed partial class EditorShell : Window, IEditorHost
         var tab = TabOf(view);
         if (tab == null || _closing) return;
         CloseTab(tab, closeWindow: !_tabs.Any(t => t != tab && t.Engaged));
+    }
+
+    /// <summary>
+    /// Cerrar a mano con la × de la pestaña o Ctrl+W. Una captura recién tomada que nadie tocó se descarta
+    /// con la salida rápida (como si se hubiera ido sola: vuelve el programa de antes); si no, solo la pestaña.
+    /// </summary>
+    void CloseTabByUser(Tab tab)
+    {
+        if (tab.View?.IsFreshCapture == true) Dismiss(tab.View);
+        else CloseTab(tab);
     }
 
     /// <summary>Soltar una imagen sobre una pestaña sin anotaciones: la nueva toma su lugar.</summary>
@@ -485,7 +497,7 @@ sealed partial class EditorShell : Window, IEditorHost
         int i = _tabs.IndexOf(_selected);
         if (mods == ModifierKeys.Control && e.Key == Key.W)
         {
-            CloseTab(_selected);
+            CloseTabByUser(_selected);
         }
         else if ((mods == ModifierKeys.Control || mods == (ModifierKeys.Control | ModifierKeys.Shift)) && e.Key == Key.Tab)
         {

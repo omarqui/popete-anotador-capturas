@@ -102,7 +102,7 @@ sealed partial class EditorShell
         RenderOptions.SetBitmapScalingMode(tab.Thumb, BitmapScalingMode.HighQuality);
         tab.Text = new TextBlock { FontSize = 12, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
 
-        tab.CloseButton = Ui.IconBtn(Icons.Close, T.Actual.PestanasCerrarTip, () => CloseTab(tab));
+        tab.CloseButton = Ui.IconBtn(Icons.Close, T.Actual.PestanasCerrarTip, () => CloseTabByUser(tab));
         tab.CloseButton.Content = Ui.Icon(Icons.Close, 12, 2);
         tab.CloseButton.Width = tab.CloseButton.Height = 22;
         tab.CloseButton.Margin = new Thickness(4, 0, 0, 0);

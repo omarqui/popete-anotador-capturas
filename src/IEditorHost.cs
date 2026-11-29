@@ -13,7 +13,7 @@ interface IEditorHost
     /// <summary>La captura está en su lugar de la pantalla: sin zoom, sin desplazamiento, sin pestañas.</summary>
     bool InPlace { get; }
 
-    /// <summary>Salida rápida (copiar y cerrar, Esc, cierre automático).</summary>
+    /// <summary>Salida rápida (copiar y cerrar, cierre automático; en el lugar, también Esc).</summary>
     void Dismiss(EditorView view);
 
     /// <summary>Soltar una imagen sobre un editor sin anotaciones: la nueva toma su lugar.</summary>
