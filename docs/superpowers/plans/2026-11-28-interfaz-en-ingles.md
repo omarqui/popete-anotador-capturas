@@ -416,4 +416,20 @@ Pendiente (necesita el escritorio libre, sin otra sesión robando el foco):
 2. **Ficha en inglés** con la skill `actualizar-ficha-store`: grabar las tomas en inglés (`marketing/tomas/ajustes-en.json` ya tiene `"Idioma": "Ingles"` e `"IntroVista": true`; revisar las coordenadas de `Grabar.ps1`, porque los textos en inglés y las funciones nuevas pueden mover botones), renderizar imágenes y tráiler en inglés y cargarlos en Partner Center junto con los textos de `ficha.md`. El español no cambia.
 3. **MSIX:** relanzar el .exe del paquete desde «Reiniciar Popete» y que la intro salga en inglés con Windows en inglés.
 
+**Lo que agregó «Capturar desde Popete» y la pestaña nueva (2026-11-29, notas 59 y 60), que también va en la 1.5.0** (decisión del usuario: todo junto, las novedades ya lo dicen):
+
+- **«Probar ahora» de la intro** pasa por `NewCapture.Start` en los dos modos: ya no abre la Herramienta Recortes en «En pestañas». La prueba 34 de AGENTS lo dice así.
+- **Textos nuevos, todos en `ITextos`** (español y la terminología de la nota 57 en inglés; `node tools/textos-ui.mjs` da 0):
+  - bandeja: `BandejaNuevaCaptura`, `BandejaConRetraso`, `BandejaAbrirApp`, `RetrasoSegundos`, `CuentaEscCancela`;
+  - Ajustes: `AjustesCapturasDeOtras` y su nota;
+  - pestañas: `PestanasNuevaPestanaTip`, `PestanaNuevaTitulo`, `PestanaNuevaVentana`, `PestanasReabrirCerrada`;
+  - lienzo: `NuevaArrastra`, `NuevaFiltroImagenes`, `NuevaTomarCaptura`, `NuevaAbrir`, `NuevaPegar`, `NuevaConRetraso`.
+- **Textos que cambiaron en los dos idiomas** (a propósito: el español deja de ser «el de antes» en estos):
+  - «Pausar/Reanudar detección» → «Pausar/Reanudar atajos» («Pause/Resume shortcuts»);
+  - «(en pausa)» → «(atajos en pausa)»;
+  - `BandejaActivo`, que ahora menciona el clic en el ícono;
+  - `BandejaSnipFallo`, `AjustesModoFallo` y `AjustesModoNota`.
+- **La prueba 33 de AGENTS suma** lo nuevo que hay que ver en inglés: bandeja, cuenta regresiva, Ajustes, «+», pestaña nueva y su menú.
+- **Las tomas de la ficha** (`marketing/tomas/Grabar.ps1`) siguen andando: usan «En el lugar» y Win+Shift+S, y Esc sigue cerrando la captura en el lugar.
+
 Cómo probar sin pisar otra sesión que usa el mismo escritorio: UI Automation (`System.Windows.Automation`, `InvokePattern`) para tocar botones y `PrintWindow` para fotografiar solo la ventana de Popete; los botones segmentados aplican con `TogglePattern` desde la ronda de correcciones. `POPETE_DATOS` con una carpeta aparte para no tocar los datos reales. Cuidado: cerrar la intro de una instalación nueva desde un proceso que no es Popete (un test) escribe ese ejecutable en `HKCU\...\Run`.
