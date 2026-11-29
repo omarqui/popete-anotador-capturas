@@ -197,11 +197,21 @@ sealed partial class EditorShell : Window, IEditorHost
             return;
         }
         shell._hiddenForCapture = false;
+        var front = GetForegroundWindow();
         shell.ShowActivated = false;
         shell.Show();
         shell.ShowActivated = true;
+        // Maximizada, WPF la muestra con SW_SHOWMAXIMIZED, que la activa aunque ShowActivated sea false:
+        // el foco vuelve al programa que lo tenía (el del clic que cerró la captura en el lugar)
+        if (front != IntPtr.Zero && GetForegroundWindow() != front) SetForegroundWindow(front);
         shell.SetTransitions(true);
     }
+
+    [DllImport("user32.dll")]
+    static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    static extern bool SetForegroundWindow(IntPtr hwnd);
 
     void SetTransitions(bool on)
     {

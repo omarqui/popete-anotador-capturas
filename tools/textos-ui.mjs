@@ -102,6 +102,7 @@ const NoUi = [
   // ---- Windows, P/Invoke, registro, procesos
   { re: /^\w+\.dll$/, why: 'nombres de bibliotecas de P/Invoke' },
   { re: /^(Get|Set)WindowLongPtrW$/, why: 'EntryPoint de P/Invoke' },
+  { re: /^(Shell_TrayWnd|Shell_SecondaryTrayWnd|TopLevelWindowForOverflowXamlIsland|NotifyIconOverflowWindow)$/, file: ['ForegroundTarget.cs'], why: 'clases de ventana de la barra de tareas' },
   { re: /^explorer\.exe$/, why: 'programa que se lanza (Mostrar en el Explorador)' },
   { re: /^\/select,\\"\{…\}\\"$/, file: ['EditorShell.Tabs.cs'], why: 'argumentos de explorer.exe' },
   { re: /^Software\\Microsoft\\Windows\\CurrentVersion\\(Run|Themes\\Personalize)$|^AppsUseLightTheme$/, why: 'rutas y valores del registro' },

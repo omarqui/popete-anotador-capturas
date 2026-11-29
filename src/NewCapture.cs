@@ -19,9 +19,6 @@ enum CaptureTarget { ByMode, Tab }
 
 static class NewCapture
 {
-    [DllImport("user32.dll")]
-    static extern IntPtr GetForegroundWindow();
-
     [DllImport("dwmapi.dll")]
     static extern int DwmFlush();
 
@@ -52,8 +49,12 @@ static class NewCapture
         if (ScreenSnip.Active || ComponentDispatcher.IsThreadModal) return;
         if (Counting)
         {
-            StopCountdown(cancel: true);
-            Snip();
+            var countdown = _countdown;
+            _countdown = null;
+            countdown.Cancel();
+            DwmFlush(); // como al terminar sola: que la tarjeta ya no esté en la pantalla al sacar la foto
+            DwmFlush();
+            SnipAfterCountdown();
             return;
         }
         _target = target;
@@ -65,12 +66,23 @@ static class NewCapture
         }
         _countdown = new CountdownWindow(delaySeconds, () =>
         {
-            StopCountdown(cancel: false);
-            _previous = GetForegroundWindow(); // la del menú que se quería capturar
-            Snip();
+            _countdown = null; // ya se cerró sola
+            SnipAfterCountdown();
         });
         CountingChanged?.Invoke(true);
         _countdown.Start();
+    }
+
+    /// <summary>
+    /// Terminó la cuenta (sola o cortada por un atajo): la selección empieza con la ventana del frente de
+    /// ahora (la del menú que se quería capturar). El aviso de fin de cuenta va después de empezar la
+    /// selección, así el gancho (puesto solo para la cuenta, con los atajos en pausa) sigue para su Esc.
+    /// </summary>
+    static void SnipAfterCountdown()
+    {
+        _previous = ForegroundTarget.Current();
+        Snip();
+        CountingChanged?.Invoke(false);
     }
 
     /// <summary>Lo que tarda en irse un menú (con su fundido) o el desplegable de íconos ocultos de la bandeja.</summary>
@@ -96,19 +108,13 @@ static class NewCapture
     {
         if (Counting)
         {
-            StopCountdown(cancel: true);
+            var countdown = _countdown;
+            _countdown = null;
+            countdown.Cancel();
+            CountingChanged?.Invoke(false);
             Cancelled();
         }
         else ScreenSnip.Cancel();
-    }
-
-    /// <summary>Termina la cuenta (sin <paramref name="cancel"/>, ya se cerró sola).</summary>
-    static void StopCountdown(bool cancel)
-    {
-        var countdown = _countdown;
-        _countdown = null;
-        if (cancel) countdown?.Cancel();
-        CountingChanged?.Invoke(false);
     }
 
     /// <summary>Copia y cierra la captura en el lugar, anota la ventana del frente y oculta el editor.</summary>
@@ -120,7 +126,7 @@ static class NewCapture
             try { InPlaceWindow.FinishCurrent(); }
             finally { _preparing = false; }
         }
-        _previous = GetForegroundWindow();
+        _previous = ForegroundTarget.Current(); // desde la bandeja, ni la barra de tareas ni la ventana oculta del ícono
         EditorShell.HideForCapture(out _editorWasForeground);
         if (_editorWasForeground) _previous = IntPtr.Zero;
         DwmFlush(); // que lo que se cerró u ocultó ya no esté en la pantalla al sacar la foto

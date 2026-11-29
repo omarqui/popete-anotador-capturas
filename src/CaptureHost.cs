@@ -149,11 +149,11 @@ sealed class CaptureHost : IDisposable
     /// <summary>
     /// Instala o quita el hook de Win+Shift+S e Impr Pant según la pausa (corre también en cada
     /// AppSettings.Changed), en los dos modos de trabajo. Con «Pausar atajos» no queda ninguno, salvo
-    /// mientras corre una cuenta regresiva: entonces solo atrapa Esc (los atajos siguen siendo de Windows).
+    /// mientras corre una cuenta regresiva y su selección: entonces solo atrapa Esc (los atajos siguen siendo de Windows).
     /// </summary>
     void UpdateSnipHook()
     {
-        bool wanted = !_paused || NewCapture.Counting;
+        bool wanted = !_paused || NewCapture.Busy;
         if (wanted != (_snipHook != null))
         {
             if (wanted)
@@ -180,7 +180,7 @@ sealed class CaptureHost : IDisposable
 
     void OnSnipSelecting(bool selecting)
     {
-        if (_snipHook != null) _snipHook.Selecting = selecting;
+        UpdateSnipHook(); // en pausa, el gancho de la cuenta sigue durante su selección y se va al terminar
     }
 
     /// <summary>Empieza o termina una cuenta regresiva: el gancho atrapa Esc (en pausa, se pone solo para eso).</summary>
