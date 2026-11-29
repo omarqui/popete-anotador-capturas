@@ -133,7 +133,7 @@ sealed partial class EditorShell
         header.MouseUp += (s, e) =>
         {
             if (e.ChangedButton != MouseButton.Middle) return;
-            CloseTab(tab);
+            CloseTabRemembered(tab);
             e.Handled = true;
         };
         header.MouseEnter += (s, e) => PaintHeader(tab);
@@ -192,10 +192,11 @@ sealed partial class EditorShell
     {
         menu.Items.Clear();
         int index = _tabs.IndexOf(tab);
-        menu.Items.Add(Item(T.Actual.ComunCerrar, () => CloseTab(tab), "Ctrl+W"));
+        menu.Items.Add(Item(T.Actual.ComunCerrar, () => CloseTabRemembered(tab), "Ctrl+W"));
         menu.Items.Add(Item(T.Actual.PestanasCerrarOtras, () => CloseOthers(tab, _tabs.Where(t => t != tab).ToList()), enabled: _tabs.Count > 1));
         menu.Items.Add(Item(T.Actual.PestanasCerrarDerecha, () => CloseOthers(tab, _tabs.Skip(index + 1).ToList()), enabled: index < _tabs.Count - 1));
         menu.Items.Add(Item(T.Actual.PestanasCerrarTodas, CloseAll));
+        menu.Items.Add(Item(T.Actual.PestanasReabrirCerrada, ReopenClosed, "Ctrl+Shift+T", enabled: Reopenable.Any));
         menu.Items.Add(new Separator());
         menu.Items.Add(Item(T.Actual.LugarGuardarComo, () => SaveTabAs(tab), tab == _selected ? "Ctrl+S" : null));
         menu.Items.Add(Item(T.Actual.PestanasMostrarExplorador, () => ShowInExplorer(tab.Session)));
@@ -213,12 +214,13 @@ sealed partial class EditorShell
     void CloseOthers(Tab keep, List<Tab> victims)
     {
         if (victims.Contains(_selected)) Select(keep, byUser: true);
-        foreach (var t in victims) CloseTab(t);
+        foreach (var t in victims) CloseTabRemembered(t);
     }
 
-    /// <summary>"Cerrar todas": cierra la ventana sin dejar pestañas para la próxima vez.</summary>
+    /// <summary>"Cerrar todas": cierra la ventana sin dejar pestañas para la próxima vez (Ctrl+Shift+T las reabre).</summary>
     void CloseAll()
     {
+        foreach (var t in _tabs) Reopenable.Push(t.Session.Meta.Id);
         _clearOnClose = true;
         Close();
     }

@@ -324,6 +324,7 @@ interface ITextos
     string RecientesVacio { get; }
     string RecientesEsta { get; }
     string RecientesFecha(DateTime t, bool abierta);
+    string PestanasReabrirCerrada { get; }
     string RecientesEsLaActual { get; }
     string RecientesAbrirEsta { get; }
     string RecientesEliminarTitulo(int n);

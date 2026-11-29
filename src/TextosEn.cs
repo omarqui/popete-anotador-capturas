@@ -304,6 +304,7 @@ sealed class TextosEn : ITextos
     public string PestanasCerrarOtras => "Close others";
     public string PestanasCerrarDerecha => "Close tabs to the right";
     public string PestanasCerrarTodas => "Close all";
+    public string PestanasReabrirCerrada => "Reopen closed tab";
     public string PestanasMostrarExplorador => "Show in File Explorer";
     public string PestanasEliminarHistorial => "Delete from history…";
     public string PestanasEliminarTexto => "The tab is closed and the capture is removed from history along with its annotations. This can't be undone.";

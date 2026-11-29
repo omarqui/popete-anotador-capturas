@@ -16,6 +16,11 @@
 //  nueva que abrió la ventana se copia (o se descarta) y se vuelve al programa
 //  de antes, como cuando cada captura era su propia ventana. Esc nunca cierra
 //  una pestaña (issue #2).
+//
+//  Las pestañas cerradas a mano o con la salida rápida van a una pila de la
+//  sesión (ClosedTabs): Ctrl+Shift+T las reabre, de la última a la primera. No
+//  entran las de la ventana entera cerrada (ya vuelven por ShellState), las
+//  reemplazadas al soltar una imagen ni las eliminadas del historial.
 // ----------------------------------------------------------------------------
 sealed partial class EditorShell : Window, IEditorHost
 {
@@ -34,6 +39,9 @@ sealed partial class EditorShell : Window, IEditorHost
     }
 
     static EditorShell _current;
+
+    /// <summary>Las pestañas cerradas en la sesión (Ctrl+Shift+T). Estática: sobrevive a la ventana.</summary>
+    static readonly ClosedTabs Reopenable = new ClosedTabs();
 
     readonly List<Tab> _tabs = new List<Tab>();
     readonly Grid _content = new Grid();     // los editores creados; solo el elegido está visible
@@ -453,6 +461,7 @@ sealed partial class EditorShell : Window, IEditorHost
     {
         var tab = TabOf(view);
         if (tab == null || _closing) return;
+        Reopenable.Push(tab.Session.Meta.Id);
         CloseTab(tab, closeWindow: !_tabs.Any(t => t != tab && t.Engaged));
     }
 
@@ -463,7 +472,27 @@ sealed partial class EditorShell : Window, IEditorHost
     void CloseTabByUser(Tab tab)
     {
         if (tab.View?.IsFreshCapture == true) Dismiss(tab.View);
-        else CloseTab(tab);
+        else CloseTabRemembered(tab);
+    }
+
+    /// <summary>Un cierre explícito (clic central, menú): la pestaña va a la pila de Ctrl+Shift+T.</summary>
+    void CloseTabRemembered(Tab tab)
+    {
+        if (!_tabs.Contains(tab) || _closing) return;
+        Reopenable.Push(tab.Session.Meta.Id);
+        CloseTab(tab);
+    }
+
+    /// <summary>
+    /// Ctrl+Shift+T: reabre la última pestaña cerrada en la sesión. Saltea las que ya no están en el
+    /// historial o ya están abiertas; sin ninguna, no hace nada.
+    /// </summary>
+    void ReopenClosed()
+    {
+        if (!Reopenable.Any) return;
+        var byId = History.List().ToDictionary(s => s.Meta.Id);
+        string id = Reopenable.Pop(x => byId.TryGetValue(x, out var s) && File.Exists(s.OriginalPath) && Find(x) == null);
+        if (id != null) Open(byId[id]);
     }
 
     /// <summary>Soltar una imagen sobre una pestaña sin anotaciones: la nueva toma su lugar.</summary>
@@ -478,7 +507,7 @@ sealed partial class EditorShell : Window, IEditorHost
     }
 
     // ------------------------------------------------------------------ teclado
-    /// <summary>Ctrl+N captura, Ctrl+W cierra, Ctrl+Tab / Ctrl+Shift+Tab cambian, Ctrl+1…8 eligen esa y Ctrl+9 la última.</summary>
+    /// <summary>Ctrl+N captura, Ctrl+Shift+T reabre la última cerrada, Ctrl+W cierra, Ctrl+Tab / Ctrl+Shift+Tab cambian, Ctrl+1…8 eligen esa y Ctrl+9 la última.</summary>
     void OnShellKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.System && e.SystemKey is Key.LeftAlt or Key.RightAlt)
@@ -489,6 +518,12 @@ sealed partial class EditorShell : Window, IEditorHost
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.N)
         {
             NewCapture.Start(0, CaptureTarget.Tab); // desde el editor, el resultado va en una pestaña
+            e.Handled = true;
+            return;
+        }
+        if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.T)
+        {
+            ReopenClosed();
             e.Handled = true;
             return;
         }

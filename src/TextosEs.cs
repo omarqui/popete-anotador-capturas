@@ -304,6 +304,7 @@ sealed class TextosEs : ITextos
     public string PestanasCerrarOtras => "Cerrar las demás";
     public string PestanasCerrarDerecha => "Cerrar las de la derecha";
     public string PestanasCerrarTodas => "Cerrar todas";
+    public string PestanasReabrirCerrada => "Reabrir pestaña cerrada";
     public string PestanasMostrarExplorador => "Mostrar en el Explorador";
     public string PestanasEliminarHistorial => "Eliminar del historial…";
     public string PestanasEliminarTexto => "Se cierra la pestaña y se borra del historial con sus anotaciones. No se puede deshacer.";
