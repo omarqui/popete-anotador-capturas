@@ -401,3 +401,19 @@ Todas siguen el mismo procedimiento. Son en serie: cada una toca los tres archiv
 - [ ] **Paso 2:** escribir las dos novedades (≤ 1500 caracteres; la 1.5.0 arriba y las anteriores resumidas, como hoy) y **mostrárselas al usuario con `AskUserQuestion` antes de commitear**.
 - [ ] **Paso 3: commit** «AGENTS y novedades de la 1.5.0».
 - [ ] **Paso 4:** preguntar con `AskUserQuestion` si se sigue con a) publicar la 1.5.0 (skill `publicar-store`) y b) la ficha en inglés (skill `actualizar-ficha-store`).
+
+---
+
+## Estado al 2026-11-29
+
+Hecho y en `main` (sin push ni tag): tareas 1 a 11, revisión final de toda la rama y su ronda de correcciones (MSIX con `en-US`, botones segmentados que aplican con `Checked`), novedades de la 1.5.0 en los dos idiomas, AGENTS (nota 57, pruebas 33 y 34) y los textos de `marketing/ficha.md`.
+
+Probado en pantalla: la intro (los dos idiomas, claro y oscuro, usuario nuevo y de la 1.4.x, «Probar ahora»); en inglés, la bandeja, Ajustes entero, el buzón, las novedades, el editor de pestañas con su menú y el diálogo de eliminar; el cambio a Español con «Reiniciar Popete».
+
+Pendiente (necesita el escritorio libre, sin otra sesión robando el foco):
+
+1. **Prueba 33 en inglés, lo que depende del foco:** captura en el lugar con una idea (barra, tarjeta de la idea, «⋯»), Ctrl+C → el texto copiado empieza con «In the image, each number marks a point:» aunque `ajustes.json` traiga el español de fábrica; Alt+` (fechas, eliminar con Supr) y pegar desde Alt+` una captura guardada en español (encabezado en inglés).
+2. **Ficha en inglés** con la skill `actualizar-ficha-store`: grabar las tomas en inglés (`marketing/tomas/ajustes-en.json` ya tiene `"Idioma": "Ingles"` e `"IntroVista": true`; revisar las coordenadas de `Grabar.ps1`, porque los textos en inglés y las funciones nuevas pueden mover botones), renderizar imágenes y tráiler en inglés y cargarlos en Partner Center junto con los textos de `ficha.md`. El español no cambia.
+3. **MSIX:** relanzar el .exe del paquete desde «Reiniciar Popete» y que la intro salga en inglés con Windows en inglés.
+
+Cómo probar sin pisar otra sesión que usa el mismo escritorio: UI Automation (`System.Windows.Automation`, `InvokePattern`) para tocar botones y `PrintWindow` para fotografiar solo la ventana de Popete; los botones segmentados aplican con `TogglePattern` desde la ronda de correcciones. `POPETE_DATOS` con una carpeta aparte para no tocar los datos reales. Cuidado: cerrar la intro de una instalación nueva desde un proceso que no es Popete (un test) escribe ese ejecutable en `HKCU\...\Run`.
