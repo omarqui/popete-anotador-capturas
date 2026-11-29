@@ -356,7 +356,9 @@ sealed class CaptureHost : IDisposable
         // está «Abrir Popete». Sin doble clic: antes llegaría un clic simple.
         _tray.MouseClick += (s, e) =>
         {
-            if (e.Button == System.Windows.Forms.MouseButtons.Left) NewCapture.StartAfterMenu();
+            if (e.Button != System.Windows.Forms.MouseButtons.Left) return;
+            ForegroundTarget.CloseTrayOverflow(); // con el ícono entre los ocultos, el desplegable no se va solo
+            NewCapture.StartAfterMenu();
         };
         // La intro del primer uso (instalación nueva, o una vez al pasar a la 1.5.0) reemplaza a los
         // globos de «Activo» y de las novedades: para quien ya usaba Popete, las de esta versión

@@ -30,6 +30,26 @@ static class ForegroundTarget
     public static bool IsUsable(string className, bool ownProcess, bool visible) =>
         !ShellClasses.Contains(className) && !(ownProcess && !visible);
 
+    [DllImport("user32.dll")]
+    static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extraInfo);
+
+    /// <summary>
+    /// Clic en el ícono de Popete dentro del desplegable de íconos ocultos: Windows lo deja abierto (y
+    /// saldría en la foto). Si es lo que está al frente, se cierra con Esc.
+    /// </summary>
+    public static void CloseTrayOverflow()
+    {
+        var hwnd = GetForegroundWindow();
+        if (hwnd == IntPtr.Zero) return;
+        var name = new System.Text.StringBuilder(256);
+        GetClassName(hwnd, name, name.Capacity);
+        if (name.ToString() is not ("TopLevelWindowForOverflowXamlIsland" or "NotifyIconOverflowWindow")) return;
+        const byte VK_ESCAPE = 0x1B;
+        const uint KEYEVENTF_KEYUP = 0x2;
+        keybd_event(VK_ESCAPE, 0, 0, UIntPtr.Zero);
+        keybd_event(VK_ESCAPE, 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
+    }
+
     /// <summary>La ventana del frente si sirve para devolverle el foco; si no, IntPtr.Zero.</summary>
     public static IntPtr Current()
     {
