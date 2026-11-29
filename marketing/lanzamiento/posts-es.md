@@ -42,7 +42,7 @@ Un bloque por lugar, con la misma estructura que `posts-en.md`. Los publica el u
 >
 > «La etiqueta debajo del segundo campo, la que se monta sobre el botón cuando la ventana es angosta.» Y después otro mensaje, porque el agente agarró el campo equivocado.
 >
-> Por eso hice Popete, una app gratis para Windows para señalar en vez de describir. Capturas con Win+Shift+S, marcas el problema ahí mismo en la pantalla y le escribes una nota corta a cada marca. Cada una lleva su número, y al copiar te llevas la imagen y «1. …, 2. …» como texto, listo para pegar en ChatGPT, Claude o Copilot.
+> Por eso hice Popete, una app gratis para Windows para señalar en vez de describir. Capturas con Win+Shift+S, marcas el problema ahí mismo en la pantalla y le escribes una nota corta a cada marca. Cada una lleva su número, y al copiar te llevas la imagen y «1. …, 2. …» como texto, para ChatGPT, Claude o Copilot (algunos chats toman solo la imagen al pegar; entonces las notas van con «Copiar texto»).
 >
 > Antes: tres párrafos de indicaciones. Después: un recuadro con un 1 y una frase.
 >

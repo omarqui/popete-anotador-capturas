@@ -47,7 +47,7 @@ Sirven para todos los posts y para Product Hunt. Hay que adaptarlas al tono del 
 
 > Half my prompts used to start with something like "top right, in the table, the third row, the one that says something about a service… no, the one below". By the time I'd described the screen, I could've fixed the thing myself.
 >
-> So I built Popete, a small free Windows app. You press Win+Shift+S, draw a box or an arrow on the capture right where it is, and type a note. Each mark gets a number. When you copy, you get the marked-up image plus a numbered list of your notes, and you paste both into ChatGPT.
+> So I built Popete, a small free Windows app. You press Win+Shift+S, draw a box or an arrow on the capture right where it is, and type a note. Each mark gets a number. When you copy, you get the marked-up image plus a numbered list of your notes as text. Depending on the chat, Ctrl+V takes the image, the text or both; if it only takes the image, "Copy text" gives you the notes.
 >
 > Before: three paragraphs of "next to the blue button". After: a box with a 1 on it and "why is this charge here?".
 >
@@ -209,7 +209,7 @@ Sirven para todos los posts y para Product Hunt. Hay que adaptarlas al tono del 
 >
 > "The label under the second field, the one that overlaps the button when the window is narrow." Then a follow-up, because the agent picked the wrong field.
 >
-> So I built Popete, a small free Windows app that lets you point instead of describe. You capture with Win+Shift+S, mark the problem right where it is on screen, and write a short note for each mark. Each mark gets a number, and when you copy, you get the image plus "1. …, 2. …" as text, ready to paste into ChatGPT, Claude or Copilot.
+> So I built Popete, a small free Windows app that lets you point instead of describe. You capture with Win+Shift+S, mark the problem right where it is on screen, and write a short note for each mark. Each mark gets a number, and when you copy, you get the image plus "1. …, 2. …" as text on the clipboard, for ChatGPT, Claude or Copilot (some chats take only the image on paste; then the notes go in with "Copy text").
 >
 > Before: three paragraphs of directions. After: a box with a 1 on it and one sentence.
 >

@@ -35,7 +35,7 @@ const MAX_GIF = 5_000_000; // GitHub no muestra bien un GIF más pesado en el RE
 
 function ffmpeg(...args) {
   const r = spawnSync('ffmpeg', ['-y', '-v', 'error', ...args], { stdio: 'inherit' });
-  if (r.status) throw new Error('ffmpeg falló: ' + args.join(' '));
+  if (r.error || r.status !== 0) throw new Error('ffmpeg falló: ' + (r.error?.message ?? args.join(' ')));
 }
 
 function gif(entrada, salida, fps, ancho) {

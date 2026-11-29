@@ -17,6 +17,8 @@ Las imágenes salen del montaje de `marketing/` (ver `../README.md`): `render.mj
 
 Nada de esto lo hace un agente sin preguntar: activar Pages, hacer push y publicar son decisiones del usuario.
 
+**Ojo con el push de `main`:** este kit ya está commiteado en `main`, que comparte la 1.5.0. Un `git push origin main` antes del paso 4 publica el README en inglés con el enlace a una página que todavía da 404, el GIF con la interfaz en español y una ejecución fallida de `sitio.yml` (Pages sin activar). El tag de la 1.5.0 (`git push origin vX.Y.Z`) sí se puede subir: no cambia la rama `main` en GitHub. Si hay que subir `main` antes, activar Pages primero (paso 4) y aceptar el material provisorio.
+
 1. **La 1.5.0 publicada en la Store**, con la interfaz en inglés (skill `publicar-store`). Sin ella, lo que se muestra en inglés no coincide con la app.
 2. **Material en inglés regrabado.** Regrabar las tomas en inglés con la interfaz en inglés (skill `actualizar-ficha-store`; `marketing\tomas\Grabar.ps1 -Lang en`) y, en `marketing/`:
    ```powershell

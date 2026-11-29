@@ -12,9 +12,9 @@ Material para lanzar Popete en Product Hunt. Los textos van en inglés (Product 
 
 Alternativa (57): «Mark up your screen and paste it with notes into AI chats».
 
-**Description** (máximo 260 caracteres; esta tiene 249):
+**Description** (máximo 260 caracteres; esta tiene 255):
 
-> Popete is a free Windows app for showing an AI what you mean. Press Win+Shift+S, mark the capture right where it is, write a note for each number, and paste the image with its notes into ChatGPT, Claude or any AI chat. Your captures stay on your PC.
+> Popete is a free Windows app for showing an AI what you mean. Press Win+Shift+S, mark the capture right where it is, write a note for each number, and copy the image plus the notes as text for ChatGPT, Claude or any AI chat. Your captures stay on your PC.
 
 **Topics:** Productivity · Artificial Intelligence · Windows
 
@@ -55,7 +55,7 @@ Se publica apenas sale el lanzamiento. Cuenta la historia; no repite la descripc
 >
 > 1. Press Win+Shift+S. The capture stays right where it was on screen, ready to mark up.
 > 2. Draw a box or an arrow and type a note. The mark gets a number.
-> 3. Copy. You get the marked-up image plus a numbered list of your notes, ready to paste into ChatGPT, Claude, Copilot or whatever you use.
+> 3. Copy. You get the marked-up image plus a numbered list of your notes as text, for ChatGPT, Claude, Copilot or whatever you use. Depending on the app, Ctrl+V takes the image, the text or both.
 >
 > It's free, has no account, and your captures never leave your PC (there's no AI inside; you choose where to paste). It's Windows-only for now, built with WPF and .NET.
 >
