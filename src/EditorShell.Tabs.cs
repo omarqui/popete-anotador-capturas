@@ -103,7 +103,8 @@ sealed partial class EditorShell
             icon = tab.Thumb;
         }
         tab.Text = new TextBlock { FontSize = 12, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-        if (tab.IsNew) tab.Text.Text = T.Actual.PestanaNuevaTitulo;
+        // La hora desde ya: una pestaña agregada sin elegirse (la segunda imagen de un lote) no espera a RefreshHeaders
+        tab.Text.Text = tab.IsNew ? T.Actual.PestanaNuevaTitulo : TabText(tab.Session.Meta.Created);
 
         tab.CloseButton = Ui.IconBtn(Icons.Close, T.Actual.PestanasCerrarTip, () => CloseTabByUser(tab));
         tab.CloseButton.Content = Ui.Icon(Icons.Close, 12, 2);
