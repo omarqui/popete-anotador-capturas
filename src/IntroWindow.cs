@@ -229,6 +229,7 @@ sealed partial class IntroWindow : Window
 
         // Idioma: marca el de ahora; tocarlo lo guarda, cambia la bandeja (T.Changed) y rehace la intro
         var languages = new List<ToggleButton>();
+        bool langBusy = false;
         foreach (var (text, lang, mode) in new[] { (t.AjustesIdiomaEspanol, "es", ModoIdioma.Espanol), (t.AjustesIdiomaIngles, "en", ModoIdioma.Ingles) })
         {
             bool on = T.Lang == lang;
@@ -240,13 +241,28 @@ sealed partial class IntroWindow : Window
                 IsChecked = on,
             };
             b.SetResourceReference(StyleProperty, "EstiloSegmento");
-            b.Click += (o, e) =>
+            // Checked (no Click): ratón, teclado y UI Automation lo marcan igual
+            b.Checked += (o, e) =>
             {
-                if (T.Lang == lang) { b.IsChecked = true; return; } // ya es este: el clic no lo apaga
-                s.Idioma = mode;
-                Save();
-                T.Fijar(lang);
-                Build(0);
+                if (langBusy || T.Lang == lang) return;
+                langBusy = true;
+                try
+                {
+                    foreach (var other in languages) if (other != b) other.IsChecked = false;
+                    s.Idioma = mode;
+                    Save();
+                    T.Fijar(lang);
+                    Build(0); // rehace la ventana con botones nuevos; los de ahora quedan sueltos
+                }
+                finally { langBusy = false; }
+            };
+            // El elegido no se apaga: se vuelve a marcar sin aplicar nada
+            b.Unchecked += (o, e) =>
+            {
+                if (langBusy) return;
+                langBusy = true;
+                try { b.IsChecked = true; }
+                finally { langBusy = false; }
             };
             languages.Add(b);
         }

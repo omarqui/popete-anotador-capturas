@@ -401,6 +401,7 @@ sealed class SettingsWindow : Window
     Action<TValor> Choice<TValor>(string label, (string text, TValor value)[] options, TValor current, Action<TValor> apply, string note = null, Action<StackPanel> extra = null)
     {
         var buttons = new List<ToggleButton>();
+        bool busy = false; // cambios hechos por código: no se aplican
         foreach (var (text, value) in options)
         {
             var b = new ToggleButton
@@ -412,10 +413,22 @@ sealed class SettingsWindow : Window
             };
             b.SetResourceReference(StyleProperty, "EstiloSegmento");
             var v = value;
-            b.Click += (s, e) =>
+            // Checked (no Click): el ratón, el teclado y UI Automation (lectores de pantalla) lo marcan igual
+            b.Checked += (s, e) =>
             {
-                foreach (var other in buttons) other.IsChecked = other == b;
+                if (busy) return;
+                busy = true;
+                try { foreach (var other in buttons) other.IsChecked = other == b; }
+                finally { busy = false; }
                 apply(v);
+            };
+            // La elegida no se apaga: un clic sobre ella la deja marcada y sin volver a aplicar
+            b.Unchecked += (s, e) =>
+            {
+                if (busy) return;
+                busy = true;
+                try { b.IsChecked = true; }
+                finally { busy = false; }
             };
             buttons.Add(b);
         }
@@ -440,8 +453,13 @@ sealed class SettingsWindow : Window
 
         return value =>
         {
-            for (int i = 0; i < buttons.Count; i++)
-                buttons[i].IsChecked = EqualityComparer<TValor>.Default.Equals(options[i].value, value);
+            busy = true;
+            try
+            {
+                for (int i = 0; i < buttons.Count; i++)
+                    buttons[i].IsChecked = EqualityComparer<TValor>.Default.Equals(options[i].value, value);
+            }
+            finally { busy = false; }
         };
     }
 
