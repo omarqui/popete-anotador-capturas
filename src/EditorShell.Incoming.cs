@@ -19,7 +19,7 @@ sealed partial class EditorShell
     {
         if (images.Count == 0) return 0;
         var shell = _current;
-        var origin = shell?.TabOf(from);
+        var origin = from == null ? null : shell?.TabOf(from); // TabOf(null) daría una pestaña sin editor cargado
         if (origin == null)
         {
             // Sin pestaña de origen (la ventana de historial, la captura en el lugar): cada una al final
@@ -70,7 +70,8 @@ sealed partial class EditorShell
             : origin.View?.IsEmpty == true ? IncomingOrigin.EmptyCapture
             : IncomingOrigin.AnnotatedCapture;
         var plan = IncomingImages.Plan(kind, sessions.Select(s => Find(s.Meta.Id) != null).ToArray());
-        var returnTo = origin.IsNew ? origin.ReturnTo : origin;
+        // Si el origen se ocupa (se va), al cerrar la nueva se vuelve a donde volvía él
+        var returnTo = kind == IncomingOrigin.AnnotatedCapture ? origin : origin.ReturnTo;
         int insertAt = _tabs.IndexOf(origin) + 1;
         Tab show = null;
         for (int i = 0; i < sessions.Count; i++)
@@ -79,6 +80,7 @@ sealed partial class EditorShell
             var existing = Find(s.Meta.Id); // también la que abrió una imagen repetida en esta misma tanda
             if (plan[i] == IncomingAction.SelectExisting || existing != null && plan[i] == IncomingAction.InsertAfter)
             {
+                if (existing != null) existing.Engaged = true; // se fue a ella a propósito
                 show = existing ?? show;
                 continue;
             }
@@ -117,9 +119,9 @@ sealed partial class EditorShell
         {
             var data = Clipboard.GetDataObject();
             if (data != null && data.GetDataPresent(DataFormats.FileDrop)) images = CaptureHost.ImagesFrom(data);
-            else if (ClipboardHelper.TryGetImage() is BitmapSource img) images.Add(img);
         }
-        catch (Exception ex) { AppInfo.LogError(ex); }
+        catch { /* ocupado por otro programa: TryGetImage reintenta */ }
+        if (images.Count == 0 && ClipboardHelper.TryGetImage() is BitmapSource img) images.Add(img);
         if (images.Count == 0)
         {
             ShowNotice(T.Actual.BandejaSinImagen);
@@ -137,7 +139,7 @@ sealed partial class EditorShell
             Filter = T.Actual.NuevaFiltroImagenes + "|" + string.Join(";", CaptureHost.ImageExtensions.Select(e => "*" + e)),
             InitialDirectory = _lastOpenFolder ?? Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
         };
-        if (dialog.ShowDialog(this) != true || dialog.FileNames.Length == 0) return;
+        if (dialog.ShowDialog(this) != true || dialog.FileNames.Length == 0 || _current != this) return;
         _lastOpenFolder = Path.GetDirectoryName(dialog.FileNames[0]);
         var images = new List<BitmapSource>();
         foreach (var file in dialog.FileNames)

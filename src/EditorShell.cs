@@ -357,7 +357,7 @@ sealed partial class EditorShell : Window, IEditorHost
             return;
         }
         var m = _selected.Session.Meta;
-        Title = T.Actual.PestanasTitulo(AppInfo.Name, m.Created, _tabs.Count);
+        Title = T.Actual.PestanasTitulo(AppInfo.Name, m.Created, _tabs.Count(t => !t.IsNew));
     }
 
     // ------------------------------------------------------------------ pestañas
@@ -369,6 +369,7 @@ sealed partial class EditorShell : Window, IEditorHost
     /// </summary>
     void OpenNewTab()
     {
+        _selected?.View?.Touch(); // ir a la pestaña nueva es trabajar en la ventana: la captura de antes ya no se cierra sola
         var tab = _tabs.FirstOrDefault(t => t.IsNew);
         if (tab == null)
         {
@@ -557,7 +558,7 @@ sealed partial class EditorShell : Window, IEditorHost
             e.Handled = true;
             return;
         }
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.O)
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.O && _selected != null)
         {
             OpenImageFiles();
             e.Handled = true;

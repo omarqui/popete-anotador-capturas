@@ -1,8 +1,8 @@
 // ----------------------------------------------------------------------------
 //  Nueva captura: el único punto de entrada para capturar
 //
-//  Lo llaman el gancho (Win+Shift+S, Impr Pant), la bandeja, el «+» y Ctrl+N
-//  del editor y «Probar ahora» de la intro. Popete captura siempre él mismo
+//  Lo llaman el gancho (Win+Shift+S, Impr Pant), la bandeja, «Tomar captura» de
+//  la pestaña nueva del editor y «Probar ahora» de la intro. Popete captura siempre él mismo
 //  (ScreenSnip); el portapapeles queda para las capturas de otras herramientas
 //  (un ajuste, apagado de fábrica).
 //

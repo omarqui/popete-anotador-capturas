@@ -103,7 +103,12 @@ sealed class NewTabView : UserControl
         AllowDrop = true;
         PreviewDragOver += (s, e) =>
         {
-            if (!CaptureHost.HasImages(e.Data)) return;
+            e.Handled = true;
+            if (!CaptureHost.HasImages(e.Data))
+            {
+                e.Effects = DragDropEffects.None; // un archivo que no es imagen: el cursor lo dice
+                return;
+            }
             e.Effects = DragDropEffects.Copy;
             _zone.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Acento");
             e.Handled = true;

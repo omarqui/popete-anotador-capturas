@@ -26,8 +26,9 @@ sealed partial class EditorView
         _autoCloseTimer.Tick += (s, e) =>
         {
             _autoCloseTimer.Stop();
-            // Oculta mientras se toma otra captura (NewCapture): se espera a que vuelva
-            if (!_owner.Window.IsVisible && !_closed)
+            // Oculta mientras se toma otra captura (NewCapture), o con un diálogo modal abierto (el «Abrir» de
+            // Windows no está en OwnedWindows): se espera
+            if ((!_owner.Window.IsVisible || ComponentDispatcher.IsThreadModal) && !_closed)
             {
                 _autoCloseTimer.Start();
                 return;
@@ -55,6 +56,9 @@ sealed partial class EditorView
     /// salida rápida (EditorShell.CloseTabByUser), como si se hubiera ido sola.
     /// </summary>
     public bool IsFreshCapture => _autoCloseTimer != null && !_touched;
+
+    /// <summary>Se dejó a mano por la pestaña nueva (el «+»): ya se está trabajando en la ventana, no se cierra sola.</summary>
+    public void Touch() => MarkTouched();
 
     /// <summary>Hubo una edición: el editor ya no se cierra solo.</summary>
     void MarkTouched()
