@@ -1,7 +1,8 @@
 // Recursos de la página web (sitio/) a partir de la ficha y las tomas:
 //   node montaje/sitio-recursos.mjs es|en|todo
 // Por idioma, en sitio/recursos/<lang>/: trailer.mp4, miniatura.png (1920×1080), og.png (1200×630, para
-// la vista previa al compartir), captura-1..8.webp (ancho 1600) y popete.gif (el GIF del README, que
+// la vista previa al compartir), toma-1..8.webp (las tomas de las 8 capturas de la ficha, con su recorte
+// pero sin titular ni fondo: la página pone sus propios títulos) y popete.gif (el GIF del README, que
 // también queda en salida/popete-<lang>.gif). Además copia el ícono a sitio/recursos/popete.svg.
 // Antes: node montaje/render.mjs <lang> fotos y video. Después de regrabar las tomas, volver a correrlo.
 import { spawnSync } from 'node:child_process';
@@ -19,6 +20,17 @@ if (!idiomas.every(l => l === 'es' || l === 'en')) throw new Error('Uso: node mo
 // El GIF: de factura.mkv, desde que se dibuja el rectángulo hasta que se cierra la tarjeta de la idea 1,
 // con el mismo recorte que el tráiler (ESCENAS en montaje.js). Si cambia el guion, revisar estos tiempos.
 const GIF = { desde: 9.3, dura: 7.5, recorte: [225, 83, 1690, 845] };
+// Mismas tomas y recortes que FOTOS en montaje.js (si cambian allí, cambiarlos aquí).
+const TOMAS = [
+  ['factura', [225, 139, 1690, 750]],
+  ['factura-idea1', [240, 139, 1440, 770]],
+  ['tablero-idea', [440, 143, 1110, 790]],
+  ['chat', [650, 240, 900, 680]],
+  ['historial', [190, 101, 1540, 830]],
+  ['paleta', [300, 143, 1250, 790]],
+  ['pestanas', [0, 0, 1920, 920]],
+  ['registro', [1080, 150, 820, 760]]
+];
 const MAX_GIF = 5_000_000; // GitHub no muestra bien un GIF más pesado en el README.
 
 function ffmpeg(...args) {
@@ -53,10 +65,11 @@ for (const lang of idiomas) {
   ffmpeg('-i', path.join(ficha, 'miniatura.png'), '-vf', 'scale=1200:675:flags=lanczos,crop=1200:630:0:15',
     path.join(dest, 'og.png'));
 
-  for (let n = 1; n <= 8; n++) {
-    ffmpeg('-i', path.join(ficha, `captura-${n}.png`), '-vf', 'scale=1600:-1:flags=lanczos',
-      '-c:v', 'libwebp', '-quality', '85', path.join(dest, `captura-${n}.webp`));
-  }
+  TOMAS.forEach(([toma, [x, y, w, h]], i) => {
+    ffmpeg('-i', path.join(tomas, `${toma}.png`), '-vf', `crop=${w}:${h}:${x}:${y},scale='min(1600,iw)':-2:flags=lanczos`,
+      '-c:v', 'libwebp', '-quality', '85', path.join(dest, `toma-${i + 1}.webp`));
+  });
+  for (const viejo of fs.readdirSync(dest).filter(f => /^captura-\d\.webp$/.test(f))) fs.rmSync(path.join(dest, viejo));
 
   const salidaGif = path.join(dest, 'popete.gif');
   let peso = gif(path.join(tomas, 'factura.mkv'), salidaGif, 12, 960);

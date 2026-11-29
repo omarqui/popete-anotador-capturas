@@ -1,0 +1,127 @@
+/* Página de Popete. Sin fuentes ni scripts de terceros: Segoe UI Variable en Windows, la del sistema en el resto. */
+:root {
+  --fondo: #0d1020;
+  --fondo-2: #151a33;
+  --linea: #262c4d;
+  --texto: #eef0f8;
+  --suave: #a9afc8;
+  --amarillo: #ffd600;
+  --rojo: #e5243b;
+  --verde: #1f9d55;
+  --azul: #2e5c9a;
+  --ancho: 1160px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font: 400 1.0625rem/1.6 "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+img, video { display: block; max-width: 100%; height: auto; }
+a { color: var(--amarillo); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 3px; border-radius: 4px; }
+
+.contenedor { width: min(var(--ancho), 100% - 32px); margin-inline: auto; }
+
+.saltar { position: absolute; left: -999px; top: 8px; background: var(--amarillo); color: #111; padding: 8px 14px; border-radius: 6px; z-index: 10; }
+.saltar:focus { left: 16px; }
+
+/* Encabezado */
+.cabecera { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 18px; }
+.marca { display: flex; align-items: center; gap: 10px; color: var(--texto); text-decoration: none; font-weight: 600; font-size: 1.125rem; }
+.marca img { width: 32px; height: 32px; }
+.cabecera nav { display: flex; gap: 20px; font-size: .95rem; }
+.cabecera nav a { color: var(--suave); text-decoration: none; }
+.cabecera nav a:hover { color: var(--texto); }
+
+/* Portada */
+.portada { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; padding-block: 40px 72px; }
+.portada h1 { margin: 0; font: 700 clamp(2.4rem, 5vw, 3.6rem)/1.05 "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; letter-spacing: -.02em; }
+.lema { margin: 8px 0 28px; font-size: 1.3rem; color: var(--suave); }
+
+/* Lo que uno escribe sin Popete, tachado */
+.antes { margin: 0 0 6px; color: var(--suave); font-style: italic; text-decoration: line-through; text-decoration-color: var(--rojo); text-decoration-thickness: 2px; }
+.despues { margin: 0 0 32px; font-size: 1.5rem; font-weight: 600; }
+.despues .marcado { padding: 0 6px; border: 3px solid var(--rojo); border-radius: 4px; }
+
+.acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+.boton { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 8px; background: var(--amarillo); color: #14161f; font-weight: 600; text-decoration: none; }
+.boton:hover { background: #ffe24d; }
+.boton svg { width: 20px; height: 20px; flex: none; }
+.secundario { color: var(--texto); }
+.nota { margin: 14px 0 0; font-size: .9rem; color: var(--suave); }
+
+.marco { border-radius: 12px; overflow: hidden; background: var(--fondo-2); border: 1px solid var(--linea); box-shadow: 0 24px 60px rgb(0 0 0 / .45); }
+.marco video, .marco img { width: 100%; }
+
+/* Secciones */
+section { padding-block: 72px; border-top: 1px solid var(--linea); }
+h2 { margin: 0 0 12px; font: 700 clamp(1.7rem, 3.2vw, 2.3rem)/1.15 "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; letter-spacing: -.01em; }
+h3 { margin: 0 0 6px; font-size: 1.2rem; line-height: 1.3; }
+.intro { margin: 0 0 40px; max-width: 62ch; color: var(--suave); }
+
+/* Los pasos, numerados como los marca Popete */
+.pasos { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; }
+.pasos ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; }
+.pasos li { display: grid; grid-template-columns: 40px 1fr; gap: 16px; }
+.pasos p { margin: 0; color: var(--suave); }
+.num { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 2px solid #fff; font-weight: 700; color: #fff; }
+.num.uno { background: var(--rojo); }
+.num.dos { background: var(--amarillo); color: #14161f; }
+.num.tres { background: var(--verde); }
+kbd { font: 600 .9em "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; padding: 1px 7px; border: 1px solid var(--linea); border-bottom-width: 2px; border-radius: 5px; background: var(--fondo-2); color: var(--texto); white-space: nowrap; }
+
+/* Casos: imagen y texto alternados */
+.casos { display: grid; gap: 64px; }
+.caso { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: center; }
+.caso:nth-child(even) .marco { order: 2; }
+.caso .marco, .galeria .marco { background: #eef0f6; }
+.caso .marco img { width: auto; max-height: 460px; margin-inline: auto; }
+.galeria .marco img { aspect-ratio: 16 / 10; object-fit: cover; object-position: left top; }
+.caso p { margin: 0; color: var(--suave); max-width: 46ch; }
+
+.funciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 48px; margin: 0 0 48px; padding: 0; list-style: none; }
+.funciones li { padding-left: 22px; position: relative; color: var(--suave); }
+.funciones li::before { content: ""; position: absolute; left: 0; top: .6em; width: 10px; height: 10px; border-radius: 2px; border: 2px solid var(--amarillo); }
+.funciones strong { color: var(--texto); font-weight: 600; }
+.galeria { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+
+.privacidad { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: start; }
+.privacidad p { margin: 0 0 16px; color: var(--suave); max-width: 62ch; }
+
+.historia blockquote { margin: 0; max-width: 62ch; font-size: 1.2rem; }
+.historia blockquote p { margin: 0 0 12px; }
+.historia cite { color: var(--suave); font-style: normal; font-size: 1rem; }
+
+.pie { padding-block: 40px 56px; border-top: 1px solid var(--linea); color: var(--suave); font-size: .95rem; }
+.pie .contenedor { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; }
+.pie nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.pie a { color: var(--suave); }
+
+/* Tablet y móvil */
+@media (max-width: 900px) {
+  .portada, .pasos, .caso, .privacidad { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .caso:nth-child(even) .marco { order: 0; }
+  .galeria { grid-template-columns: minmax(0, 1fr); }
+  section { padding-block: 56px; }
+}
+@media (max-width: 600px) {
+  body { font-size: 1rem; }
+  .cabecera { padding-block: 12px; }
+  .cabecera nav { gap: 14px; }
+  .cabecera .solo-ancho { display: none; }
+  .portada { padding-block: 16px 48px; }
+  .lema { margin-bottom: 18px; font-size: 1.15rem; }
+  .despues { font-size: 1.3rem; margin-bottom: 22px; }
+  .funciones { grid-template-columns: minmax(0, 1fr); }
+  .boton { width: 100%; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
