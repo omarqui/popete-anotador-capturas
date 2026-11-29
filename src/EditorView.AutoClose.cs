@@ -25,6 +25,12 @@ sealed partial class EditorView
         _autoCloseTimer.Tick += (s, e) =>
         {
             _autoCloseTimer.Stop();
+            // Oculta mientras se toma otra captura (NewCapture): se espera a que vuelva
+            if (!_owner.Window.IsVisible && !_closed)
+            {
+                _autoCloseTimer.Start();
+                return;
+            }
             if (!_touched && !_owner.Window.IsActive && _owner.Window.OwnedWindows.Count == 0) Dismiss();
         };
         EventHandler deactivated = (s, e) => { if (!_touched) _autoCloseTimer.Start(); };

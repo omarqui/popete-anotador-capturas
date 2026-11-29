@@ -85,8 +85,20 @@ sealed class KeyboardHook : IDisposable
         set { lock (_lock) _keys.Selecting = value; }
     }
 
-    /// <param name="onTrigger">Win+Shift+S, en el hilo de WPF.</param>
-    /// <param name="onCancel">Esc durante la selección, en el hilo de WPF.</param>
+    /// <summary>Corre la cuenta regresiva de una captura con retraso: Esc la cancela.</summary>
+    public bool Counting
+    {
+        set { lock (_lock) _keys.Counting = value; }
+    }
+
+    /// <summary>Win+Shift+S e Impr Pant disparan; en false (atajos en pausa) solo queda Esc para la cuenta.</summary>
+    public bool Shortcuts
+    {
+        set { lock (_lock) _keys.Shortcuts = value; }
+    }
+
+    /// <param name="onTrigger">Win+Shift+S o Impr Pant, en el hilo de WPF.</param>
+    /// <param name="onCancel">Esc durante la selección o la cuenta, en el hilo de WPF.</param>
     public KeyboardHook(Action onTrigger, Action onCancel)
     {
         _dispatcher = Dispatcher.CurrentDispatcher;

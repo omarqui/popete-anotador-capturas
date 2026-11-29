@@ -1,0 +1,98 @@
+// ----------------------------------------------------------------------------
+//  Nueva captura: el único punto de entrada para capturar
+//
+//  Lo llaman el gancho (Win+Shift+S, Impr Pant), la bandeja, el «+» y Ctrl+N
+//  del editor y «Probar ahora» de la intro. Popete captura siempre él mismo
+//  (ScreenSnip); el portapapeles queda para las capturas de otras herramientas
+//  (un ajuste, apagado de fábrica).
+//
+//  Antes de la foto: la captura en el lugar que esté abierta se copia y se
+//  cierra, y la ventana del editor se oculta (EditorShell.HideForCapture) para
+//  que no salga en la imagen. Vuelve con el resultado (en pestañas, con la
+//  pestaña nueva), al cerrarse la captura en el lugar (nunca junto a ella: le
+//  quitaría el foco, que la cierra) o al cancelar, como estaba.
+//
+//  El resultado va según el modo de trabajo (en el lugar o en una pestaña),
+//  salvo que se pida una pestaña: desde el editor, siempre en pestaña.
+// ----------------------------------------------------------------------------
+enum CaptureTarget { ByMode, Tab }
+
+static class NewCapture
+{
+    [DllImport("user32.dll")]
+    static extern IntPtr GetForegroundWindow();
+
+    [DllImport("dwmapi.dll")]
+    static extern int DwmFlush();
+
+    static CaptureTarget _target;
+    static IntPtr _previous;            // la ventana que estaba al frente (nunca el editor oculto)
+    static bool _editorWasForeground;   // el editor estaba al frente: al cancelar vuelve activo
+    static bool _preparing;             // cerrando la captura en el lugar anterior: el editor no vuelve
+
+    /// <summary>Hay una selección en curso.</summary>
+    public static bool Busy => ScreenSnip.Active;
+
+    /// <summary>Empieza una captura: la selección de Popete.</summary>
+    /// <param name="target">Desde el editor, <see cref="CaptureTarget.Tab"/>: el resultado se abre en una pestaña sea cual sea el modo.</param>
+    public static void Start(int delaySeconds = 0, CaptureTarget target = CaptureTarget.ByMode)
+    {
+        // Con un diálogo modal de Popete abierto, no: la selección quedaría anidada en su bucle
+        if (Busy || ComponentDispatcher.IsThreadModal) return;
+        _target = target;
+        Prepare();
+        Snip();
+    }
+
+    /// <summary>Esc desde el gancho (la selección puede no tener el foco).</summary>
+    public static void CancelFromKeyboard() => ScreenSnip.Cancel();
+
+    /// <summary>Copia y cierra la captura en el lugar, anota la ventana del frente y oculta el editor.</summary>
+    static void Prepare()
+    {
+        if (InPlaceWindow.Current != null)
+        {
+            _preparing = true;
+            try { InPlaceWindow.FinishCurrent(); }
+            finally { _preparing = false; }
+        }
+        _previous = GetForegroundWindow();
+        EditorShell.HideForCapture(out _editorWasForeground);
+        if (_editorWasForeground) _previous = IntPtr.Zero;
+        DwmFlush(); // que lo que se cerró u ocultó ya no esté en la pantalla al sacar la foto
+    }
+
+    static void Snip()
+    {
+        if (!ScreenSnip.Start(_previous, Done, Cancelled)) Cancelled();
+    }
+
+    /// <summary>Se soltó el recuadro: la captura va al historial y se abre en su lugar o en una pestaña.</summary>
+    static void Done(BitmapSource img, MonitorInfo monitor, Int32Rect px)
+    {
+        try
+        {
+            // Siempre una sesión nueva, aunque la imagen sea igual a otra: reabrir la vieja traería sus
+            // anotaciones (o dos editores sobre la misma carpeta, si está en una pestaña)
+            var session = History.Create(img, ClipboardHelper.Signature(img));
+            CaptureHost.PruneHistory();
+            if (_target == CaptureTarget.Tab || AppSettings.Current.ModoTrabajo == ModoTrabajo.Pestanas)
+                CaptureHost.OpenEditor(session, autoClose: true); // vuelve la ventana, con la pestaña nueva
+            else
+                InPlaceWindow.Open(session, monitor, px, _previous, OnInPlaceClosed);
+        }
+        catch (Exception ex)
+        {
+            AppInfo.LogError(ex);
+            EditorShell.RestoreAfterCapture(activate: _editorWasForeground);
+        }
+    }
+
+    static void Cancelled() => EditorShell.RestoreAfterCapture(activate: _editorWasForeground);
+
+    /// <summary>Se cerró la captura en el lugar: el editor vuelve detrás, sin quitarle el foco al programa del clic.</summary>
+    static void OnInPlaceClosed()
+    {
+        if (!_preparing) EditorShell.RestoreAfterCapture(activate: false);
+    }
+}

@@ -1,24 +1,18 @@
 // ----------------------------------------------------------------------------
-//  La selección propia de Win+Shift+S (modo de trabajo «En el lugar»)
+//  La selección propia de Popete (los dos modos de trabajo; la empieza NewCapture)
 //
 //  Como Recortes en modo rectángulo: se congela la pantalla (una foto de todos
 //  los monitores, antes de mostrar nada), cada monitor se cubre con su parte de
 //  la foto oscurecida, y el recuadro que se arrastra se ve iluminado. Al soltar,
-//  ese recuadro de la foto es la captura: va al historial y se abre en su lugar
-//  (InPlaceWindow), y recién entonces se van las ventanas de la selección, así
-//  no hay un parpadeo entre una cosa y la otra. El recuadro no sale del monitor
-//  donde empezó. Esc o el clic derecho cancelan.
+//  ese recuadro de la foto es la captura: se la pasa a quien la pidió (que la
+//  abre en su lugar o en una pestaña), y recién entonces se van las ventanas de
+//  la selección, así no hay un parpadeo entre una cosa y la otra. El recuadro no
+//  sale del monitor donde empezó. Esc o el clic derecho cancelan.
 // ----------------------------------------------------------------------------
 static class ScreenSnip
 {
     [DllImport("user32.dll")]
-    static extern IntPtr GetForegroundWindow();
-
-    [DllImport("user32.dll")]
     static extern bool SetForegroundWindow(IntPtr hwnd);
-
-    [DllImport("dwmapi.dll")]
-    static extern int DwmFlush();
 
     [DllImport("gdi32.dll")]
     static extern bool DeleteObject(IntPtr obj);
@@ -30,22 +24,24 @@ static class ScreenSnip
     static BitmapSource _frozen;      // la foto de todos los monitores
     static Int32Rect _virtual;        // dónde empieza la foto, en píxeles de la pantalla
     static IntPtr _previous;          // la ventana que estaba al frente
+    static Action<BitmapSource, MonitorInfo, Int32Rect> _done;
+    static Action _cancelled;
 
     /// <summary>Avisa cuándo empieza y termina la selección (el hook deja Esc para cancelar).</summary>
     public static event Action<bool> SelectingChanged;
 
     public static bool Active => _windows != null;
 
-    public static void Start()
+    /// <summary>
+    /// Saca la foto y muestra la selección. Devuelve false si no pudo (ya había una, o falló la foto):
+    /// entonces no llama a ninguno de los dos.
+    /// </summary>
+    /// <param name="previous">La ventana a la que vuelve el foco al cancelar (IntPtr.Zero: ninguna).</param>
+    /// <param name="done">El recuadro elegido: la imagen, su monitor y dónde estaba, en píxeles de la pantalla.</param>
+    /// <param name="cancelled">Esc, el clic derecho o el gancho.</param>
+    public static bool Start(IntPtr previous, Action<BitmapSource, MonitorInfo, Int32Rect> done, Action cancelled)
     {
-        // Con un diálogo modal de Popete abierto, no: la selección quedaría anidada en su bucle
-        if (Active || ComponentDispatcher.IsThreadModal) return;
-        if (InPlaceWindow.Current != null)
-        {
-            InPlaceWindow.FinishCurrent();
-            DwmFlush(); // que la captura anterior ya no esté en la pantalla al sacar la foto
-        }
-        _previous = GetForegroundWindow();
+        if (Active) return false;
         _virtual = Monitors.VirtualScreen();
         try
         {
@@ -55,21 +51,27 @@ static class ScreenSnip
         {
             AppInfo.LogError(ex);
             _frozen = null;
-            return;
+            return false;
         }
+        _previous = previous;
+        _done = done;
+        _cancelled = cancelled;
         _windows = Monitors.All().Select(m => new SnipWindow(m)).ToList();
         foreach (var w in _windows) w.Show();
         var (cx, cy) = Monitors.Cursor();
         (_windows.FirstOrDefault(w => w.Monitor.Contains(cx, cy)) ?? _windows[0]).Activate();
         SelectingChanged?.Invoke(true);
+        return true;
     }
 
     public static void Cancel()
     {
         if (!Active) return;
         bool ours = _windows.Any(w => w.IsActive);
+        var cancelled = _cancelled;
         CloseWindows();
         if (ours && _previous != IntPtr.Zero) SetForegroundWindow(_previous);
+        cancelled?.Invoke();
     }
 
     /// <summary>La foto de <paramref name="r"/> (en píxeles de la pantalla), sin el cursor.</summary>
@@ -100,17 +102,14 @@ static class ScreenSnip
         return part;
     }
 
-    /// <summary>Se soltó el recuadro: guardar la captura y abrirla en su lugar.</summary>
+    /// <summary>Se soltó el recuadro: se lo pasa a quien pidió la captura, que lo abre antes de que se vaya la selección.</summary>
     static void Done(MonitorInfo monitor, Int32Rect px)
     {
         var img = Cut(px);
-        // Siempre una sesión nueva, aunque la imagen sea igual a otra: reabrir la vieja traería sus
-        // anotaciones (o dos editores sobre la misma carpeta, si está en una pestaña)
-        var session = History.Create(img, ClipboardHelper.Signature(img));
-        CaptureHost.PruneHistory();
+        var done = _done;
         try
         {
-            InPlaceWindow.Open(session, monitor, px, _previous);
+            done?.Invoke(img, monitor, px);
         }
         finally
         {
@@ -123,6 +122,8 @@ static class ScreenSnip
         var windows = _windows;
         _windows = null;
         _frozen = null;
+        _done = null;
+        _cancelled = null;
         foreach (var w in windows ?? new List<SnipWindow>()) w.Close();
         SelectingChanged?.Invoke(false);
     }

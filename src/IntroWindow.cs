@@ -674,15 +674,6 @@ sealed partial class IntroWindow : Window
         timer.Start();
     }
 
-    /// <summary>«Probar ahora»: en el lugar, la selección de Popete; en pestañas, Recortes (la captura llega por el portapapeles).</summary>
-    static void StartCapture()
-    {
-        if (AppSettings.Current.ModoTrabajo == ModoTrabajo.EnElLugar)
-        {
-            ScreenSnip.Start();
-            return;
-        }
-        try { Process.Start(new ProcessStartInfo("ms-screenclip:") { UseShellExecute = true }); }
-        catch (Exception ex) { AppInfo.LogError(ex); }
-    }
+    /// <summary>«Probar ahora»: la selección de Popete; el resultado se abre según el modo elegido.</summary>
+    static void StartCapture() => NewCapture.Start();
 }

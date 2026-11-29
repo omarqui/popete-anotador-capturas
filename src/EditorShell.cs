@@ -40,6 +40,7 @@ sealed partial class EditorShell : Window, IEditorHost
     Tab _restoredActive;                      // la que estaba elegida cuando se cerró la ventana la vez anterior
     bool _closing;
     bool _clearOnClose;                       // "Cerrar todas": no queda nada para la próxima vez
+    bool _hiddenForCapture;                   // oculta mientras se captura (NewCapture): vuelve con el resultado o al cancelar
     WindowState _restoreState = WindowState.Normal; // a qué vuelve si está minimizada
 
     // ------------------------------------------------------------------ desde afuera
@@ -147,6 +148,59 @@ sealed partial class EditorShell : Window, IEditorHost
     /// <summary>Cierra la ventana como con la X: las pestañas quedan para la próxima vez.</summary>
     public static void CloseWindow() => _current?.Close();
 
+    // ------------------------------------------------------------------ oculta durante una captura
+    [DllImport("dwmapi.dll")]
+    static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
+
+    const int DWMWA_TRANSITIONS_FORCEDISABLED = 3;
+
+    /// <summary>Está oculta porque se está capturando.</summary>
+    public static bool HiddenForCapture => _current?._hiddenForCapture == true;
+
+    /// <summary>
+    /// Oculta la ventana para que no salga en la foto (si está a la vista). Devuelve si la ocultó;
+    /// <paramref name="wasForeground"/>, si era la ventana activa.
+    /// </summary>
+    public static bool HideForCapture(out bool wasForeground)
+    {
+        wasForeground = false;
+        var shell = _current;
+        if (shell == null || !shell.IsVisible || shell.WindowState == WindowState.Minimized) return false;
+        wasForeground = shell.IsActive;
+        shell.SetTransitions(false); // sin el fundido de Windows: se iría a medias en la foto
+        shell._hiddenForCapture = true;
+        shell.Hide();
+        return true;
+    }
+
+    /// <summary>
+    /// Vuelve a mostrar la ventana si se ocultó por una captura. Sin <paramref name="activate"/>, detrás
+    /// del programa que esté al frente (el del clic que cerró la captura en el lugar).
+    /// </summary>
+    public static void RestoreAfterCapture(bool activate)
+    {
+        var shell = _current;
+        if (shell == null || !shell._hiddenForCapture) return;
+        if (activate)
+        {
+            shell.BringToFront();
+            return;
+        }
+        shell._hiddenForCapture = false;
+        shell.ShowActivated = false;
+        shell.Show();
+        shell.ShowActivated = true;
+        shell.SetTransitions(true);
+    }
+
+    void SetTransitions(bool on)
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == IntPtr.Zero) return;
+        int disabled = on ? 0 : 1;
+        DwmSetWindowAttribute(hwnd, DWMWA_TRANSITIONS_FORCEDISABLED, ref disabled, sizeof(int));
+    }
+
     // ------------------------------------------------------------------ ventana
     EditorShell()
     {
@@ -252,6 +306,13 @@ sealed partial class EditorShell : Window, IEditorHost
 
     void BringToFront()
     {
+        if (_hiddenForCapture)
+        {
+            // Oculta por una captura: vuelve (con la pestaña nueva, o porque se pidió abrir Popete)
+            _hiddenForCapture = false;
+            Show();
+            SetTransitions(true);
+        }
         if (WindowState == WindowState.Minimized) WindowState = _restoreState;
         Activate();
         // Al frente aunque Popete esté en segundo plano

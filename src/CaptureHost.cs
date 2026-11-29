@@ -146,7 +146,7 @@ sealed class CaptureHost : IDisposable
         if (wanted == (_snipHook != null)) return;
         if (wanted)
         {
-            var hook = new KeyboardHook(ScreenSnip.Start, ScreenSnip.Cancel);
+            var hook = new KeyboardHook(() => NewCapture.Start(), NewCapture.CancelFromKeyboard);
             SnipHookFailed = !hook.Installed;
             if (hook.Installed) _snipHook = hook;
             else hook.Dispose();

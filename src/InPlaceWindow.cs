@@ -20,7 +20,8 @@ sealed class InPlaceWindow : Window, IEditorHost
     public static InPlaceWindow Current { get; private set; }
 
     readonly EditorView _view;
-    readonly IntPtr _previous;   // la ventana que estaba al frente antes de Win+Shift+S
+    readonly IntPtr _previous;   // la ventana que estaba al frente antes de la captura
+    readonly Action _onClosed;   // al cerrarse por cualquier camino (NewCapture devuelve el editor)
     bool _leaving;
     bool _movedToTab;            // el editor sigue vivo en una pestaña: no se cierra con la ventana
     int _ownModals;              // diálogos modales abiertos desde esta ventana («Guardar como», confirmaciones)
@@ -29,10 +30,11 @@ sealed class InPlaceWindow : Window, IEditorHost
     /// Abre <paramref name="session"/> en su lugar: <paramref name="capturePx"/> es dónde estaba la
     /// captura, en píxeles de la pantalla, dentro de <paramref name="monitor"/>.
     /// </summary>
-    public static void Open(Session session, MonitorInfo monitor, Int32Rect capturePx, IntPtr previousForeground)
+    /// <param name="onClosed">Corre al cerrarse, también al pasar a una pestaña.</param>
+    public static void Open(Session session, MonitorInfo monitor, Int32Rect capturePx, IntPtr previousForeground, Action onClosed = null)
     {
         FinishCurrent();
-        var w = new InPlaceWindow(session, monitor, capturePx, previousForeground);
+        var w = new InPlaceWindow(session, monitor, capturePx, previousForeground, onClosed);
         Current = w;
         w.Show();
         w.Activate();
@@ -41,9 +43,10 @@ sealed class InPlaceWindow : Window, IEditorHost
     /// <summary>Una captura nueva o el historial rápido: la que esté abierta se copia y se cierra al instante.</summary>
     public static void FinishCurrent() => Current?.Finish();
 
-    InPlaceWindow(Session session, MonitorInfo monitor, Int32Rect capturePx, IntPtr previousForeground)
+    InPlaceWindow(Session session, MonitorInfo monitor, Int32Rect capturePx, IntPtr previousForeground, Action onClosed)
     {
         _previous = previousForeground;
+        _onClosed = onClosed;
         Title = T.Actual.LugarTitulo(AppInfo.Name);
         Theme.Attach(this);
         WindowStyle = WindowStyle.None;
@@ -81,6 +84,7 @@ sealed class InPlaceWindow : Window, IEditorHost
             ComponentDispatcher.LeaveThreadModal -= OnLeaveModal;
             if (!_movedToTab) _view.NotifyClosed();
             if (Current == this) Current = null;
+            _onClosed?.Invoke();
         };
     }
 
