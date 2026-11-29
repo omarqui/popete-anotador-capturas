@@ -1,26 +1,30 @@
 // ----------------------------------------------------------------------------
 //  Qué hace el hook de teclado con cada tecla (la parte sin Win32, con tests)
 //
-//  Win+Shift+S (sin Ctrl ni Alt) dispara la captura propia y la S no le llega a
-//  Windows (ni abajo, ni repetida, ni arriba): así no abre Recortes. Mientras se
-//  elige el recuadro, Esc cancela (la ventana de la selección puede no tener el
-//  foco). El estado de los modificadores sale de los mismos eventos: las teclas
+//  Win+Shift+S (sin Ctrl ni Alt) e Impr Pant (sola o con Shift) disparan la
+//  captura propia, y la tecla no le llega a Windows (ni abajo, ni repetida, ni
+//  arriba): así no abre Recortes. Alt+Impr Pant, Ctrl+Impr Pant y Win+Impr Pant
+//  siguen siendo de Windows. Mientras se elige el recuadro o corre la cuenta
+//  regresiva, Esc cancela (ni la selección ni la cuenta tienen el foco seguro) y
+//  se traga: así el menú que se quería capturar no se cierra. Con Shortcuts en
+//  false (atajos en pausa, gancho puesto solo para la cuenta) únicamente queda
+//  Esc. El estado de los modificadores sale de los mismos eventos: las teclas
 //  inyectadas (la de relleno de Popete, las de otros programas) no lo cambian.
 // ----------------------------------------------------------------------------
 enum SnipKeyAction { Pass, Swallow, Trigger, Cancel }
 
 sealed class SnipKeys
 {
-    const int VK_S = 0x53, VK_ESCAPE = 0x1B;
+    const int VK_S = 0x53, VK_SNAPSHOT = 0x2C, VK_ESCAPE = 0x1B;
     static readonly int[] WinKeys = { 0x5B, 0x5C };
     static readonly int[] ShiftKeys = { 0x10, 0xA0, 0xA1 };
     static readonly int[] CtrlKeys = { 0x11, 0xA2, 0xA3 };
     static readonly int[] AltKeys = { 0x12, 0xA4, 0xA5 };
 
     readonly HashSet<int> _held = new HashSet<int>(); // modificadores apretados
+    readonly HashSet<int> _swallowed = new HashSet<int>(); // la de abajo se tragó: la repetición y la de arriba también
     readonly Func<int, bool> _isDown;
     readonly Func<bool> _ready;
-    bool _sSwallowed;   // la S de abajo se tragó: la repetición y la de arriba también
     bool _escSwallowed;
 
     /// <param name="isDown">
@@ -39,6 +43,12 @@ sealed class SnipKeys
     /// <summary>Se está eligiendo el recuadro: Esc cancela.</summary>
     public bool Selecting { get; set; }
 
+    /// <summary>Corre la cuenta regresiva de una captura con retraso: Esc cancela.</summary>
+    public bool Counting { get; set; }
+
+    /// <summary>Win+Shift+S e Impr Pant disparan. En false (atajos en pausa) solo queda Esc.</summary>
+    public bool Shortcuts { get; set; } = true;
+
     public SnipKeyAction OnKey(int vk, bool down, bool injected)
     {
         if (injected) return SnipKeyAction.Pass;
@@ -50,23 +60,20 @@ sealed class SnipKeys
             return SnipKeyAction.Pass;
         }
 
-        if (vk == VK_S)
+        if (vk == VK_S || vk == VK_SNAPSHOT)
         {
             if (!down)
+                return _swallowed.Remove(vk) ? SnipKeyAction.Swallow : SnipKeyAction.Pass;
+            if (_swallowed.Contains(vk))
             {
-                if (!_sSwallowed) return SnipKeyAction.Pass;
-                _sSwallowed = false;
-                return SnipKeyAction.Swallow;
+                if (_isDown == null || _isDown(vk)) return SnipKeyAction.Swallow; // repetición
+                _swallowed.Remove(vk); // la de arriba se soltó donde el hook no la vio
             }
-            if (_sSwallowed)
-            {
-                if (_isDown == null || _isDown(VK_S)) return SnipKeyAction.Swallow; // repetición
-                _sSwallowed = false; // la S de arriba se soltó donde el hook no la vio
-            }
-            if (_isDown != null) _held.RemoveWhere(vk => !_isDown(vk)); // los que se soltaron sin verse
-            if (!Any(WinKeys) || !Any(ShiftKeys) || Any(CtrlKeys) || Any(AltKeys)) return SnipKeyAction.Pass;
-            if (_ready != null && !_ready()) return SnipKeyAction.Pass; // Popete ocupado: que abra Recortes
-            _sSwallowed = true;
+            if (!Shortcuts) return SnipKeyAction.Pass;
+            if (_isDown != null) _held.RemoveWhere(m => !_isDown(m)); // los que se soltaron sin verse
+            if (!(vk == VK_S ? IsSnipCombo() : IsPrintScreenCombo())) return SnipKeyAction.Pass;
+            if (_ready != null && !_ready()) return SnipKeyAction.Pass; // Popete ocupado: que lo atienda Windows
+            _swallowed.Add(vk);
             return SnipKeyAction.Trigger;
         }
 
@@ -78,13 +85,19 @@ sealed class SnipKeys
                 _escSwallowed = false;
                 return SnipKeyAction.Swallow;
             }
-            if (!Selecting) return SnipKeyAction.Pass;
+            if (!Selecting && !Counting) return SnipKeyAction.Pass;
             _escSwallowed = true;
             return SnipKeyAction.Cancel;
         }
 
         return SnipKeyAction.Pass;
     }
+
+    /// <summary>Win+Shift (sin Ctrl ni Alt).</summary>
+    bool IsSnipCombo() => Any(WinKeys) && Any(ShiftKeys) && !Any(CtrlKeys) && !Any(AltKeys);
+
+    /// <summary>Impr Pant sola o con Shift: con Alt (ventana activa), Ctrl o Win es de Windows.</summary>
+    bool IsPrintScreenCombo() => !Any(WinKeys) && !Any(CtrlKeys) && !Any(AltKeys);
 
     static bool IsModifier(int vk) =>
         WinKeys.Contains(vk) || ShiftKeys.Contains(vk) || CtrlKeys.Contains(vk) || AltKeys.Contains(vk);
