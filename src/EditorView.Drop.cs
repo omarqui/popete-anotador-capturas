@@ -3,8 +3,8 @@
 //
 //  Se puede arrastrar una imagen (archivo del Explorador o imagen de otra app)
 //  sobre el editor. Si esta pestaña todavía no tiene anotaciones, la imagen la
-//  reemplaza en el mismo lugar; si ya tiene algo, se abre en otra pestaña.
-//  La captura reemplazada queda en el historial.
+//  reemplaza en el mismo lugar; si ya tiene algo, se abre en otra pestaña al
+//  lado (EditorShell.OpenImages). La captura reemplazada queda en el historial.
 // ----------------------------------------------------------------------------
 sealed partial class EditorView
 {
@@ -34,6 +34,6 @@ sealed partial class EditorView
         };
     }
 
-    /// <summary>Abre <paramref name="session"/> en lugar de esta captura, en la misma posición de la barra.</summary>
-    public void ReplaceWith(Session session) => _owner.Replace(this, session);
+    /// <summary>Un aviso en la barra de estado (por ejemplo, el portapapeles sin imagen al pegar).</summary>
+    public void ShowStatus(string text) => _status.Text = text;
 }

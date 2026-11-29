@@ -542,19 +542,8 @@ sealed partial class EditorShell : Window, IEditorHost
         if (id != null) Open(byId[id]);
     }
 
-    /// <summary>Soltar una imagen sobre una pestaña sin anotaciones: la nueva toma su lugar.</summary>
-    public void Replace(EditorView view, Session session)
-    {
-        var old = TabOf(view);
-        if (old == null) return;
-        var tab = AddTab(session, _tabs.IndexOf(old) + 1);
-        tab.Engaged = true;
-        if (Select(tab, byUser: false)) CloseTab(old);
-        SaveState();
-    }
-
     // ------------------------------------------------------------------ teclado
-    /// <summary>Ctrl+N abre la pestaña nueva, Ctrl+Shift+T reabre la última cerrada, Ctrl+W cierra, Ctrl+Tab / Ctrl+Shift+Tab cambian, Ctrl+1…8 eligen esa y Ctrl+9 la última.</summary>
+    /// <summary>Ctrl+N abre la pestaña nueva, Ctrl+O abre una imagen, Ctrl+V la pega, Ctrl+Shift+T reabre la última cerrada, Ctrl+W cierra, Ctrl+Tab / Ctrl+Shift+Tab cambian, Ctrl+1…8 eligen esa y Ctrl+9 la última.</summary>
     void OnShellKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.System && e.SystemKey is Key.LeftAlt or Key.RightAlt)
@@ -565,6 +554,19 @@ sealed partial class EditorShell : Window, IEditorHost
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.N)
         {
             OpenNewTab(); // el lienzo para abrir, capturar, pegar o soltar
+            e.Handled = true;
+            return;
+        }
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.O)
+        {
+            OpenImageFiles();
+            e.Handled = true;
+            return;
+        }
+        // Ctrl+V pega una imagen, salvo escribiendo (la idea o un texto pegan su texto); así el InkCanvas no pega nada
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.V && Keyboard.FocusedElement is not TextBox && _selected != null)
+        {
+            PasteImage();
             e.Handled = true;
             return;
         }

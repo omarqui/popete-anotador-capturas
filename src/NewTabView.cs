@@ -42,6 +42,28 @@ sealed class NewTabView : UserControl
         root.Children.Add(_zone);
         root.Children.Add(_panel);
         Content = root;
+        EnableDrop();
+    }
+
+    /// <summary>Soltar una imagen (archivo o imagen de otra app): ocupa esta pestaña; mientras se arrastra, la zona se resalta.</summary>
+    void EnableDrop()
+    {
+        AllowDrop = true;
+        PreviewDragOver += (s, e) =>
+        {
+            if (!CaptureHost.HasImages(e.Data)) return;
+            e.Effects = DragDropEffects.Copy;
+            _zone.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Acento");
+            e.Handled = true;
+        };
+        PreviewDragLeave += (s, e) => _zone.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Borde");
+        PreviewDrop += (s, e) =>
+        {
+            _zone.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Borde");
+            if (!CaptureHost.HasImages(e.Data)) return;
+            e.Handled = true;
+            if (_shell.OpenImagesInNewTab(CaptureHost.ImagesFrom(e.Data)) == 0) ShowMessage(T.Actual.EditorNoSePudoAbrirImagen);
+        };
     }
 
     /// <summary>Pasó al frente: toma el foco para que le lleguen Ctrl+V y Ctrl+O.</summary>

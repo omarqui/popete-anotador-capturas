@@ -220,7 +220,7 @@ sealed class CaptureHost : IDisposable
     }
 
     // ------------------------------------------------------------------ arrastrar imágenes
-    static readonly string[] ImageExtensions = { ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".tif", ".tiff", ".webp", ".ico" };
+    public static readonly string[] ImageExtensions = { ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".tif", ".tiff", ".webp", ".ico" };
 
     /// <summary>¿Lo que se arrastra trae alguna imagen? (archivos de imagen o una imagen en sí)</summary>
     public static bool HasImages(IDataObject data) =>
@@ -229,7 +229,7 @@ sealed class CaptureHost : IDisposable
             : data.GetDataPresent("PNG") || data.GetDataPresent(DataFormats.Bitmap);
 
     /// <summary>Las imágenes de lo que se soltó: archivos (Explorador) o una imagen (navegador, otras apps).</summary>
-    static List<BitmapSource> ImagesFrom(IDataObject data)
+    public static List<BitmapSource> ImagesFrom(IDataObject data)
     {
         var images = new List<BitmapSource>();
         if (data.GetDataPresent(DataFormats.FileDrop))
@@ -252,32 +252,11 @@ sealed class CaptureHost : IDisposable
     }
 
     /// <summary>
-    /// Abre en el editor las imágenes soltadas. Si <paramref name="target"/> es un editor que
-    /// todavía no tiene anotaciones, la primera lo reemplaza (misma pestaña); las demás, y
-    /// todas si el editor ya tiene algo dibujado, se abren en pestañas nuevas.
-    /// Una imagen que ya está en el historial abre esa sesión en vez de duplicarla.
+    /// Abre en el editor las imágenes soltadas sobre <paramref name="target"/> (o sobre la ventana de
+    /// historial, sin editor): EditorShell.OpenImages decide si ocupan la pestaña o van al lado. Una imagen
+    /// que ya está en el historial abre esa captura en vez de duplicarla.
     /// </summary>
-    public static int OpenDropped(IDataObject data, EditorView target)
-    {
-        int opened = 0;
-        foreach (var img in ImagesFrom(data))
-        {
-            var sig = ClipboardHelper.Signature(img);
-            var session = History.FindBySignature(sig) ?? History.Create(img, sig);
-            if (target != null && target.IsEmpty && !EditorShell.IsOpen(session.Meta.Id))
-            {
-                target.ReplaceWith(session);
-                target = null; // solo la primera reusa la pestaña
-            }
-            else
-            {
-                OpenEditor(session);
-            }
-            opened++;
-        }
-        if (opened > 0) PruneHistory();
-        return opened;
-    }
+    public static int OpenDropped(IDataObject data, EditorView target) => EditorShell.OpenImages(ImagesFrom(data), target);
 
     /// <summary>
     /// Aplica el límite de capturas del historial, sin tocar las que están en pestañas (abiertas, o

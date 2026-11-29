@@ -56,6 +56,7 @@ sealed class TextosEn : ITextos
     public string PestanaNuevaTitulo => "New";
     public string PestanaNuevaVentana(string app) => $"{app} — new tab";
     public string NuevaArrastra => "Drop an image here";
+    public string NuevaFiltroImagenes => "Images";
 
     // ---- Ajustes
     public string AjustesIdioma => "Language";

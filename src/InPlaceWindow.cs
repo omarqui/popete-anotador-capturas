@@ -136,9 +136,6 @@ sealed class InPlaceWindow : Window, IEditorHost
 
     void IEditorHost.Dismiss(EditorView view) => Leave(restoreFocus: true);
 
-    /// <summary>Soltar una imagen sobre la captura en el lugar: se abre en una pestaña.</summary>
-    void IEditorHost.Replace(EditorView view, Session session) => CaptureHost.OpenEditor(session);
-
     void IEditorHost.OpenInTab(EditorView view)
     {
         // Después del evento que lo pidió (rueda, tecla, clic): el editor cambia de ventana

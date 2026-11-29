@@ -136,6 +136,7 @@ interface ITextos
     string PestanaNuevaTitulo { get; }
     string NuevaArrastra { get; }
     string AjustesVersionInstalada(string version);
+    string NuevaFiltroImagenes { get; }
     string PestanaNuevaVentana(string app);
     string AjustesActNoStore { get; }
     string AjustesActNoStoreDetalle(string instalada);

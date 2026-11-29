@@ -16,9 +16,6 @@ interface IEditorHost
     /// <summary>Salida rápida (copiar y cerrar, cierre automático; en el lugar, también Esc).</summary>
     void Dismiss(EditorView view);
 
-    /// <summary>Soltar una imagen sobre un editor sin anotaciones: la nueva toma su lugar.</summary>
-    void Replace(EditorView view, Session session);
-
     /// <summary>Pasar la captura a una pestaña del editor (EditorShell: ya está en una, no hace nada).</summary>
     void OpenInTab(EditorView view);
 }
