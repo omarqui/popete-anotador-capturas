@@ -400,7 +400,7 @@ sealed class TextosEn : ITextos
     public string IntroBienvenida => "Welcome";
     public string IntroBienvenidaTexto => "Popete helps you explain what you see to AI: mark up the screen, write a note on each number and paste it all into your chat.";
     public string IntroIdiomaNota => "Chosen to match your Windows";
-    public string IntroTemaNota => "Change it anytime in Settings";
+    public string IntroTemaNota => "Change it later in Settings";
     public string IntroModoTitulo => "Choose how to capture";
     public string IntroModoTexto => "You can change it later in Settings › General.";
     public string IntroModoLugarDesc => "Mark up the capture right where it was.";

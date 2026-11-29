@@ -292,15 +292,14 @@ sealed partial class IntroWindow : Window
         };
         label.SetResourceReference(TextBlock.ForegroundProperty, on ? "Texto" : "TextoSecundario");
 
-        var option = new StackPanel { MinWidth = 74, Background = Brushes.Transparent, Cursor = Cursors.Hand };
+        var option = new StackPanel { MinWidth = 74 };
         option.Children.Add(outline);
         option.Children.Add(label);
-        option.MouseLeftButtonUp += (s, e) =>
+        return Pressable(option, text, on, () =>
         {
             if (AppSettings.Current.Tema != mode) Theme.SetMode(mode); // guarda y se ve al momento
             Build(0);
-        };
-        return option;
+        });
     }
 
     /// <summary>
@@ -393,7 +392,7 @@ sealed partial class IntroWindow : Window
         page.Children.Add(Card(Row(labels, StartupSwitch(), top: false)));
     }
 
-    Border ModeCard(ModoTrabajo mode, string title, string description, FrameworkElement illustration)
+    FrameworkElement ModeCard(ModoTrabajo mode, string title, string description, FrameworkElement illustration)
     {
         bool on = AppSettings.Current.ModoTrabajo == mode;
 
@@ -429,18 +428,16 @@ sealed partial class IntroWindow : Window
             CornerRadius = new CornerRadius(6),
             BorderThickness = new Thickness(on ? 2 : 1),
             Padding = new Thickness(on ? 9 : 10),
-            Cursor = Cursors.Hand,
         };
         card.SetResourceReference(Border.BackgroundProperty, "Superficie");
         card.SetResourceReference(Border.BorderBrushProperty, on ? "Acento" : "Borde");
-        card.MouseLeftButtonUp += (s, e) =>
+        return Pressable(card, title, on, () =>
         {
             if (AppSettings.Current.ModoTrabajo == mode) return;
             AppSettings.Current.ModoTrabajo = mode;
             Save(); // AppSettings.Changed: CaptureHost pone o quita el atajo Win+Shift+S
             Build(0);
-        };
-        return card;
+        });
     }
 
     /// <summary>Interruptor como el de Windows 11: relleno de acento encendido, solo el contorno apagado.</summary>
@@ -462,8 +459,6 @@ sealed partial class IntroWindow : Window
             Height = 20,
             CornerRadius = new CornerRadius(10),
             BorderThickness = new Thickness(_startupOn ? 0 : 1),
-            Cursor = Cursors.Hand,
-            VerticalAlignment = VerticalAlignment.Center,
             ToolTip = T.Actual.BandejaIniciarConWindows,
         };
         if (_startupOn) track.SetResourceReference(Border.BackgroundProperty, "Acento");
@@ -472,16 +467,31 @@ sealed partial class IntroWindow : Window
             track.Background = Brushes.Transparent; // que el clic llegue también al centro
             track.SetResourceReference(Border.BorderBrushProperty, "TextoSecundario");
         }
-        System.Windows.Automation.AutomationProperties.SetName(track, T.Actual.BandejaIniciarConWindows);
-        track.MouseLeftButtonUp += (s, e) =>
+        var button = Pressable(track, T.Actual.BandejaIniciarConWindows, _startupOn, () =>
         {
             bool wanted = !_startupOn;
             _startupTouched = true;
             _startupOn = StartupHelper.Set(wanted);
             _startupBlocked = _startupOn != wanted;
             Build(0);
-        };
-        return track;
+        });
+        button.VerticalAlignment = VerticalAlignment.Center;
+        return button;
+    }
+
+    /// <summary>
+    /// Un botón sin aspecto propio alrededor de <paramref name="content"/>: se toca con el ratón, con
+    /// Tab + Espacio/Enter y con UI Automation (lectores de pantalla), con su nombre y si está elegido.
+    /// </summary>
+    static Button Pressable(FrameworkElement content, string name, bool selected, Action action)
+    {
+        var template = new ControlTemplate(typeof(Button));
+        template.VisualTree = new FrameworkElementFactory(typeof(ContentPresenter));
+        var button = new Button { Content = content, Template = template, Cursor = Cursors.Hand };
+        System.Windows.Automation.AutomationProperties.SetName(button, name);
+        if (selected) System.Windows.Automation.AutomationProperties.SetItemStatus(button, "selected");
+        button.Click += (s, e) => action();
+        return button;
     }
 
     // ------------------------------------------------------------------ paso 3: probar
