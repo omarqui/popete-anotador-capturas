@@ -140,6 +140,7 @@ static class Icons
     public const string Recents = "M3 12 A9 9 0 1 0 6 5.3 M3 4 V8 H7 M12 7 V12 L15 14";
     public const string Close = "M6 6 L18 18 M18 6 L6 18";
     public const string Plus = "M12 5 V19 M5 12 H19";
+    public const string Capture = "M4 8 V5 A1 1 0 0 1 5 4 H8 M16 4 H19 A1 1 0 0 1 20 5 V8 M20 16 V19 A1 1 0 0 1 19 20 H16 M8 20 H5 A1 1 0 0 1 4 19 V16";
     /// <summary>Tres puntos (los trazos casi nulos con punta redonda se ven como puntos).</summary>
     public const string More = "M6 12 L6.01 12 M12 12 L12.01 12 M18 12 L18.01 12";
     /// <summary>Agarradera: dos columnas de tres puntos.</summary>

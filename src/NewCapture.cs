@@ -15,7 +15,8 @@
 //  El resultado va según el modo de trabajo (en el lugar o en una pestaña),
 //  salvo que se pida una pestaña: desde el editor, siempre en pestaña.
 // ----------------------------------------------------------------------------
-enum CaptureTarget { ByMode, Tab }
+/// <summary>Adónde va la captura: según el modo, en una pestaña (desde el editor) o en la pestaña nueva desde la que se pidió.</summary>
+enum CaptureTarget { ByMode, Tab, NewTab }
 
 static class NewCapture
 {
@@ -146,7 +147,9 @@ static class NewCapture
             // anotaciones (o dos editores sobre la misma carpeta, si está en una pestaña)
             var session = History.Create(img, ClipboardHelper.Signature(img));
             CaptureHost.PruneHistory();
-            if (_target == CaptureTarget.Tab || AppSettings.Current.ModoTrabajo == ModoTrabajo.Pestanas)
+            if (_target == CaptureTarget.NewTab)
+                EditorShell.FillNewTab(session); // ocupa la pestaña nueva desde la que se pidió
+            else if (_target == CaptureTarget.Tab || AppSettings.Current.ModoTrabajo == ModoTrabajo.Pestanas)
                 CaptureHost.OpenEditor(session, autoClose: true); // vuelve la ventana, con la pestaña nueva
             else
                 InPlaceWindow.Open(session, monitor, px, _previous, OnInPlaceClosed);

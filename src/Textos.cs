@@ -138,6 +138,10 @@ interface ITextos
     string AjustesVersionInstalada(string version);
     string NuevaFiltroImagenes { get; }
     string PestanaNuevaVentana(string app);
+    string NuevaTomarCaptura { get; }
+    string NuevaAbrir { get; }
+    string NuevaPegar { get; }
+    string NuevaConRetraso { get; }
     string AjustesActNoStore { get; }
     string AjustesActNoStoreDetalle(string instalada);
     string AjustesActBuscando { get; }

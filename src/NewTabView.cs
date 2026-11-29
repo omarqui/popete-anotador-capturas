@@ -33,9 +33,13 @@ sealed class NewTabView : UserControl
         _zone.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Borde");
         _message.SetResourceReference(TextBlock.ForegroundProperty, "TextoSecundario");
 
-        var hint = new TextBlock { Text = T.Actual.NuevaArrastra, FontSize = 18, HorizontalAlignment = HorizontalAlignment.Center };
+        var picture = new ContentControl { Content = Ui.Icon(Icons.Capture, 44, 1.5), HorizontalAlignment = HorizontalAlignment.Center, Focusable = false };
+        picture.SetResourceReference(ForegroundProperty, "TextoSecundario");
+        var hint = new TextBlock { Text = T.Actual.NuevaArrastra, FontSize = 18, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 10, 0, 22) };
         hint.SetResourceReference(TextBlock.ForegroundProperty, "TextoSecundario");
+        _panel.Children.Add(picture);
         _panel.Children.Add(hint);
+        _panel.Children.Add(BuildButtons());
         _panel.Children.Add(_message);
 
         var root = new Grid { Margin = new Thickness(32) };
@@ -43,6 +47,54 @@ sealed class NewTabView : UserControl
         root.Children.Add(_panel);
         Content = root;
         EnableDrop();
+    }
+
+    /// <summary>
+    /// «Tomar captura» (con «▾» para el retraso), «Abrir…» y «Pegar del portapapeles», con sus atajos.
+    /// La captura ocupa esta pestaña (CaptureTarget.NewTab).
+    /// </summary>
+    FrameworkElement BuildButtons()
+    {
+        var t = T.Actual;
+        var capture = Ui.Btn(t.NuevaTomarCaptura, null, () => NewCapture.Start(0, CaptureTarget.NewTab), Icons.Capture, "EstiloPrimario");
+        var delay = Ui.IconBtn(Icons.ChevronDown, t.NuevaConRetraso, () => { });
+        delay.SetResourceReference(StyleProperty, "EstiloPrimario");
+        delay.Content = Ui.Icon(Icons.ChevronDown, 14, 2);
+        delay.Margin = new Thickness(2, 0, 0, 0);
+        delay.Padding = new Thickness(6, 0, 6, 0);
+        var menu = new ContextMenu { PlacementTarget = delay, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        foreach (int seconds in CaptureHost.CaptureDelays)
+        {
+            int n = seconds;
+            var item = new MenuItem { Header = t.RetrasoSegundos(n) };
+            item.Click += (s, e) => NewCapture.StartAfterMenu(n, CaptureTarget.NewTab);
+            menu.Items.Add(item);
+        }
+        delay.Click += (s, e) => menu.IsOpen = true;
+
+        var open = Ui.Btn(null, null, () => _shell.OpenImageFiles());
+        open.Content = LabelWithKey(t.NuevaAbrir, Icons.Folder, "Ctrl+O");
+        var paste = Ui.Btn(null, null, () => _shell.PasteImage());
+        paste.Content = LabelWithKey(t.NuevaPegar, Icons.Copy, "Ctrl+V");
+
+        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+        row.Children.Add(capture);
+        row.Children.Add(delay);
+        open.Margin = new Thickness(12, 0, 0, 0);
+        row.Children.Add(open);
+        paste.Margin = new Thickness(8, 0, 0, 0);
+        row.Children.Add(paste);
+        return row;
+    }
+
+    /// <summary>Ícono, texto y la tecla del atajo dibujada.</summary>
+    static object LabelWithKey(string text, string icon, string key)
+    {
+        var p = new StackPanel { Orientation = Orientation.Horizontal };
+        p.Children.Add(Ui.Icon(icon, 16));
+        p.Children.Add(new TextBlock { Text = text, Margin = new Thickness(6, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });
+        p.Children.Add(Ui.Keycap(key));
+        return p;
     }
 
     /// <summary>Soltar una imagen (archivo o imagen de otra app): ocupa esta pestaña; mientras se arrastra, la zona se resalta.</summary>
