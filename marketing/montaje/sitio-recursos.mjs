@@ -3,7 +3,7 @@
 // Por idioma, en sitio/recursos/<lang>/: trailer.mp4, miniatura.png (1920×1080), og.png (1200×630, para
 // la vista previa al compartir), toma-1..8.webp (las tomas de las 8 capturas de la ficha, con su recorte
 // pero sin titular ni fondo: la página pone sus propios títulos) y popete.gif (el GIF del README, que
-// también queda en salida/popete-<lang>.gif). Además copia el ícono a sitio/recursos/popete.svg.
+// también queda en salida/popete-<lang>.gif y en docs/ para los README). Además copia el ícono a sitio/recursos/popete.svg.
 // Antes: node montaje/render.mjs <lang> fotos y video. Después de regrabar las tomas, volver a correrlo.
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -76,5 +76,7 @@ for (const lang of idiomas) {
   if (peso > MAX_GIF) peso = gif(path.join(tomas, 'factura.mkv'), salidaGif, 10, 800);
   if (peso > MAX_GIF) throw new Error(`popete.gif pesa ${peso} bytes (máximo ${MAX_GIF})`);
   fs.copyFileSync(salidaGif, path.join(raiz, 'salida', `popete-${lang}.gif`));
+  // El del README: docs/popete.gif (inglés, README.md) y docs/popete-es.gif (README.es.md).
+  fs.copyFileSync(salidaGif, path.join(repo, 'docs', lang === 'en' ? 'popete.gif' : 'popete-es.gif'));
   console.log(`${lang}: listo (GIF de ${(peso / 1e6).toFixed(2)} MB)`);
 }
