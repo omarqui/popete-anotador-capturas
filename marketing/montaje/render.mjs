@@ -2,6 +2,7 @@
 //   node montaje/render.mjs es fotos      → salida/ficha-es/captura-1..8.png, arte-16x9.png, miniatura.png
 //   node montaje/render.mjs es video      → salida/ficha-es/trailer.mp4 (1920×1080, 30 fps, H.264 High + AAC mudo)
 //   node montaje/render.mjs es vista 5 12 → salida/vista/cuadro-es-5.png… (cuadros sueltos del tráiler)
+//   node montaje/render.mjs es producthunt → salida/ficha-es/producthunt-1..6.png (1270×760) y producthunt-miniatura.png (240×240)
 // Usa el Edge instalado (playwright-core) y ffmpeg del PATH.
 import { chromium } from 'playwright-core';
 import { spawn, spawnSync } from 'node:child_process';
@@ -29,7 +30,7 @@ function prepararTomas() {
 }
 
 const browser = await chromium.launch({ channel: 'msedge', args: ['--autoplay-policy=no-user-gesture-required'] });
-const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+const page = await browser.newPage({ viewport: modo === 'producthunt' ? { width: 1270, height: 760 } : { width: 1920, height: 1080 } });
 page.on('pageerror', e => console.error('error en la página:', e.message));
 const url = pathToFileURL(path.join(raiz, 'montaje', 'montaje.html')).href + `?lang=${lang}`;
 
@@ -46,6 +47,16 @@ if (modo === 'fotos') {
   }
   await abrir('arte'); await page.screenshot({ path: path.join(destino, 'arte-16x9.png') });
   await abrir('miniatura'); await page.screenshot({ path: path.join(destino, 'miniatura.png') });
+} else if (modo === 'producthunt') {
+  // La galería de Product Hunt: las 6 primeras imágenes de la ficha (sin pestañas ni privacidad) a 1270×760.
+  for (let n = 1; n <= 6; n++) {
+    await abrir('foto', n);
+    await page.screenshot({ path: path.join(destino, `producthunt-${n}.png`) });
+    console.log('producthunt', n);
+  }
+  await page.setViewportSize({ width: 240, height: 240 });
+  await abrir('icono');
+  await page.screenshot({ path: path.join(destino, 'producthunt-miniatura.png') });
 } else if (modo === 'vista') {
   prepararTomas();
   await abrir('video');

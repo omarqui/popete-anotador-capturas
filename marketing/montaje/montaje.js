@@ -1,12 +1,20 @@
 // Motor del montaje: arma las imágenes de la ficha y cada cuadro del tráiler a partir de las
 // tomas reales (marketing\salida\tomas-<lang>). Lo maneja render.mjs con:
-//   montar('foto', n) · montar('arte') · montar('miniatura') · await cuadro(t)
+//   montar('foto', n) · montar('arte') · montar('miniatura') · montar('icono') · await cuadro(t)
 const P = new URLSearchParams(location.search);
 const LANG = P.get('lang') === 'en' ? 'en' : 'es';
 const T = window.TEXTOS[LANG];
 const TOMAS = `../salida/tomas-${LANG}/`;
 const ICONO = '../../assets/popete.svg';
 const escena = document.getElementById('escena');
+
+// Lienzo lógico de 1920 de ancho; el alto sigue la proporción del viewport (la ficha: 1920×1080; la galería
+// de Product Hunt: 1270×760 → 1920×1149) y el zoom lo lleva al tamaño real de la ventana.
+const ANCHO = 1920, ALTO = Math.round(ANCHO * innerHeight / innerWidth);
+if (innerWidth !== ANCHO || ALTO !== 1080) {
+  document.documentElement.style.zoom = innerWidth / ANCHO;
+  for (const e of [document.documentElement, document.body]) e.style.height = ALTO + 'px';
+}
 
 const resaltar = s => s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -46,7 +54,7 @@ const FOTOS = [
   { toma: 'pestanas', recorte: [0, 0, 1920, 920] },
   { toma: 'registro', recorte: [1080, 150, 820, 760] }
 ];
-const CAJA_FOTO = { x: 110, y: 228, w: 1700, h: 812 };
+const CAJA_FOTO = { x: 110, y: 228, w: 1700, h: ALTO - 268 }; // 812 en la ficha
 
 function montarFoto(n) {
   const f = FOTOS[n - 1], [titulo, sub] = T.fotos[n - 1];
@@ -54,8 +62,9 @@ function montarFoto(n) {
   g.appendChild(el('div', 'titulo foto', resaltar(titulo)));
   g.appendChild(el('div', 'sub', sub));
   if (f.burbuja) {
-    g.appendChild(marco(imagen(f.toma), f.recorte, { x: 70, y: 236, w: 1440, h: 800 }, { arriba: true }));
-    g.appendChild(burbuja({ x: 1190, y: 520, w: 660 }));
+    const extra = Math.round((ALTO - 1080) / 2); // centrado si el lienzo es más alto que la ficha
+    g.appendChild(marco(imagen(f.toma), f.recorte, { x: 70, y: 236 + extra, w: 1440, h: 800 }, { arriba: true }));
+    g.appendChild(burbuja({ x: 1190, y: 520 + extra, w: 660 }));
   } else {
     g.appendChild(marco(imagen(f.toma), f.recorte, CAJA_FOTO, { arriba: true }));
   }
@@ -85,6 +94,17 @@ function montarArte(conTitulo) {
   const y = conTitulo ? 236 : 210;
   g.appendChild(marco(imagen('factura'), [225, 139, 1690, 750], { x: 80, y, w: 1440, h: 800 }, { arriba: true }));
   g.appendChild(burbuja({ x: 1180, y: y + 290, w: 680 }));
+  escena.replaceChildren(g);
+}
+
+// Solo el ícono sobre el fondo de la marca (miniatura de Product Hunt, 240×240).
+function montarIcono() {
+  const g = el('div', 'grupo'); g.style.opacity = 1;
+  const i = new Image(); i.src = ICONO;
+  const lado = Math.round(ANCHO * 0.68);
+  Object.assign(i.style, { position: 'absolute', width: lado + 'px', height: lado + 'px',
+    left: (ANCHO - lado) / 2 + 'px', top: (ALTO - lado) / 2 + 'px', filter: 'drop-shadow(0 60px 120px rgba(0,0,0,.5))' });
+  g.appendChild(i);
   escena.replaceChildren(g);
 }
 
@@ -182,6 +202,7 @@ window.montar = async (modo, n) => {
   if (modo === 'foto') montarFoto(n);
   else if (modo === 'arte') montarArte(false);
   else if (modo === 'miniatura') montarArte(true);
+  else if (modo === 'icono') montarIcono();
   else if (modo === 'video') await prepararVideo();
   await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
   await document.fonts.ready;

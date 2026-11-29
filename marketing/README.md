@@ -35,6 +35,7 @@ Otras herramientas:
 - `node montaje/vista-demo.mjs [es|en]`: las pantallas de demo a PNG, para revisarlas antes de grabar.
 - `tomas\Pestanas.ps1 -Lang es`: repite solo la toma de pestañas (captura 7), con los datos que dejó `Grabar.ps1`.
 - `node montaje/render.mjs es vista 7 12 18`: cuadros sueltos del tráiler en `salida\vista\`.
+- `node montaje/render.mjs en producthunt`: la galería de Product Hunt (`producthunt-1..6.png`, 1270×760, y `producthunt-miniatura.png`, 240×240) en `salida\ficha-<lang>\`. Ver `lanzamiento\product-hunt.md`.
 - `node montaje/sitio-recursos.mjs todo`: los recursos de la página web (`sitio\recursos\<lang>\`: tráiler, miniatura, imagen para compartir, capturas en WebP y el GIF del README, que también queda en `salida\popete-<lang>.gif`). Va después de `render.mjs <lang> fotos` y `video`, y hay que volver a correrlo cada vez que se regraban las tomas (en inglés, después de la 1.5.0). Ver `lanzamiento\README.md`.
 
 ## Cómo funciona
