@@ -61,6 +61,8 @@ sealed class TextosEs : ITextos
     public string AjustesModoLugar => "En el lugar";
     public string AjustesModoFallo => "No se pudo tomar Win+Shift+S ni Impr Pant: siguen siendo de Windows. Para abrir esas capturas en Popete, enciende «Abrir también las capturas de otras herramientas».";
     public string AjustesModoNota => "Win+Shift+S e Impr Pant abren la selección de Popete. En el lugar: la captura se anota donde estaba, sobre la pantalla. En pestañas: se abre en el editor.";
+    public string AjustesCapturasDeOtras => "Abrir también las capturas de otras herramientas";
+    public string AjustesCapturasDeOtrasNota => "Recortes, Impr Pant con otras apps, ShareX… y las capturas hechas con una ventana de administrador al frente: Popete las toma del portapapeles.";
     public string AjustesTema => "Tema";
     public string AjustesTemaClaro => "Claro";
     public string AjustesTemaOscuro => "Oscuro";

@@ -1,5 +1,7 @@
 // ----------------------------------------------------------------------------
-//  Escucha del portapapeles + ícono en la bandeja
+//  Ícono en la bandeja, atajos (Win+Shift+S e Impr Pant con el gancho, el del
+//  historial rápido con RegisterHotKey) y, si se pidió en Ajustes, escucha del
+//  portapapeles para las capturas de otras herramientas.
 // ----------------------------------------------------------------------------
 sealed class CaptureHost : IDisposable
 {
@@ -40,7 +42,8 @@ sealed class CaptureHost : IDisposable
     HistoryWindow _historyWindow;
     UpdateChecker _updates;
     bool _paused;
-    Hotkey _hotkey;        // el atajo del historial rápido registrado ahora (null = ninguno)
+    bool _listening;       // AddClipboardFormatListener puesto (ajuste CapturasDeOtras)
+    Hotkey _hotkey;       // el atajo del historial rápido registrado ahora (null = ninguno)
     bool _hotkeyPaused;    // Ajustes está grabando una combinación nueva
     KeyboardHook _snipHook; // Win+Shift+S e Impr Pant para Popete (salvo con «Pausar atajos»)
 
@@ -67,7 +70,8 @@ sealed class CaptureHost : IDisposable
         };
         _source = new HwndSource(p);
         _source.AddHook(WndProc);
-        AddClipboardFormatListener(_source.Handle);
+        UpdateClipboardListener();
+        AppSettings.Changed += UpdateClipboardListener;
         CreateTray();
 
         _current = this;
@@ -163,6 +167,19 @@ sealed class CaptureHost : IDisposable
     void OnSnipSelecting(bool selecting)
     {
         if (_snipHook != null) _snipHook.Selecting = selecting;
+    }
+
+    // ------------------------------------------------------------------ capturas de otras herramientas
+    /// <summary>
+    /// Escucha el portapapeles solo con «Abrir también las capturas de otras herramientas» encendido
+    /// (corre también en cada AppSettings.Changed). Apagado, copiar una imagen no abre nada.
+    /// </summary>
+    void UpdateClipboardListener()
+    {
+        bool wanted = AppSettings.Current.CapturasDeOtras;
+        if (wanted == _listening) return;
+        _listening = wanted ? AddClipboardFormatListener(_source.Handle) : !RemoveClipboardFormatListener(_source.Handle);
+        if (!_listening) _debounce.Stop();
     }
 
     void TryOpenFromClipboard()
@@ -493,7 +510,9 @@ sealed class CaptureHost : IDisposable
             _snipHook = null;
             if (_hotkey != null) UnregisterHotKey(_source.Handle, QuickHistoryHotkeyId);
             _hotkey = null;
-            RemoveClipboardFormatListener(_source.Handle);
+            AppSettings.Changed -= UpdateClipboardListener;
+            if (_listening) RemoveClipboardFormatListener(_source.Handle);
+            _listening = false;
             _source.Dispose();
             _source = null;
         }

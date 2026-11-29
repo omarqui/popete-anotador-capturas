@@ -61,6 +61,8 @@ sealed class TextosEn : ITextos
     public string AjustesModoLugar => "In place";
     public string AjustesModoFallo => "Popete couldn't take over Win+Shift+S or Print Screen: they still belong to Windows. To open those captures in Popete, turn on “Also open captures from other tools”.";
     public string AjustesModoNota => "Win+Shift+S and Print Screen open Popete's selection. In place: you annotate the capture right where it was, on the screen. In tabs: it opens in the editor.";
+    public string AjustesCapturasDeOtras => "Also open captures from other tools";
+    public string AjustesCapturasDeOtrasNota => "Snipping Tool, Print Screen with other apps, ShareX… and captures taken with an administrator window in front: Popete picks them up from the clipboard.";
     public string AjustesTema => "Theme";
     public string AjustesTemaClaro => "Light";
     public string AjustesTemaOscuro => "Dark";

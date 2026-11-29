@@ -34,6 +34,17 @@ public class AppSettingsTests
         => Assert.Null(Read("{}").Idioma);
 
     [Fact]
+    public void Sin_CapturasDeOtras_en_el_archivo_es_false()
+    {
+        Assert.False(Read("{}").CapturasDeOtras);
+        Assert.False(Read("{\"ModoDeTrabajo\":\"Pestanas\"}").CapturasDeOtras); // también para quien ya usaba Popete
+    }
+
+    [Fact]
+    public void CapturasDeOtras_guardado_se_lee()
+        => Assert.True(Read("{\"CapturasDeOtras\":true}").CapturasDeOtras);
+
+    [Fact]
     public void El_Idioma_guardado_se_lee()
         => Assert.Equal(ModoIdioma.Ingles, Read("{\"Idioma\":\"Ingles\"}").Idioma);
 }

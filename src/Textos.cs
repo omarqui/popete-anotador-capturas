@@ -82,6 +82,8 @@ interface ITextos
     string AjustesRotarNota { get; }
     string AjustesSeleccion { get; }
     string AjustesSegundos(int n);
+    string AjustesCapturasDeOtras { get; }
+    string AjustesCapturasDeOtrasNota { get; }
     string AjustesSeleccionNota { get; }
     string AjustesPaginaIdeas { get; }
     string AjustesIdeasDesc { get; }

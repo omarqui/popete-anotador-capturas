@@ -48,6 +48,9 @@ sealed class SettingsWindow : Window
             CaptureHost.SnipHookFailed
                 ? t.AjustesModoFallo
                 : t.AjustesModoNota);
+        Choice(t.AjustesCapturasDeOtras, new[] { (t.ComunSi, true), (t.ComunNo, false) },
+            s.CapturasDeOtras, v => Save(() => s.CapturasDeOtras = v),
+            t.AjustesCapturasDeOtrasNota);
         Choice(t.AjustesTema, new[] { (t.AjustesTemaClaro, ModoTema.Claro), (t.AjustesTemaOscuro, ModoTema.Oscuro), (t.AjustesIdiomaSistema, ModoTema.Sistema) },
             s.Tema, v => Theme.SetMode(v));
         StackPanel idiomaLabels = null;

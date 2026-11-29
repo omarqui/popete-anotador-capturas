@@ -106,8 +106,8 @@ const NoUi = [
   { re: /^Software\\Microsoft\\Windows\\CurrentVersion\\(Run|Themes\\Personalize)$|^AppsUseLightTheme$/, why: 'rutas y valores del registro' },
   { re: /^(Popete|AnotadorCapturas|PopeteInicio)$/, file: ['StartupHelper.cs', 'AppInfo.cs'], why: 'clave de inicio, carpeta heredada y TaskId del manifiesto' },
   { re: /^(Local\\Popete_InstanciaUnica|Local\\AnotadorCapturas_InstanciaUnica|PopeteListener|POPETE_DATOS|--reinicio)$/, why: 'mutex, clase de ventana, variable de entorno y argumento de arranque' },
-  { re: /^Popete: Win\+Shift\+S$/, file: ['KeyboardHook.cs'], why: 'nombre del hilo del gancho (depuración)' },
-  { re: /^No se pudo instalar el hook de teclado para Win\+Shift\+S$/, file: ['KeyboardHook.cs'], why: 'mensaje de errores.log, que sigue en español (restricción global)' },
+  { re: /^Popete: atajos de captura$/, file: ['KeyboardHook.cs'], why: 'nombre del hilo del gancho (depuración)' },
+  { re: /^No se pudo instalar el hook de teclado para Win\+Shift\+S e Impr Pant$/, file: ['KeyboardHook.cs'], why: 'mensaje de errores.log, que sigue en español (restricción global)' },
   { re: /^Idioma no soportado: $/, file: ['Textos.cs'], why: 'mensaje de una excepción de programación, no se muestra' },
   // ---- URI y URL
   { re: /^(ms-screenclip:|ms-windows-store:\/\/pdp\/\?PFN=|mailto:|https:\/\/github\.com\/omarqui\/popete-anotador-capturas)$/, why: 'URI y URL que se abren' },

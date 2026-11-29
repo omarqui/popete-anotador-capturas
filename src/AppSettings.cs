@@ -77,6 +77,14 @@ sealed class AppSettings
     [System.Text.Json.Serialization.JsonPropertyName("ModoDeTrabajo")]
     public ModoTrabajo ModoTrabajo { get; set; } = ModoTrabajo.EnElLugar;
 
+    /// <summary>
+    /// Abrir también las capturas de otras herramientas (Recortes, Impr Pant con otras apps, ShareX…,
+    /// o con una ventana de administrador al frente): Popete escucha el portapapeles (CaptureHost). Apagado
+    /// de fábrica para todos, también para quien ya usaba Popete: desde que Popete captura él mismo, el
+    /// portapapeles es solo para lo que viene de afuera.
+    /// </summary>
+    public bool CapturasDeOtras { get; set; }
+
     /// <summary>Atajo global del historial rápido (QuickHistoryWindow). null = sin atajo.</summary>
     public Hotkey AtajoHistorial { get; set; } = Hotkey.Default;
 
