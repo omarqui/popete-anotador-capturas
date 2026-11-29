@@ -1,7 +1,7 @@
 # Ficha de la Microsoft Store
 
 Textos de la ficha de Popete en Partner Center (Store listings), en español (Spanish (Spain)) y en inglés
-(English, idioma adicional de ficha: el paquete solo declara español). Las imágenes y el tráiler salen de
+(English, idioma adicional de ficha; desde la 1.5.0 el paquete declara español e inglés y la interfaz está en los dos). Las imágenes y el tráiler salen de
 `marketing\` (ver `marketing\README.md`).
 
 Límites: descripción 10 000 caracteres; descripción corta, ~270 visibles; hasta 20 características de
@@ -45,6 +45,7 @@ PARA MARCAR RÁPIDO
 • Pestañas para trabajar con varias capturas y retomar cualquiera del historial.
 • ¿Prefieres pestañas? En Ajustes eliges que cada captura, también las de Impr Pant o la Herramienta Recortes, se abra en el editor con pestañas.
 • Tema claro y oscuro, al estilo de Windows 11.
+• En español y en inglés: sigue el idioma de tu Windows y lo cambias en Ajustes.
 
 PRIVACIDAD
 Popete no trae IA ni envía tus capturas a ningún sitio: tus capturas y tus notas se quedan en tu equipo y tú decides dónde pegarlas. No tiene cuentas, publicidad ni analíticas. Solo consulta la Microsoft Store para avisarte cuando hay una versión nueva.
@@ -63,6 +64,7 @@ Popete no trae IA ni envía tus capturas a ningún sitio: tus capturas y tus not
 9. Pestañas e historial para retomar cualquier captura
 10. Tema claro y oscuro, al estilo de Windows 11
 11. Tus capturas se quedan en tu equipo: sin cuentas ni nube
+12. En español y en inglés, según el idioma de tu Windows
 
 **Palabras clave:** anotar · screenshot · recortes · marcar imagen · notas para IA · captura de pantalla · prompt visual (en Partner Center no se pueden quitar las que ya había: las cuatro primeras son de antes)
 
@@ -92,15 +94,13 @@ Mark up your screen, give each detail a number and write what you mean about it.
 **Description:**
 
 ```
-Popete’s interface is in Spanish.
-
 Explaining to an AI what's on your screen shouldn't take three paragraphs. With Popete you just point at it: mark up the capture, write a note for each number and paste it all into your AI chat. The AI sees exactly what you're pointing at and reads what you mean about each thing.
 
 HOW IT WORKS
 1. Press Win+Shift+S and pick an area. The capture stays right where it was, at its real size, ready to mark up.
 2. Circle, point with an arrow or highlight. Write a note and the mark gets its number.
 3. Copy with Ctrl+C, the Copy button or a click outside the capture. Popete puts the annotated image and the list of notes on the clipboard.
-4. Paste into ChatGPT, Claude, Copilot, Gemini or whatever chat you use. Depending on the app, Ctrl+V pastes the image, the text or both; if it only pastes the image, "Copiar texto" (Copy text) gives you the list of notes separately.
+4. Paste into ChatGPT, Claude, Copilot, Gemini or whatever chat you use. Depending on the app, Ctrl+V pastes the image, the text or both; if it only pastes the image, "Copy text" gives you the list of notes separately.
 
 BUILT FOR AI
 • Numbered notes: each mark carries its note. It doesn't clutter the image, but it travels with it when you copy.
@@ -115,6 +115,7 @@ FAST MARKUP
 • Tabs to work with several captures and pick up any one from your history.
 • Prefer tabs? In Settings you can have every capture, including Print Screen and Snipping Tool ones, open in the tabbed editor.
 • Light and dark theme, in the Windows 11 style.
+• In English and Spanish: it follows your Windows language, and you can switch in Settings.
 
 PRIVACY
 Popete has no AI built in and doesn't send your captures anywhere: your captures and notes stay on your PC and you decide where to paste them. No accounts, ads or analytics. It only checks the Microsoft Store to let you know when a new version is out.
@@ -133,7 +134,7 @@ Popete has no AI built in and doesn't send your captures anywhere: your captures
 9. Tabs and history to pick up any capture
 10. Light and dark theme, in the Windows 11 style
 11. Your captures stay on your PC: no accounts, no cloud
-12. Interface in Spanish
+12. In English and Spanish, following your Windows language
 
 **Keywords:** AI notes · visual prompt · markup · arrows on image · Screenshot markup tool · Annotate screenshots · Screen capture notes (en Partner Center, lo que empieza con «screen» choca con su autocompletado: las tres últimas son sus sugerencias)
 
