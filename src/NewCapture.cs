@@ -154,9 +154,12 @@ static class NewCapture
 
     static void Cancelled() => EditorShell.RestoreAfterCapture(activate: _editorWasForeground);
 
-    /// <summary>Se cerró la captura en el lugar: el editor vuelve detrás, sin quitarle el foco al programa del clic.</summary>
-    static void OnInPlaceClosed()
+    /// <summary>
+    /// Se cerró la captura en el lugar. Con un clic afuera, el editor vuelve detrás, sin quitarle el foco
+    /// al programa del clic; con Esc (o Ctrl+Enter), si el editor era lo que estaba al frente, vuelve activo.
+    /// </summary>
+    static void OnInPlaceClosed(bool backToPrevious)
     {
-        if (!_preparing) EditorShell.RestoreAfterCapture(activate: false);
+        if (!_preparing) EditorShell.RestoreAfterCapture(activate: backToPrevious && _editorWasForeground);
     }
 }

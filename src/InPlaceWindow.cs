@@ -21,17 +21,21 @@ sealed class InPlaceWindow : Window, IEditorHost
 
     readonly EditorView _view;
     readonly IntPtr _previous;   // la ventana que estaba al frente antes de la captura
-    readonly Action _onClosed;   // al cerrarse por cualquier camino (NewCapture devuelve el editor)
+    readonly Action<bool> _onClosed; // al cerrarse por cualquier camino (NewCapture devuelve el editor); true: con Esc o Ctrl+Enter
     bool _leaving;
-    bool _movedToTab;            // el editor sigue vivo en una pestaña: no se cierra con la ventana
+    bool _backToPrevious;        // se cerró con Esc o Ctrl+Enter estando al frente: vuelve lo de antes
+    bool _movedToTab;           // el editor sigue vivo en una pestaña: no se cierra con la ventana
     int _ownModals;              // diálogos modales abiertos desde esta ventana («Guardar como», confirmaciones)
 
     /// <summary>
     /// Abre <paramref name="session"/> en su lugar: <paramref name="capturePx"/> es dónde estaba la
     /// captura, en píxeles de la pantalla, dentro de <paramref name="monitor"/>.
     /// </summary>
-    /// <param name="onClosed">Corre al cerrarse, también al pasar a una pestaña.</param>
-    public static void Open(Session session, MonitorInfo monitor, Int32Rect capturePx, IntPtr previousForeground, Action onClosed = null)
+    /// <param name="onClosed">
+    /// Corre al cerrarse, también al pasar a una pestaña. Recibe true si se cerró con Esc o Ctrl+Enter
+    /// estando al frente (hay que devolverle el foco a lo de antes); false con un clic afuera.
+    /// </param>
+    public static void Open(Session session, MonitorInfo monitor, Int32Rect capturePx, IntPtr previousForeground, Action<bool> onClosed = null)
     {
         FinishCurrent();
         var w = new InPlaceWindow(session, monitor, capturePx, previousForeground, onClosed);
@@ -43,7 +47,7 @@ sealed class InPlaceWindow : Window, IEditorHost
     /// <summary>Una captura nueva o el historial rápido: la que esté abierta se copia y se cierra al instante.</summary>
     public static void FinishCurrent() => Current?.Finish();
 
-    InPlaceWindow(Session session, MonitorInfo monitor, Int32Rect capturePx, IntPtr previousForeground, Action onClosed)
+    InPlaceWindow(Session session, MonitorInfo monitor, Int32Rect capturePx, IntPtr previousForeground, Action<bool> onClosed)
     {
         _previous = previousForeground;
         _onClosed = onClosed;
@@ -84,7 +88,7 @@ sealed class InPlaceWindow : Window, IEditorHost
             ComponentDispatcher.LeaveThreadModal -= OnLeaveModal;
             if (!_movedToTab) _view.NotifyClosed();
             if (Current == this) Current = null;
-            _onClosed?.Invoke();
+            _onClosed?.Invoke(_backToPrevious);
         };
     }
 
@@ -119,6 +123,7 @@ sealed class InPlaceWindow : Window, IEditorHost
         if (_leaving) return;
         _leaving = true;
         bool wasActive = IsActive;
+        _backToPrevious = restoreFocus && wasActive;
         _view.PrepareClose();
         Close(); // Closed dispara NotifyClosed
         // Esc o Ctrl+Enter desde el editor: vuelve el programa de antes (con un clic afuera ya está al frente)
