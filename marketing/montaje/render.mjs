@@ -1,6 +1,6 @@
 // Genera el material de la ficha a partir de las tomas (marketing\tomas\Grabar.ps1):
 //   node montaje/render.mjs es fotos      → salida/ficha-es/captura-1..8.png, arte-16x9.png, miniatura.png
-//   node montaje/render.mjs es video      → salida/ficha-es/trailer.mp4 (1920×1080, 30 fps, H.264 High + AAC mudo)
+//   node montaje/render.mjs es video      → salida/ficha-es/trailer.mp4 (1920×1080, 30 fps, H.264 High + AAC de salida/audio-es.wav, o mudo si no está)
 //   node montaje/render.mjs es vista 5 12 → salida/vista/cuadro-es-5.png… (cuadros sueltos del tráiler)
 //   node montaje/render.mjs es producthunt → salida/ficha-es/producthunt-1..6.png (1270×760) y producthunt-miniatura.png (240×240)
 // Usa el Edge instalado (playwright-core) y ffmpeg del PATH.
@@ -69,12 +69,16 @@ if (modo === 'fotos') {
   await abrir('video');
   const dur = await page.evaluate(() => window.DURACION);
   const salida = path.join(destino, 'trailer.mp4');
+  // El audio sale de audio/mezclar.mjs (salida/audio-<lang>.wav); sin él, una pista muda.
+  const audio = path.join(raiz, 'salida', `audio-${lang}.wav`);
+  const entradaAudio = fs.existsSync(audio) ? ['-i', audio] : ['-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo'];
+  console.log(fs.existsSync(audio) ? `audio: ${audio}` : 'sin salida/audio-' + lang + '.wav: pista muda (node audio/mezclar.mjs ' + lang + ')');
   const ff = spawn('ffmpeg', ['-y', '-v', 'error',
     '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-',
-    '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo',
-    '-map', '0:v', '-map', '1:a', '-shortest',
+    ...entradaAudio,
+    '-map', '0:v', '-map', '1:a', '-af', 'apad', '-t', String(dur),
     '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-r', String(FPS),
-    '-c:a', 'aac', '-b:a', '128k', '-ar', '48000', '-movflags', '+faststart', salida], { stdio: ['pipe', 'inherit', 'inherit'] });
+    '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', salida], { stdio: ['pipe', 'inherit', 'inherit'] });
   const total = Math.round(dur * FPS);
   for (let k = 0; k < total; k++) {
     await page.evaluate(t => window.cuadro(t), k / FPS);

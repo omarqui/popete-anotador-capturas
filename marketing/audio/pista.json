@@ -1,0 +1,41 @@
+{
+  "_nota": "Línea de tiempo del audio del tráiler (segundos del tráiler). Los tiempos siguen a ESCENAS de montaje/montaje.js: si cambian, hay que moverlos acá. Los archivos están en audio/crudos (fuera de git, ver README).",
+  "duracion": 43.5,
+  "loudness": -16,
+  "musica": { "archivo": "musica/productive-flow.wav", "volumen": -25, "bajoVoz": true, "fundidoEntrada": 0.4, "fundidoSalida": 1.6 },
+  "efectos": [
+    { "archivo": "efectos/teclado.wav",    "t": 0.70,  "dur": 2.1, "volumen": -20, "_que": "se escribe el texto largo del gancho" },
+    { "archivo": "efectos/borrado.wav",    "t": 3.00,  "dur": 0.5, "volumen": -18, "_que": "se borra el texto" },
+    { "archivo": "efectos/pop.wav",        "t": 3.80,  "dur": 1.2, "volumen": -14, "_que": "«Mejor, señálalo»" },
+    { "archivo": "efectos/transicion.wav", "t": 5.20,  "dur": 1.0, "volumen": -24, "_que": "entra la factura" },
+    { "archivo": "efectos/obturador.wav",  "t": 8.82,  "dur": 0.5, "volumen": -12,  "_que": "se suelta la selección (factura, segundo 7,4 de la toma)" },
+    { "archivo": "efectos/transicion.wav", "t": 20.20, "dur": 1.0, "volumen": -24, "_que": "entra el chat" },
+    { "archivo": "efectos/pegar.wav",      "t": 21.10, "dur": 0.8, "volumen": -14, "_que": "se pega en el chat (segundo 1,4 de la toma)" },
+    { "archivo": "efectos/enviar.wav",     "t": 22.85, "dur": 0.9, "volumen": -16, "_que": "se envía el mensaje (segundo 4,5 de la toma)" },
+    { "archivo": "efectos/transicion.wav", "t": 28.60, "dur": 1.0, "volumen": -24, "_que": "entra el historial rápido" },
+    { "archivo": "efectos/transicion.wav", "t": 33.20, "dur": 1.0, "volumen": -24, "_que": "entra la paleta" },
+    { "archivo": "efectos/cierre.wav",     "t": 37.80, "dur": 3.0, "volumen": -14, "_que": "logo del final" }
+  ],
+  "voz": {
+    "es": [
+      { "archivo": "voz-es/linea1.mp3", "t": 0.15,  "texto": "¿Cuánto escribes para explicarle a la IA lo que ves?" },
+      { "archivo": "voz-es/linea2.mp3", "t": 3.75,  "texto": "Mejor, señálalo." },
+      { "archivo": "voz-es/linea3.mp3", "t": 5.75,  "texto": "Captura y marca ahí mismo." },
+      { "archivo": "voz-es/linea4.mp3", "t": 9.10,  "texto": "Escribe una idea en cada número. Las notas no ensucian la imagen: viajan con ella." },
+      { "archivo": "voz-es/linea5.mp3", "t": 20.60, "texto": "Copia, y pega la imagen con sus notas en tu chat de IA." },
+      { "archivo": "voz-es/linea6.mp3", "t": 29.00, "texto": "Vuelve a cualquier captura con un atajo." },
+      { "archivo": "voz-es/linea7.mp3", "t": 33.60, "texto": "Mantén Espacio: todas las herramientas a mano." },
+      { "archivo": "voz-es/cierre-a.mp3", "t": 38.30, "texto": "Popete. Notas visuales para la IA. Gratis en Microsoft Store." }
+    ],
+    "en": [
+      { "archivo": "voz-en/linea1.mp3", "t": 0.15,  "texto": "How much do you type to explain what you see to an AI?" },
+      { "archivo": "voz-en/linea2.mp3", "t": 3.85,  "texto": "Just point at it." },
+      { "archivo": "voz-en/linea3.mp3", "t": 5.75,  "texto": "Capture it, and mark it right there." },
+      { "archivo": "voz-en/linea4.mp3", "t": 9.10,  "texto": "Write one note per number. Notes don't clutter the image: they travel with it." },
+      { "archivo": "voz-en/linea5.mp3", "t": 20.60, "texto": "Copy, and paste the image with its notes into your AI chat." },
+      { "archivo": "voz-en/linea6.mp3", "t": 29.00, "texto": "Get back to any capture with one shortcut." },
+      { "archivo": "voz-en/linea7.mp3", "t": 33.60, "texto": "Hold Space: every tool at hand." },
+      { "archivo": "voz-en/cierre-a.mp3", "t": 38.30, "texto": "Popete. Visual notes for AI. Free on Microsoft Store." }
+    ]
+  }
+}

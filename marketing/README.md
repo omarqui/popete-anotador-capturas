@@ -17,14 +17,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File marketing\tomas\Grabar.ps1 -
 # Al terminar, vuelve a abrir el Popete de siempre:
 powershell -NoProfile -Command ". marketing\tomas\Escena.ps1; Restaurar-Popete"
 
-# 2. Imágenes (8 capturas, arte 16:9 sin texto y miniatura del tráiler) y tráiler (~4,5 min)
+# 2. Audio del tráiler (voz, efectos y música; los crudos van en el repo privado, ver audio\README.md)
 cd marketing
+node audio/mezclar.mjs es
+node audio/mezclar.mjs en
+
+# 3. Imágenes (8 capturas, arte 16:9 sin texto y miniatura del tráiler) y tráiler con el audio del paso 2 (~4,5 min)
 node montaje/render.mjs es fotos
 node montaje/render.mjs es video
 node montaje/render.mjs en fotos
 node montaje/render.mjs en video
 
-# 3. Textos de ficha.md en JSON, para cargarlos en Partner Center
+# 4. Textos de ficha.md en JSON, para cargarlos en Partner Center
 node montaje/ficha-json.mjs
 ```
 
@@ -45,7 +49,8 @@ Otras herramientas:
 - `tomas\Entrada.ps1`: ratón y teclado con `SendInput` (el hook de Win+Shift+S solo ignora las teclas que inyecta el propio Popete), capturas con `CopyFromScreen` y grabación con `ffmpeg -f gdigrab`.
 - `tomas\Grabar.ps1`: el guion. Los textos de las ideas están en `tomas\guion-<lang>.json`.
 - `partner-center.js`: ayudantes que se pegan en la página de la ficha de Partner Center (textos, capturas de a una, leyendas, arte 16:9 y tráiler), con las trampas de esa página documentadas arriba.
-- `montaje\montaje.html` + `montaje.js`: las imágenes (`FOTOS`: toma y recorte) y el tráiler (`ESCENAS`: qué parte de cada grabación, a qué velocidad y con qué texto). `render.mjs` pasa las grabaciones a mp4 con todos los cuadros clave (para buscar exacto), dibuja cada cuadro con `cuadro(t)` y se lo da a ffmpeg (H.264 High, 30 fps, con una pista AAC muda).
+- `montaje\montaje.html` + `montaje.js`: las imágenes (`FOTOS`: toma y recorte) y el tráiler (`ESCENAS`: qué parte de cada grabación, a qué velocidad y con qué texto). `render.mjs` pasa las grabaciones a mp4 con todos los cuadros clave (para buscar exacto), dibuja cada cuadro con `cuadro(t)` y se lo da a ffmpeg (H.264 High, 30 fps, con el audio de `salida\audio-<lang>.wav`, o una pista muda si no está).
+- `audio\pista.json` + `mezclar.mjs`: el audio del tráiler (ver `audio\README.md`). Si se cambian los tiempos de `ESCENAS`, también hay que mover la voz y los efectos de `pista.json`.
 
 ## Trampas
 
