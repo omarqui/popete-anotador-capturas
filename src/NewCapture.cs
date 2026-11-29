@@ -29,23 +29,69 @@ static class NewCapture
     static IntPtr _previous;            // la ventana que estaba al frente (nunca el editor oculto)
     static bool _editorWasForeground;   // el editor estaba al frente: al cancelar vuelve activo
     static bool _preparing;             // cerrando la captura en el lugar anterior: el editor no vuelve
+    static CountdownWindow _countdown;
 
-    /// <summary>Hay una selección en curso.</summary>
-    public static bool Busy => ScreenSnip.Active;
+    /// <summary>Hay una cuenta regresiva o una selección en curso.</summary>
+    public static bool Busy => ScreenSnip.Active || Counting;
 
-    /// <summary>Empieza una captura: la selección de Popete.</summary>
+    /// <summary>Corre la cuenta regresiva de una captura con retraso.</summary>
+    public static bool Counting => _countdown != null;
+
+    /// <summary>Empieza o termina la cuenta (CaptureHost le pasa Esc al gancho, también con los atajos en pausa).</summary>
+    public static event Action<bool> CountingChanged;
+
+    /// <summary>
+    /// Empieza una captura: la selección de Popete, ya o después de <paramref name="delaySeconds"/>
+    /// segundos de cuenta regresiva. Durante la cuenta, otro pedido (un atajo, que ya se tragó) la corta
+    /// y empieza la selección ya; durante la selección, no hace nada.
+    /// </summary>
     /// <param name="target">Desde el editor, <see cref="CaptureTarget.Tab"/>: el resultado se abre en una pestaña sea cual sea el modo.</param>
     public static void Start(int delaySeconds = 0, CaptureTarget target = CaptureTarget.ByMode)
     {
         // Con un diálogo modal de Popete abierto, no: la selección quedaría anidada en su bucle
-        if (Busy || ComponentDispatcher.IsThreadModal) return;
+        if (ScreenSnip.Active || ComponentDispatcher.IsThreadModal) return;
+        if (Counting)
+        {
+            StopCountdown(cancel: true);
+            Snip();
+            return;
+        }
         _target = target;
-        Prepare();
-        Snip();
+        Prepare(); // al empezar la cuenta: el editor se va y se puede ir a abrir el menú que se quiere capturar
+        if (delaySeconds <= 0)
+        {
+            Snip();
+            return;
+        }
+        _countdown = new CountdownWindow(delaySeconds, () =>
+        {
+            StopCountdown(cancel: false);
+            _previous = GetForegroundWindow(); // la del menú que se quería capturar
+            Snip();
+        });
+        CountingChanged?.Invoke(true);
+        _countdown.Start();
     }
 
-    /// <summary>Esc desde el gancho (la selección puede no tener el foco).</summary>
-    public static void CancelFromKeyboard() => ScreenSnip.Cancel();
+    /// <summary>Esc desde el gancho (ni la selección ni la cuenta tienen el foco seguro): cancela lo que haya.</summary>
+    public static void CancelFromKeyboard()
+    {
+        if (Counting)
+        {
+            StopCountdown(cancel: true);
+            Cancelled();
+        }
+        else ScreenSnip.Cancel();
+    }
+
+    /// <summary>Termina la cuenta (sin <paramref name="cancel"/>, ya se cerró sola).</summary>
+    static void StopCountdown(bool cancel)
+    {
+        var countdown = _countdown;
+        _countdown = null;
+        if (cancel) countdown?.Cancel();
+        CountingChanged?.Invoke(false);
+    }
 
     /// <summary>Copia y cierra la captura en el lugar, anota la ventana del frente y oculta el editor.</summary>
     static void Prepare()

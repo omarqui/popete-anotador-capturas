@@ -60,6 +60,9 @@ interface ITextos
     string AjustesIdiomaNota { get; }
     string AjustesReiniciar { get; }
     string AjustesTitulo(string app);
+
+    // ---- Nueva captura
+    string CuentaEscCancela { get; }
     string AjustesPaginaGeneral { get; }
     string AjustesGeneralDesc { get; }
     string AjustesModoTrabajo { get; }

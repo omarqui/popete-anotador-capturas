@@ -46,6 +46,9 @@ sealed class TextosEn : ITextos
     public string BandejaVersionNuevaTexto => "Click here to update; Popete reopens by itself. It's also in the tray menu.";
     public string BandejaDescargando => "Downloading the new version…";
 
+    // ---- Nueva captura
+    public string CuentaEscCancela => "Esc to cancel";
+
     // ---- Ajustes
     public string AjustesIdioma => "Language";
     public string AjustesIdiomaSistema => "Same as Windows";

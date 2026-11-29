@@ -78,6 +78,7 @@ sealed class CaptureHost : IDisposable
         RegisterQuickHistoryHotkey();
         AppSettings.Changed += RegisterQuickHistoryHotkey;
         ScreenSnip.SelectingChanged += OnSnipSelecting;
+        NewCapture.CountingChanged += OnCountingChanged;
         UpdateSnipHook();
         AppSettings.Changed += UpdateSnipHook;
         if (SnipHookFailed)
@@ -142,25 +143,33 @@ sealed class CaptureHost : IDisposable
 
     /// <summary>
     /// Instala o quita el hook de Win+Shift+S e Impr Pant según la pausa (corre también en cada
-    /// AppSettings.Changed), en los dos modos de trabajo. Con «Pausar atajos» no queda ninguno.
+    /// AppSettings.Changed), en los dos modos de trabajo. Con «Pausar atajos» no queda ninguno, salvo
+    /// mientras corre una cuenta regresiva: entonces solo atrapa Esc (los atajos siguen siendo de Windows).
     /// </summary>
     void UpdateSnipHook()
     {
-        bool wanted = !_paused;
-        if (wanted == (_snipHook != null)) return;
-        if (wanted)
+        bool wanted = !_paused || NewCapture.Counting;
+        if (wanted != (_snipHook != null))
         {
-            var hook = new KeyboardHook(() => NewCapture.Start(), NewCapture.CancelFromKeyboard);
-            SnipHookFailed = !hook.Installed;
-            if (hook.Installed) _snipHook = hook;
-            else hook.Dispose();
+            if (wanted)
+            {
+                var hook = new KeyboardHook(() => NewCapture.Start(), NewCapture.CancelFromKeyboard);
+                SnipHookFailed = !hook.Installed;
+                if (hook.Installed) _snipHook = hook;
+                else hook.Dispose();
+            }
+            else
+            {
+                _snipHook.Dispose();
+                _snipHook = null;
+                SnipHookFailed = false;
+            }
         }
-        else
+        if (_snipHook != null)
         {
-            ScreenSnip.Cancel();
-            _snipHook.Dispose();
-            _snipHook = null;
-            SnipHookFailed = false;
+            _snipHook.Shortcuts = !_paused;
+            _snipHook.Counting = NewCapture.Counting;
+            _snipHook.Selecting = ScreenSnip.Active;
         }
     }
 
@@ -168,6 +177,9 @@ sealed class CaptureHost : IDisposable
     {
         if (_snipHook != null) _snipHook.Selecting = selecting;
     }
+
+    /// <summary>Empieza o termina una cuenta regresiva: el gancho atrapa Esc (en pausa, se pone solo para eso).</summary>
+    void OnCountingChanged(bool counting) => UpdateSnipHook();
 
     // ------------------------------------------------------------------ capturas de otras herramientas
     /// <summary>
@@ -506,6 +518,7 @@ sealed class CaptureHost : IDisposable
             AppSettings.Changed -= RegisterQuickHistoryHotkey;
             AppSettings.Changed -= UpdateSnipHook;
             ScreenSnip.SelectingChanged -= OnSnipSelecting;
+            NewCapture.CountingChanged -= OnCountingChanged;
             _snipHook?.Dispose();
             _snipHook = null;
             if (_hotkey != null) UnregisterHotKey(_source.Handle, QuickHistoryHotkeyId);
