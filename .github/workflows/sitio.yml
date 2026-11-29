@@ -1,0 +1,39 @@
+# Publica la página web de Popete (la carpeta sitio/) en GitHub Pages:
+# https://omarqui.github.io/popete-anotador-capturas/ (español) y .../en/ (inglés).
+# Corre en cada push a main que toque sitio/ o este archivo, y a mano desde Actions.
+# Pages se activa una sola vez en el repo, con «build type: GitHub Actions»:
+#   gh api -X POST repos/omarqui/popete-anotador-capturas/pages -f build_type=workflow
+# Hasta entonces este workflow falla en configure-pages. Ver marketing/lanzamiento/README.md.
+name: Página web
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'sitio/**'
+      - '.github/workflows/sitio.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: sitio
+      - id: deployment
+        uses: actions/deploy-pages@v4
