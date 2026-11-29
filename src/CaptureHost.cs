@@ -35,6 +35,11 @@ sealed class CaptureHost : IDisposable
     readonly List<System.Drawing.Image> _menuThumbs = new List<System.Drawing.Image>();
     HwndSource _source;
     System.Windows.Forms.NotifyIcon _tray;
+    /// <summary>Los retrasos de «Nueva captura con retraso» (bandeja y el «+» del editor), en segundos.</summary>
+    public static readonly int[] CaptureDelays = { 3, 5, 10 };
+
+    System.Windows.Forms.ToolStripItem _newItem, _openItem;
+    System.Windows.Forms.ToolStripMenuItem _delayItem;
     System.Windows.Forms.ToolStripMenuItem _resumeItem;
     System.Windows.Forms.ToolStripMenuItem _pauseItem;
     System.Windows.Forms.ToolStripMenuItem _startupItem;
@@ -319,6 +324,18 @@ sealed class CaptureHost : IDisposable
     {
         var menu = new System.Windows.Forms.ContextMenuStrip();
 
+        // Capturar es lo principal: arriba, con la acción por defecto en negrita (la del clic en el ícono)
+        _newItem = menu.Items.Add("", null, (s, e) => NewCapture.StartAfterMenu());
+        _delayItem = new System.Windows.Forms.ToolStripMenuItem();
+        foreach (int seconds in CaptureDelays)
+        {
+            int n = seconds;
+            _delayItem.DropDownItems.Add("", null, (s, e) => NewCapture.StartAfterMenu(n));
+        }
+        menu.Items.Add(_delayItem);
+        _openItem = menu.Items.Add("", null, (s, e) => OpenPopete());
+        menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
+
         _resumeItem = new System.Windows.Forms.ToolStripMenuItem();
         _resumeItem.DropDownItems.Add(T.Actual.BandejaCargando); // para que muestre la flecha del submenú
         _resumeItem.DropDownOpening += (s, e) => BuildResumeMenu();
@@ -343,6 +360,7 @@ sealed class CaptureHost : IDisposable
 
         // Colores del tema también en el menú de la bandeja (es de WinForms: va aparte)
         menu.Font = new System.Drawing.Font("Segoe UI", 9.5f);
+        _newItem.Font = new System.Drawing.Font(menu.Font, System.Drawing.FontStyle.Bold);
         menu.Padding = new System.Windows.Forms.Padding(2, 4, 2, 4);
         ApplyTrayTheme(menu);
         Theme.Changed += () => ApplyTrayTheme(menu);
@@ -355,15 +373,11 @@ sealed class CaptureHost : IDisposable
         };
         ApplyTrayTexts();
         T.Changed += ApplyTrayTexts; // el menú no se recrea (UpdateChecker guarda una referencia): se le cambia el texto
-        // Un clic izquierdo basta; el derecho queda para el menú. Vuelve la ventana como quedó
-        // (con la pestaña elegida); si no había pestañas, la captura más reciente.
+        // Un clic izquierdo captura (como «Nuevo» en Recortes); el derecho queda para el menú, donde
+        // está «Abrir Popete». Sin doble clic: antes llegaría un clic simple.
         _tray.MouseClick += (s, e) =>
         {
-            if (e.Button != System.Windows.Forms.MouseButtons.Left) return;
-            if (EditorShell.Reopen()) return;
-            var last = History.List().FirstOrDefault();
-            if (last != null) OpenEditor(last);
-            else ShowHistory();
+            if (e.Button == System.Windows.Forms.MouseButtons.Left) NewCapture.StartAfterMenu();
         };
         // La intro del primer uso (instalación nueva, o una vez al pasar a la 1.5.0) reemplaza a los
         // globos de «Activo» y de las novedades: para quien ya usaba Popete, las de esta versión
@@ -387,10 +401,26 @@ sealed class CaptureHost : IDisposable
         _updates = new UpdateChecker(_tray, menu); // aviso de versión nueva (solo desde la Store)
     }
 
+    /// <summary>
+    /// «Abrir Popete»: la ventana del editor como quedó (con la pestaña elegida); si no había pestañas,
+    /// la captura más reciente, y si no hay ninguna, el historial.
+    /// </summary>
+    void OpenPopete()
+    {
+        if (EditorShell.Reopen()) return;
+        var last = History.List().FirstOrDefault();
+        if (last != null) OpenEditor(last);
+        else ShowHistory();
+    }
+
     /// <summary>Pone los textos del menú y del ícono en el idioma actual, respetando la pausa.</summary>
     void ApplyTrayTexts()
     {
         var t = T.Actual;
+        _newItem.Text = t.BandejaNuevaCaptura;
+        _delayItem.Text = t.BandejaConRetraso;
+        for (int i = 0; i < CaptureDelays.Length; i++) _delayItem.DropDownItems[i].Text = t.RetrasoSegundos(CaptureDelays[i]);
+        _openItem.Text = t.BandejaAbrirApp(AppInfo.Name);
         _resumeItem.Text = t.BandejaRetomar;
         _historyItem.Text = t.BandejaHistorial;
         _clipboardItem.Text = t.BandejaAbrirPortapapeles;
@@ -408,8 +438,11 @@ sealed class CaptureHost : IDisposable
         menu.Renderer = new System.Windows.Forms.ToolStripProfessionalRenderer(colors) { RoundedEdges = true };
         menu.BackColor = colors.Back;
         menu.ForeColor = colors.Fore;
-        _resumeItem.DropDown.BackColor = colors.Back;
-        _resumeItem.DropDown.ForeColor = colors.Fore;
+        foreach (var sub in new[] { _resumeItem, _delayItem })
+        {
+            sub.DropDown.BackColor = colors.Back;
+            sub.DropDown.ForeColor = colors.Fore;
+        }
     }
 
     /// <summary>Paleta del menú de la bandeja: la misma del tema claro/oscuro de las ventanas.</summary>

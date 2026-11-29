@@ -73,6 +73,24 @@ static class NewCapture
         _countdown.Start();
     }
 
+    /// <summary>Lo que tarda en irse un menú (con su fundido) o el desplegable de íconos ocultos de la bandeja.</summary>
+    const int MenuFadeMs = 250;
+
+    /// <summary>
+    /// Desde un menú (la bandeja, el del «+») o el ícono de la bandeja: espera a que el menú se vaya de la
+    /// pantalla, así no sale en la foto, y empieza la captura.
+    /// </summary>
+    public static void StartAfterMenu(int delaySeconds = 0, CaptureTarget target = CaptureTarget.ByMode)
+    {
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(MenuFadeMs) };
+        timer.Tick += (s, e) =>
+        {
+            timer.Stop();
+            Start(delaySeconds, target);
+        };
+        timer.Start();
+    }
+
     /// <summary>Esc desde el gancho (ni la selección ni la cuenta tienen el foco seguro): cancela lo que haya.</summary>
     public static void CancelFromKeyboard()
     {

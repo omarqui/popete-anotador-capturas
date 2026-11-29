@@ -85,6 +85,10 @@ interface ITextos
     string AjustesRotarNota { get; }
     string AjustesSeleccion { get; }
     string AjustesSegundos(int n);
+    string BandejaNuevaCaptura { get; }
+    string BandejaConRetraso { get; }
+    string BandejaAbrirApp(string app);
+    string RetrasoSegundos(int n);
     string AjustesCapturasDeOtras { get; }
     string AjustesCapturasDeOtrasNota { get; }
     string AjustesSeleccionNota { get; }
