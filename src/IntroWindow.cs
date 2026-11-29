@@ -505,7 +505,7 @@ sealed partial class IntroWindow : Window
         template.VisualTree = new FrameworkElementFactory(typeof(ContentPresenter));
         var button = new Button { Content = content, Template = template, Cursor = Cursors.Hand };
         System.Windows.Automation.AutomationProperties.SetName(button, name);
-        if (selected) System.Windows.Automation.AutomationProperties.SetItemStatus(button, "selected");
+        if (selected) System.Windows.Automation.AutomationProperties.SetItemStatus(button, T.Actual.ComunElegido);
         button.Click += (s, e) => action();
         return button;
     }

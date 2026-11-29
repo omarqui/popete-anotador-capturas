@@ -15,6 +15,8 @@ interface ITextos
     string ComunAbrir { get; }
     string ComunSi { get; }
     string ComunNo { get; }
+    /// <summary>Estado de una opción elegida, para los lectores de pantalla.</summary>
+    string ComunElegido { get; }
     string ComunSubtitulo { get; }
     string ComunTeclaEspacio { get; }
     string ComunTeclaRetroceso { get; }

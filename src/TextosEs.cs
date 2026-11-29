@@ -9,6 +9,7 @@ sealed class TextosEs : ITextos
     public string ComunAbrir => "Abrir";
     public string ComunSi => "Sí";
     public string ComunNo => "No";
+    public string ComunElegido => "Elegido";
     public string ComunSubtitulo => "notas visuales para la IA";
     public string ComunTeclaEspacio => "Espacio";
     public string ComunTeclaRetroceso => "Retroceso";
