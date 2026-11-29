@@ -43,7 +43,7 @@ PARA MARCAR RÁPIDO
 • Herramientas con el teclado: una letra o un número para cada una, Tab para volver a la anterior y Espacio para la paleta radial.
 • Recorte sin perder la imagen original, deshacer y rehacer.
 • Pestañas para trabajar con varias capturas y retomar cualquiera del historial.
-• ¿Prefieres pestañas? En Ajustes eliges que cada captura, también las de Impr Pant o la Herramienta Recortes, se abra en el editor con pestañas.
+• ¿Prefieres pestañas? En Ajustes eliges que cada captura, también las de Impr Pant, se abra en el editor con pestañas. Y si usas otra herramienta de captura, Popete puede abrir también sus capturas.
 • Tema claro y oscuro, al estilo de Windows 11.
 • En español y en inglés: sigue el idioma de tu Windows y lo cambias en Ajustes.
 
@@ -113,7 +113,7 @@ FAST MARKUP
 • Keyboard tools: a letter or number for each one, Tab to go back to the previous one and Space for the radial palette.
 • Crop without losing the original image, undo and redo.
 • Tabs to work with several captures and pick up any one from your history.
-• Prefer tabs? In Settings you can have every capture, including Print Screen and Snipping Tool ones, open in the tabbed editor.
+• Prefer tabs? In Settings you can have every capture, including Print Screen ones, open in the tabbed editor. And if you use another capture tool, Popete can open its captures too.
 • Light and dark theme, in the Windows 11 style.
 • In English and Spanish: it follows your Windows language, and you can switch in Settings.
 
