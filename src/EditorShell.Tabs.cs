@@ -51,10 +51,10 @@ sealed partial class EditorShell
         return _stripHost;
     }
 
-    /// <summary>«+»: nueva captura, que se abre en una pestaña. Clic derecho: con retraso.</summary>
+    /// <summary>«+»: la pestaña nueva (Ctrl+N), desde la que se captura, se abre, se pega o se suelta una imagen.</summary>
     Button BuildPlusButton()
     {
-        var glyph = new TextBlock { Text = "", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 12 };
+        var glyph = new TextBlock { Text = "\uE710", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 12 };
         var b = new Button
         {
             Content = glyph,
@@ -62,26 +62,14 @@ sealed partial class EditorShell
             Height = PlusSize,
             Margin = new Thickness(PlusGap - TabGap, 0, 0, (TabHeight - PlusSize) / 2),
             VerticalAlignment = VerticalAlignment.Bottom,
-            ToolTip = T.Actual.PestanasNuevaCapturaTip,
+            ToolTip = T.Actual.PestanasNuevaPestanaTip,
             // Redondeado, como las pestañas (el estilo de los botones de la barra es recto)
             Clip = new RectangleGeometry(new Rect(0, 0, PlusSize, PlusSize), 6, 6),
-            ContextMenu = new ContextMenu(),
         };
         b.SetResourceReference(StyleProperty, "EstiloBotonVentana");
-        System.Windows.Automation.AutomationProperties.SetName(b, T.Actual.BandejaNuevaCaptura);
+        System.Windows.Automation.AutomationProperties.SetName(b, T.Actual.PestanasNuevaPestanaTip);
         System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(b, true);
-        b.Click += (s, e) => NewCapture.Start(0, CaptureTarget.Tab);
-        b.ContextMenuOpening += (s, e) =>
-        {
-            b.ContextMenu.Items.Clear();
-            b.ContextMenu.Items.Add(Item(T.Actual.BandejaNuevaCaptura, () => NewCapture.StartAfterMenu(0, CaptureTarget.Tab), "Ctrl+N"));
-            b.ContextMenu.Items.Add(new Separator());
-            foreach (int seconds in CaptureHost.CaptureDelays)
-            {
-                int n = seconds;
-                b.ContextMenu.Items.Add(Item(T.Actual.RetrasoSegundos(n), () => NewCapture.StartAfterMenu(n, CaptureTarget.Tab)));
-            }
-        };
+        b.Click += (s, e) => OpenNewTab();
         return b;
     }
 
@@ -97,10 +85,25 @@ sealed partial class EditorShell
 
     void BuildHeader(Tab tab)
     {
-        var m = tab.Session.Meta;
-        tab.Thumb = new Image { Width = 24, Height = 16, Stretch = Stretch.Uniform, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
-        RenderOptions.SetBitmapScalingMode(tab.Thumb, BitmapScalingMode.HighQuality);
+        // La pestaña nueva: un «+» en lugar de la miniatura y «Nueva» en lugar de la hora
+        FrameworkElement icon;
+        if (tab.IsNew)
+            icon = new ContentControl
+            {
+                Content = Ui.Icon(Icons.Plus, 14),
+                Width = 24,
+                Margin = new Thickness(0, 0, 8, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+                Focusable = false,
+            };
+        else
+        {
+            tab.Thumb = new Image { Width = 24, Height = 16, Stretch = Stretch.Uniform, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+            RenderOptions.SetBitmapScalingMode(tab.Thumb, BitmapScalingMode.HighQuality);
+            icon = tab.Thumb;
+        }
         tab.Text = new TextBlock { FontSize = 12, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+        if (tab.IsNew) tab.Text.Text = T.Actual.PestanaNuevaTitulo;
 
         tab.CloseButton = Ui.IconBtn(Icons.Close, T.Actual.PestanasCerrarTip, () => CloseTabByUser(tab));
         tab.CloseButton.Content = Ui.Icon(Icons.Close, 12, 2);
@@ -109,9 +112,9 @@ sealed partial class EditorShell
         tab.CloseButton.VerticalAlignment = VerticalAlignment.Center;
 
         var dock = new DockPanel();
-        DockPanel.SetDock(tab.Thumb, Dock.Left);
+        DockPanel.SetDock(icon, Dock.Left);
         DockPanel.SetDock(tab.CloseButton, Dock.Right);
-        dock.Children.Add(tab.Thumb);
+        dock.Children.Add(icon);
         dock.Children.Add(tab.CloseButton);
         dock.Children.Add(tab.Text);
 
@@ -124,10 +127,14 @@ sealed partial class EditorShell
             CornerRadius = new CornerRadius(8, 8, 0, 0),
             VerticalAlignment = VerticalAlignment.Bottom,
             Background = Brushes.Transparent,
-            ToolTip = $"{T.Actual.FechaLarga(m.Created)} · {m.Width}×{m.Height}",
             ContextMenu = new ContextMenu(),
             Tag = tab,
         };
+        if (!tab.IsNew)
+        {
+            var m = tab.Session.Meta;
+            header.ToolTip = $"{T.Actual.FechaLarga(m.Created)} · {m.Width}×{m.Height}";
+        }
         System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(header, true);
         header.ContextMenuOpening += (s, e) => FillTabMenu(header.ContextMenu, tab);
         header.MouseUp += (s, e) =>
@@ -158,7 +165,7 @@ sealed partial class EditorShell
     {
         foreach (var t in _tabs)
         {
-            t.Text.Text = TabText(t.Session.Meta.Created); // "10:42" pasa a "Ayer 10:42" después de medianoche
+            if (!t.IsNew) t.Text.Text = TabText(t.Session.Meta.Created); // "10:42" pasa a "Ayer 10:42" después de medianoche
             PaintHeader(t);
         }
     }
@@ -170,6 +177,7 @@ sealed partial class EditorShell
     void LoadThumb(Tab tab) =>
         Dispatcher.InvokeAsync(() =>
         {
+            if (tab.IsNew) return;
             try
             {
                 if (File.Exists(tab.Session.ThumbPath)) tab.Thumb.Source = History.LoadImage(tab.Session.ThumbPath, 48);
@@ -193,6 +201,11 @@ sealed partial class EditorShell
         menu.Items.Clear();
         int index = _tabs.IndexOf(tab);
         menu.Items.Add(Item(T.Actual.ComunCerrar, () => CloseTabRemembered(tab), "Ctrl+W"));
+        if (tab.IsNew) // no es una captura: ni cerrar las demás, ni guardar, ni el Explorador
+        {
+            menu.Items.Add(Item(T.Actual.PestanasReabrirCerrada, ReopenClosed, "Ctrl+Shift+T", enabled: Reopenable.Any));
+            return;
+        }
         menu.Items.Add(Item(T.Actual.PestanasCerrarOtras, () => CloseOthers(tab, _tabs.Where(t => t != tab).ToList()), enabled: _tabs.Count > 1));
         menu.Items.Add(Item(T.Actual.PestanasCerrarDerecha, () => CloseOthers(tab, _tabs.Skip(index + 1).ToList()), enabled: index < _tabs.Count - 1));
         menu.Items.Add(Item(T.Actual.PestanasCerrarTodas, CloseAll));
@@ -220,7 +233,7 @@ sealed partial class EditorShell
     /// <summary>"Cerrar todas": cierra la ventana sin dejar pestañas para la próxima vez (Ctrl+Shift+T las reabre).</summary>
     void CloseAll()
     {
-        foreach (var t in _tabs) Reopenable.Push(t.Session.Meta.Id);
+        foreach (var t in _tabs.Where(t => !t.IsNew)) Reopenable.Push(t.Session.Meta.Id);
         _clearOnClose = true;
         Close();
     }

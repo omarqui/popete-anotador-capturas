@@ -24,11 +24,17 @@
 // ----------------------------------------------------------------------------
 sealed partial class EditorShell : Window, IEditorHost
 {
-    /// <summary>Una pestaña: su captura, su cabecera y, desde que se eligió por primera vez, su editor.</summary>
+    /// <summary>
+    /// Una pestaña: su captura, su cabecera y, desde que se eligió por primera vez, su editor. La pestaña
+    /// nueva (el «+», Ctrl+N) no tiene captura: tiene el lienzo para abrir, capturar, pegar o soltar.
+    /// </summary>
     sealed class Tab
     {
-        public Session Session;
+        public Session Session;     // null en la pestaña nueva
         public EditorView View;     // null hasta que se elige: las restauradas no cargan nada antes
+        public NewTabView NewView;  // el lienzo de la pestaña nueva, desde que se elige
+        public bool IsNew => Session == null;
+        public FrameworkElement Element => (FrameworkElement)View ?? NewView;
         public Border Header;
         public Image Thumb;
         public TextBlock Text;
@@ -319,8 +325,10 @@ sealed partial class EditorShell : Window, IEditorHost
     void SaveState()
     {
         var st = ShellState.Current;
-        st.Pestanas = _clearOnClose ? new List<string>() : _tabs.Select(t => t.Session.Meta.Id).ToList();
-        st.Activa = _clearOnClose ? null : _selected?.Session.Meta.Id;
+        // La pestaña nueva no se guarda: si es la elegida, queda anotada la de origen
+        var active = _selected?.IsNew == true && _tabs.Contains(_selected.ReturnTo) ? _selected.ReturnTo : _selected;
+        st.Pestanas = _clearOnClose ? new List<string>() : _tabs.Where(t => !t.IsNew).Select(t => t.Session.Meta.Id).ToList();
+        st.Activa = _clearOnClose ? null : active?.Session?.Meta.Id;
         st.Save();
     }
 
@@ -343,12 +351,34 @@ sealed partial class EditorShell : Window, IEditorHost
     void UpdateTitle()
     {
         if (_selected == null) return;
+        if (_selected.IsNew)
+        {
+            Title = T.Actual.PestanaNuevaVentana(AppInfo.Name);
+            return;
+        }
         var m = _selected.Session.Meta;
         Title = T.Actual.PestanasTitulo(AppInfo.Name, m.Created, _tabs.Count);
     }
 
     // ------------------------------------------------------------------ pestañas
-    Tab Find(string id) => _tabs.FirstOrDefault(t => t.Session.Meta.Id == id);
+    Tab Find(string id) => _tabs.FirstOrDefault(t => !t.IsNew && t.Session.Meta.Id == id);
+
+    /// <summary>
+    /// El «+» y Ctrl+N: la pestaña nueva (una sola). Si ya hay una, la elige; si no, la agrega al final.
+    /// Al cerrarla se vuelve a la que se estaba mirando.
+    /// </summary>
+    void OpenNewTab()
+    {
+        var tab = _tabs.FirstOrDefault(t => t.IsNew);
+        if (tab == null)
+        {
+            tab = AddTab(null, _tabs.Count);
+            tab.Engaged = true;
+            tab.ReturnTo = _selected;
+        }
+        Select(tab, byUser: false);
+        SaveState();
+    }
 
     Tab TabOf(EditorView view) => _tabs.FirstOrDefault(t => t.View == view);
 
@@ -368,7 +398,7 @@ sealed partial class EditorShell : Window, IEditorHost
     {
         _tabs.Remove(tab);
         _strip.Children.Remove(tab.Header);
-        if (tab.View != null) _content.Children.Remove(tab.View);
+        if (tab.Element != null) _content.Children.Remove(tab.Element);
         LayoutTabs();
         UpdateTitle();
     }
@@ -386,7 +416,15 @@ sealed partial class EditorShell : Window, IEditorHost
         if (tab == _selected) return true;
         // Cambiar de pestaña a mano: cerrar una ya no vuelve a la que estaba antes de abrirla
         if (byUser) foreach (var t in _tabs) t.ReturnTo = null;
-        if (tab.View == null)
+        if (tab.IsNew)
+        {
+            if (tab.NewView == null)
+            {
+                tab.NewView = new NewTabView(this) { Visibility = Visibility.Collapsed };
+                _content.Children.Add(tab.NewView);
+            }
+        }
+        else if (tab.View == null)
         {
             try
             {
@@ -404,14 +442,12 @@ sealed partial class EditorShell : Window, IEditorHost
         }
 
         var previous = _selected;
-        if (previous?.View != null)
-        {
-            previous.View.OnDeselected(byUser);
-            previous.View.Visibility = Visibility.Collapsed;
-        }
+        previous?.View?.OnDeselected(byUser);
+        if (previous?.Element != null) previous.Element.Visibility = Visibility.Collapsed;
         _selected = tab;
-        tab.View.Visibility = Visibility.Visible;
-        tab.View.OnSelected(keepStyle ? null : previous?.View ?? styleFrom);
+        tab.Element.Visibility = Visibility.Visible;
+        if (tab.IsNew) tab.NewView.OnSelected();
+        else tab.View.OnSelected(keepStyle ? null : previous?.View ?? styleFrom);
         RefreshHeaders();
         BringHeaderIntoView(tab);
         UpdateTitle();
@@ -472,7 +508,8 @@ sealed partial class EditorShell : Window, IEditorHost
         var tab = TabOf(view);
         if (tab == null || _closing) return;
         Reopenable.Push(tab.Session.Meta.Id);
-        CloseTab(tab, closeWindow: !_tabs.Any(t => t != tab && t.Engaged));
+        // La pestaña nueva vacía no retiene la ventana (se va con ella, sin rastro)
+        CloseTab(tab, closeWindow: !_tabs.Any(t => t != tab && t.Engaged && !t.IsNew));
     }
 
     /// <summary>
@@ -489,7 +526,7 @@ sealed partial class EditorShell : Window, IEditorHost
     void CloseTabRemembered(Tab tab)
     {
         if (!_tabs.Contains(tab) || _closing) return;
-        Reopenable.Push(tab.Session.Meta.Id);
+        if (!tab.IsNew) Reopenable.Push(tab.Session.Meta.Id); // la pestaña nueva no es una captura: no se reabre
         CloseTab(tab);
     }
 
@@ -517,7 +554,7 @@ sealed partial class EditorShell : Window, IEditorHost
     }
 
     // ------------------------------------------------------------------ teclado
-    /// <summary>Ctrl+N captura, Ctrl+Shift+T reabre la última cerrada, Ctrl+W cierra, Ctrl+Tab / Ctrl+Shift+Tab cambian, Ctrl+1…8 eligen esa y Ctrl+9 la última.</summary>
+    /// <summary>Ctrl+N abre la pestaña nueva, Ctrl+Shift+T reabre la última cerrada, Ctrl+W cierra, Ctrl+Tab / Ctrl+Shift+Tab cambian, Ctrl+1…8 eligen esa y Ctrl+9 la última.</summary>
     void OnShellKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.System && e.SystemKey is Key.LeftAlt or Key.RightAlt)
@@ -527,7 +564,7 @@ sealed partial class EditorShell : Window, IEditorHost
         }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.N)
         {
-            NewCapture.Start(0, CaptureTarget.Tab); // desde el editor, el resultado va en una pestaña
+            OpenNewTab(); // el lienzo para abrir, capturar, pegar o soltar
             e.Handled = true;
             return;
         }

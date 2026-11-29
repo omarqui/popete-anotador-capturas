@@ -89,7 +89,6 @@ interface ITextos
     string BandejaConRetraso { get; }
     string BandejaAbrirApp(string app);
     string RetrasoSegundos(int n);
-    string PestanasNuevaCapturaTip { get; }
     string AjustesCapturasDeOtras { get; }
     string AjustesCapturasDeOtrasNota { get; }
     string AjustesSeleccionNota { get; }
@@ -133,7 +132,11 @@ interface ITextos
     string AjustesPaginaActualizaciones { get; }
     string AjustesActualizacionesDesc { get; }
     string AjustesUltimaRevision(DateTime t);
+    string PestanasNuevaPestanaTip { get; }
+    string PestanaNuevaTitulo { get; }
+    string NuevaArrastra { get; }
     string AjustesVersionInstalada(string version);
+    string PestanaNuevaVentana(string app);
     string AjustesActNoStore { get; }
     string AjustesActNoStoreDetalle(string instalada);
     string AjustesActBuscando { get; }

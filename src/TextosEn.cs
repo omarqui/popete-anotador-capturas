@@ -52,7 +52,10 @@ sealed class TextosEn : ITextos
     public string BandejaConRetraso => "New capture with delay";
     public string BandejaAbrirApp(string app) => $"Open {app}";
     public string RetrasoSegundos(int n) => $"In {n} seconds";
-    public string PestanasNuevaCapturaTip => "New capture (Ctrl+N)\nRight-click: with delay";
+    public string PestanasNuevaPestanaTip => "New tab (Ctrl+N)";
+    public string PestanaNuevaTitulo => "New";
+    public string PestanaNuevaVentana(string app) => $"{app} — new tab";
+    public string NuevaArrastra => "Drop an image here";
 
     // ---- Ajustes
     public string AjustesIdioma => "Language";
