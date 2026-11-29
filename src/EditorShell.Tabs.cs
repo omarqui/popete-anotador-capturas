@@ -15,6 +15,8 @@ sealed partial class EditorShell
     const double TabHeight = 32;
     const double TabGap = 2;
     const double DragSpace = 56;
+    const double PlusSize = 28;      // el «+» de nueva captura, a la derecha de la última pestaña
+    const double PlusGap = 4;
 
     readonly StackPanel _strip = new StackPanel { Orientation = Orientation.Horizontal };
     readonly ScrollViewer _stripScroll = new ScrollViewer
@@ -39,16 +41,54 @@ sealed partial class EditorShell
             _stripScroll.ScrollToHorizontalOffset(_stripScroll.HorizontalOffset - e.Delta);
             e.Handled = true;
         };
-        _stripHost.Children.Add(_stripScroll);
+        // Las pestañas y, pegado a la última, el «+» (como «nueva pestaña» en un navegador); a la derecha queda DragSpace
+        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom };
+        row.Children.Add(_stripScroll);
+        row.Children.Add(BuildPlusButton());
+        _stripHost.Children.Add(row);
         _stripHost.SizeChanged += (s, e) => LayoutTabs();
         HookTabDrag();
         return _stripHost;
     }
 
+    /// <summary>«+»: nueva captura, que se abre en una pestaña. Clic derecho: con retraso.</summary>
+    Button BuildPlusButton()
+    {
+        var glyph = new TextBlock { Text = "", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 12 };
+        var b = new Button
+        {
+            Content = glyph,
+            Width = PlusSize,
+            Height = PlusSize,
+            Margin = new Thickness(PlusGap - TabGap, 0, 0, (TabHeight - PlusSize) / 2),
+            VerticalAlignment = VerticalAlignment.Bottom,
+            ToolTip = T.Actual.PestanasNuevaCapturaTip,
+            // Redondeado, como las pestañas (el estilo de los botones de la barra es recto)
+            Clip = new RectangleGeometry(new Rect(0, 0, PlusSize, PlusSize), 6, 6),
+            ContextMenu = new ContextMenu(),
+        };
+        b.SetResourceReference(StyleProperty, "EstiloBotonVentana");
+        System.Windows.Automation.AutomationProperties.SetName(b, T.Actual.BandejaNuevaCaptura);
+        System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(b, true);
+        b.Click += (s, e) => NewCapture.Start(0, CaptureTarget.Tab);
+        b.ContextMenuOpening += (s, e) =>
+        {
+            b.ContextMenu.Items.Clear();
+            b.ContextMenu.Items.Add(Item(T.Actual.BandejaNuevaCaptura, () => NewCapture.StartAfterMenu(0, CaptureTarget.Tab), "Ctrl+N"));
+            b.ContextMenu.Items.Add(new Separator());
+            foreach (int seconds in CaptureHost.CaptureDelays)
+            {
+                int n = seconds;
+                b.ContextMenu.Items.Add(Item(T.Actual.RetrasoSegundos(n), () => NewCapture.StartAfterMenu(n, CaptureTarget.Tab)));
+            }
+        };
+        return b;
+    }
+
     /// <summary>Todas del mismo ancho: lo que entre entre TabMinWidth y TabMaxWidth.</summary>
     void LayoutTabs()
     {
-        double available = Math.Max(0, _stripHost.ActualWidth - DragSpace);
+        double available = Math.Max(0, _stripHost.ActualWidth - DragSpace - PlusSize - PlusGap);
         _stripScroll.MaxWidth = available;
         if (_tabs.Count == 0) return;
         double width = Math.Clamp(available / _tabs.Count - TabGap, TabMinWidth, TabMaxWidth);

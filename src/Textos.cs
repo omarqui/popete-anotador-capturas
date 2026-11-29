@@ -89,6 +89,7 @@ interface ITextos
     string BandejaConRetraso { get; }
     string BandejaAbrirApp(string app);
     string RetrasoSegundos(int n);
+    string PestanasNuevaCapturaTip { get; }
     string AjustesCapturasDeOtras { get; }
     string AjustesCapturasDeOtrasNota { get; }
     string AjustesSeleccionNota { get; }

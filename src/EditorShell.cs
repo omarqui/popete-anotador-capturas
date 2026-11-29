@@ -466,11 +466,17 @@ sealed partial class EditorShell : Window, IEditorHost
     }
 
     // ------------------------------------------------------------------ teclado
-    /// <summary>Ctrl+W cierra, Ctrl+Tab / Ctrl+Shift+Tab cambian, Ctrl+1…8 eligen esa y Ctrl+9 la última.</summary>
+    /// <summary>Ctrl+N captura, Ctrl+W cierra, Ctrl+Tab / Ctrl+Shift+Tab cambian, Ctrl+1…8 eligen esa y Ctrl+9 la última.</summary>
     void OnShellKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.System && e.SystemKey is Key.LeftAlt or Key.RightAlt)
         {
+            e.Handled = true;
+            return;
+        }
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.N)
+        {
+            NewCapture.Start(0, CaptureTarget.Tab); // desde el editor, el resultado va en una pestaña
             e.Handled = true;
             return;
         }

@@ -52,6 +52,7 @@ sealed class TextosEs : ITextos
     public string BandejaConRetraso => "Nueva captura con retraso";
     public string BandejaAbrirApp(string app) => $"Abrir {app}";
     public string RetrasoSegundos(int n) => $"En {n} segundos";
+    public string PestanasNuevaCapturaTip => "Nueva captura (Ctrl+N)\nClic derecho: con retraso";
 
     // ---- Ajustes
     public string AjustesIdioma => "Idioma";
