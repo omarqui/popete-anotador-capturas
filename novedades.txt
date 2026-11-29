@@ -1,6 +1,10 @@
-Novedades de la versión 1.4.2:
+Novedades de la versión 1.5.0:
 
-• Popete ahora se llama «Popete · notas visuales para la IA»: marca la pantalla, escribe una idea en cada número y pega imagen y notas en tu chat de IA.
+• Popete habla inglés: la interfaz sale en el idioma de tu Windows (español o inglés) y lo cambias en Ajustes › General › Idioma.
+
+• La primera vez, una introducción de tres pasos: idioma, tema, cómo capturar, iniciar con Windows y una prueba de diez segundos. Puedes volver a verla en Ajustes › Acerca de.
+
+Versión 1.4.2: Popete pasa a llamarse «Popete · notas visuales para la IA».
 
 Versión 1.4.1: lo que escribes en una idea se guarda mientras escribes, y la × de su tarjeta la cierra guardando.
 

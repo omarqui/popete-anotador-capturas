@@ -1,6 +1,10 @@
-What's new in version 1.4.2:
+What's new in version 1.5.0:
 
-• Popete is now called "Popete · visual notes for AI": mark up the screen, write a note on each number and paste image and notes into your AI chat.
+• Popete speaks English: the interface follows your Windows language (English or Spanish), and you can change it in Settings › General › Language.
+
+• A three-step introduction the first time: language, theme, how to capture, start with Windows and a ten-second try. See it again in Settings › About.
+
+Version 1.4.2: Popete is now called "Popete · visual notes for AI".
 
 Version 1.4.1: what you write in a note is saved as you type, and the × on its card closes it and keeps it.
 
