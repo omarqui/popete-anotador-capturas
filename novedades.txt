@@ -1,19 +1,17 @@
 Novedades de la versión 1.5.0:
 
-• Popete habla inglés: la interfaz sale en el idioma de tu Windows (español o inglés) y lo cambias en Ajustes › General › Idioma.
+• Popete habla inglés: la interfaz sale en el idioma de tu Windows (español o inglés) y lo cambias en Ajustes › General › Idioma. La primera vez, una introducción de tres pasos.
 
-• La primera vez, una introducción de tres pasos: idioma, tema, cómo capturar, iniciar con Windows y una prueba de diez segundos. Puedes volver a verla en Ajustes › Acerca de.
+• Popete captura él mismo: Win+Shift+S e Impr Pant abren su selección también en el modo «En pestañas», y un clic en el ícono de la bandeja empieza una captura, también con retraso. Las capturas de otras herramientas (Recortes, ShareX…) ya no se abren solas; si las usas, enciende Ajustes › General › Abrir también las capturas de otras herramientas.
 
-Versión 1.4.2: Popete pasa a llamarse «Popete · notas visuales para la IA».
+• Pestaña nueva con el «+» o Ctrl+N: toma una captura, abre una imagen (Ctrl+O), pégala (Ctrl+V) o arrástrala.
 
-Versión 1.4.1: lo que escribes en una idea se guarda mientras escribes, y la × de su tarjeta la cierra guardando.
+• Esc ya no cierra la pestaña, y Ctrl+Shift+T reabre las que cerraste.
 
-Versión 1.4.0: cambiar de herramienta con el teclado (Tab, 1–9, Espacio) y grosor con − y +; Ctrl+Z devuelve el color; arrastrar, eliminar y mover en el historial rápido; «Guardar como…» en cada pestaña; buzón de sugerencias.
+Versión 1.4: herramientas con el teclado (Tab, 1–9, Espacio), grosor con − y +, «Guardar como…» en cada pestaña y buzón de sugerencias; la idea se guarda mientras escribes; nuevo nombre, «Popete · notas visuales para la IA».
 
-Versión 1.3.1: «En el lugar» de fábrica, barra compacta que se puede mover y zoom en el lugar.
+Versión 1.3: modo «En el lugar» para anotar la captura donde estaba.
 
-Versión 1.3.0: modo de trabajo «En el lugar» para anotar la captura donde estaba; Popete se ve nítido en monitores con distinta escala.
+Versión 1.2: ideas por número que viajan como texto al copiar.
 
-Versión 1.2: ideas por número que no salen en la imagen y viajan como texto al copiar; Ajustes renovados; novedades después de actualizar; las copias de Excel o del navegador y los recortes diminutos ya no abren el editor.
-
-Versión 1.1: pestañas en una sola ventana, historial rápido con Alt+` que pega directo donde estabas y ajuste «Cerrar el editor al copiar».
+Versión 1.1: pestañas e historial rápido con Alt+`.
