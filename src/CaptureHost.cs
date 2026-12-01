@@ -303,7 +303,8 @@ sealed class CaptureHost : IDisposable
     {
         var menu = new System.Windows.Forms.ContextMenuStrip();
 
-        // Capturar es lo principal: arriba, con la acción por defecto en negrita (la del clic en el ícono)
+        // Arriba, en negrita, la acción del clic en el ícono (abrir Popete); después, capturar
+        _openItem = menu.Items.Add("", null, (s, e) => OpenPopete());
         _newItem = menu.Items.Add("", null, (s, e) => NewCapture.StartAfterMenu());
         _delayItem = new System.Windows.Forms.ToolStripMenuItem();
         foreach (int seconds in CaptureDelays)
@@ -312,7 +313,6 @@ sealed class CaptureHost : IDisposable
             _delayItem.DropDownItems.Add("", null, (s, e) => NewCapture.StartAfterMenu(n));
         }
         menu.Items.Add(_delayItem);
-        _openItem = menu.Items.Add("", null, (s, e) => OpenPopete());
         menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
 
         _resumeItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -339,7 +339,7 @@ sealed class CaptureHost : IDisposable
 
         // Colores del tema también en el menú de la bandeja (es de WinForms: va aparte)
         menu.Font = new System.Drawing.Font("Segoe UI", 9.5f);
-        _newItem.Font = new System.Drawing.Font(menu.Font, System.Drawing.FontStyle.Bold);
+        _openItem.Font = new System.Drawing.Font(menu.Font, System.Drawing.FontStyle.Bold);
         menu.Padding = new System.Windows.Forms.Padding(2, 4, 2, 4);
         ApplyTrayTheme(menu);
         Theme.Changed += () => ApplyTrayTheme(menu);
@@ -352,13 +352,20 @@ sealed class CaptureHost : IDisposable
         };
         ApplyTrayTexts();
         T.Changed += ApplyTrayTexts; // el menú no se recrea (UpdateChecker guarda una referencia): se le cambia el texto
-        // Un clic izquierdo captura (como «Nuevo» en Recortes); el derecho queda para el menú, donde
-        // está «Abrir Popete». Sin doble clic: antes llegaría un clic simple.
+        // Un clic izquierdo abre Popete (el editor como quedó); capturar está en el menú del clic
+        // derecho y en los atajos. Sin doble clic: antes llegaría un clic simple.
         _tray.MouseClick += (s, e) =>
         {
             if (e.Button != System.Windows.Forms.MouseButtons.Left) return;
-            ForegroundTarget.CloseTrayOverflow(); // con el ícono entre los ocultos, el desplegable no se va solo
-            NewCapture.StartAfterMenu();
+            // Durante la cuenta regresiva o la selección el editor está oculto a propósito: traerlo lo sacaría en la foto
+            if (NewCapture.Busy) return;
+            OpenPopete();
+            // Con el ícono entre los ocultos, si el editor no llegó al frente el desplegable sigue
+            // abierto. Se mira un rato después (cuando ya se activó lo que se abrió) y se cierra con
+            // Esc solo si el desplegable sigue siendo lo que está al frente.
+            var later = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) };
+            later.Tick += (s2, e2) => { later.Stop(); ForegroundTarget.CloseTrayOverflow(); };
+            later.Start();
         };
         // La intro del primer uso (instalación nueva, o una vez al pasar a la 1.5.0) reemplaza a los
         // globos de «Activo» y de las novedades: para quien ya usaba Popete, las de esta versión

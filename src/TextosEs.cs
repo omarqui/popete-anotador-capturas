@@ -38,7 +38,7 @@ sealed class TextosEs : ITextos
     public string BandejaVerHistorialCompleto => "Ver historial completo…";
     public string BandejaFilaCaptura(DateTime t, int ancho, int alto, bool abierta) =>
         $"{t:dd/MM HH:mm}   ·   {ancho}×{alto}{(abierta ? "   (abierta)" : "")}";
-    public string BandejaActivo => "Activo. Captura con Impr Pant, Win+Shift+S o un clic en este ícono.";
+    public string BandejaActivo => "Activo. Captura con Impr Pant o Win+Shift+S; un clic en este ícono abre Popete.";
     public string BandejaSnipFallo => "No se pudo tomar Win+Shift+S ni Impr Pant: siguen siendo de Windows. Para abrir esas capturas en Popete, enciende Ajustes › General › Abrir también las capturas de otras herramientas.";
     public string BandejaAtajoOcupado(string atajo) => $"Otro programa ya usa {atajo}, el atajo del historial rápido. Elige otro en Ajustes.";
     public string BandejaSinImagen => "No hay ninguna imagen en el portapapeles.";

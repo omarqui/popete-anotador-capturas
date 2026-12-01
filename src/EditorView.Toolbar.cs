@@ -415,12 +415,38 @@ sealed partial class EditorView
         bool highlight = _tool == Tool.Highlighter;
         var rotation = highlight ? HighlightRotation : PenRotation;
         var before = CurrentColor;
-        int i = Array.IndexOf(rotation, before); // -1 si se eligió a mano uno fuera de la rotación → el primero
-        var after = rotation[(i + 1) % rotation.Length];
+        var after = ColorRotation.Next(before, rotation); // uno fuera de la rotación (negro, blanco) → el primero
         SetColor(after, applyToSelection: false);
         return new ActionChange(
             () => SwapRotatedColor(highlight, after, before),
             () => SwapRotatedColor(highlight, before, after));
+    }
+
+    /// <summary>
+    /// Al cargar una captura con trazos o textos: cada familia sigue con el color que tocaría
+    /// después de lo último dibujado (repite la rotación en orden de creación), en lugar de
+    /// empezar por el rojo. Devuelve qué familias tenían algo: esas no toman el color de la
+    /// pestaña anterior cuando se elige por primera vez.
+    /// </summary>
+    (bool pen, bool highlight) ResumeColors()
+    {
+        var pen = new List<(long order, ColorStep step, Color color)>();
+        var highlight = new List<(long order, ColorStep step, Color color)>();
+        foreach (var s in _ink.Strokes)
+        {
+            if (s.StylusPoints.Count == 0) continue;
+            var c = s.DrawingAttributes.Color;
+            if (s.DrawingAttributes.IsHighlighter) highlight.Add((OrderOf(s), ColorStep.Stroke, c));
+            else pen.Add((OrderOf(s), IsTiedArrow(s) ? ColorStep.TiedArrow : ColorStep.Stroke, c));
+        }
+        foreach (var tb in TextBlocks)
+            if (tb.Foreground is SolidColorBrush b) pen.Add((tb.Tag is long o ? o : 0, ColorStep.Text, b.Color));
+        bool rotate = AppSettings.Current.RotarColores;
+        if (pen.Count > 0)
+            _penColor = ColorRotation.Resume(_penColor, pen.OrderBy(e => e.order).Select(e => (e.step, e.color)), PenRotation, rotate);
+        if (highlight.Count > 0)
+            _highlightColor = ColorRotation.Resume(_highlightColor, highlight.OrderBy(e => e.order).Select(e => (e.step, e.color)), HighlightRotation, rotate);
+        return (pen.Count > 0, highlight.Count > 0);
     }
 
     /// <summary>

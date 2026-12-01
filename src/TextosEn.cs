@@ -38,7 +38,7 @@ sealed class TextosEn : ITextos
     public string BandejaVerHistorialCompleto => "View full history…";
     public string BandejaFilaCaptura(DateTime t, int ancho, int alto, bool abierta) =>
         $"{t.ToString("MM/dd HH:mm", System.Globalization.CultureInfo.InvariantCulture)}   ·   {ancho}×{alto}{(abierta ? "   (open)" : "")}";
-    public string BandejaActivo => "Active. Capture with Print Screen, Win+Shift+S or a click on this icon.";
+    public string BandejaActivo => "Active. Capture with Print Screen or Win+Shift+S; click this icon to open Popete.";
     public string BandejaSnipFallo => "Popete couldn't take over Win+Shift+S or Print Screen: they still belong to Windows. To open those captures in Popete, turn on Settings › General › Also open captures from other tools.";
     public string BandejaAtajoOcupado(string atajo) => $"Another program already uses {atajo}, the Quick history shortcut. Pick another in Settings.";
     public string BandejaSinImagen => "There's no image on the clipboard.";

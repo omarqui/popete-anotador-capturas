@@ -58,6 +58,8 @@ sealed partial class EditorView : UserControl
     bool _pendingSave;
     bool _closeScheduled;
     bool _closed;        // su pestaña ya se cerró
+    // Retomada con trazos: la primera vez que se elige no toma de la pestaña anterior el color de esa familia
+    (bool pen, bool highlight) _ownColors;
     Stroke _preview;
     Point _start;
     TextBox _editing;
@@ -245,6 +247,7 @@ sealed partial class EditorView : UserControl
         _size = AppSettings.Current.GrosorInicial;
         LoadAnnotations();
         InitOrders();
+        _ownColors = ResumeColors(); // antes de SetTool, que aplica el color actual
         RefreshNumbers();
         RefreshSizes();
         // La última herramienta usada, aunque se haya reiniciado la app (Recortar no: es de una captura)
@@ -311,10 +314,13 @@ sealed partial class EditorView : UserControl
     /// <summary>
     /// La pestaña pasó al frente. Toma la herramienta, los colores y el grosor de la que se
     /// estaba usando (<paramref name="previous"/>), y el panel de recientes de toda la ventana.
+    /// Una captura retomada con trazos conserva, la primera vez, los colores que siguen a sus
+    /// trazos (<see cref="ResumeColors"/>).
     /// </summary>
     public void OnSelected(EditorView previous)
     {
-        if (previous != null && previous != this) AdoptStyle(previous);
+        if (previous != null && previous != this) AdoptStyle(previous, _ownColors);
+        _ownColors = default;
         if ((_recents.Visibility == Visibility.Visible) != _recentsShown) ToggleRecents(_recentsShown);
         else if (_recentsShown) LoadRecents(); // la marca de "esta captura" y las abiertas cambian
         Dispatcher.InvokeAsync(() => Focus(), DispatcherPriority.Input);
@@ -328,10 +334,11 @@ sealed partial class EditorView : UserControl
         if (byUser) MarkTouched();    // una captura nueva ya no se cierra sola
     }
 
-    void AdoptStyle(EditorView from)
+    /// <param name="keep">Las familias de color que se quedan con el suyo (<see cref="ResumeColors"/>).</param>
+    void AdoptStyle(EditorView from, (bool pen, bool highlight) keep)
     {
-        _penColor = from._penColor;
-        _highlightColor = from._highlightColor;
+        if (!keep.pen) _penColor = from._penColor;
+        if (!keep.highlight) _highlightColor = from._highlightColor;
         _size = from._size; // sin SetSize: no debe cambiar el grosor de lo que esté seleccionado acá
         RefreshSizes();
         if (_tool != from._tool) SetTool(from._tool);
