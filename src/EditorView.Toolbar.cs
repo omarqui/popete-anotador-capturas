@@ -359,8 +359,9 @@ sealed partial class EditorView
         // Elegir una herramienta de dibujo es para dibujar algo nuevo: se suelta la selección
         if (t != Tool.Select) ClearSelection();
 
-        // Se recuerda para el próximo editor, también después de reiniciar
-        if (t != Tool.Crop && AppSettings.Current.UltimaHerramienta != t)
+        // Se recuerda para el próximo editor, también después de reiniciar (salvo flecha, recortar y
+        // borrador: con esas no se empieza, y queda la anterior)
+        if (CanStartWith(t) && AppSettings.Current.UltimaHerramienta != t)
         {
             AppSettings.Current.UltimaHerramienta = t;
             try { AppSettings.Current.Save(); } catch { /* se aplica igual en esta sesión */ }
@@ -374,6 +375,12 @@ sealed partial class EditorView
         UpdateDrawingAttributes();
         UpdatePointer();
     }
+
+    /// <summary>
+    /// Si una captura puede empezar a trabajarse con <paramref name="t"/>. Flecha, Recortar y
+    /// Borrador no: aunque hayan sido las últimas, se empieza con la que se usó antes.
+    /// </summary>
+    static bool CanStartWith(Tool t) => t is not (Tool.Arrow or Tool.Crop or Tool.Eraser);
 
     static InkCanvasEditingMode EditingModeFor(Tool t) => t switch
     {

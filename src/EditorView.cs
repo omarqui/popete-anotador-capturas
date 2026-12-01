@@ -60,6 +60,7 @@ sealed partial class EditorView : UserControl
     bool _closed;        // su pestaña ya se cerró
     // Retomada con trazos: la primera vez que se elige no toma de la pestaña anterior el color de esa familia
     (bool pen, bool highlight) _ownColors;
+    bool _neverSelected = true; // todavía no se eligió: al elegirla se empieza a trabajar en ella
     Stroke _preview;
     Point _start;
     TextBox _editing;
@@ -250,9 +251,10 @@ sealed partial class EditorView : UserControl
         _ownColors = ResumeColors(); // antes de SetTool, que aplica el color actual
         RefreshNumbers();
         RefreshSizes();
-        // La última herramienta usada, aunque se haya reiniciado la app (Recortar no: es de una captura)
+        // La última herramienta usada con la que se puede empezar, aunque se haya reiniciado la app
+        // (nunca flecha, recortar ni borrador: CanStartWith; un ajustes.json viejo puede traerlas)
         var last = AppSettings.Current.UltimaHerramienta;
-        SetTool(Enum.IsDefined(last) && last != Tool.Crop ? last : Tool.Pen);
+        SetTool(Enum.IsDefined(last) && CanStartWith(last) ? last : Tool.Pen);
 
         // PreviewKeyDown: el editor ve las teclas antes que el InkCanvas,
         // que de otro modo se queda con Ctrl+C / Ctrl+X / Ctrl+V.
@@ -319,8 +321,9 @@ sealed partial class EditorView : UserControl
     /// </summary>
     public void OnSelected(EditorView previous)
     {
-        if (previous != null && previous != this) AdoptStyle(previous, _ownColors);
+        if (previous != null && previous != this) AdoptStyle(previous, _ownColors, _neverSelected);
         _ownColors = default;
+        _neverSelected = false;
         if ((_recents.Visibility == Visibility.Visible) != _recentsShown) ToggleRecents(_recentsShown);
         else if (_recentsShown) LoadRecents(); // la marca de "esta captura" y las abiertas cambian
         Dispatcher.InvokeAsync(() => Focus(), DispatcherPriority.Input);
@@ -335,13 +338,15 @@ sealed partial class EditorView : UserControl
     }
 
     /// <param name="keep">Las familias de color que se quedan con el suyo (<see cref="ResumeColors"/>).</param>
-    void AdoptStyle(EditorView from, (bool pen, bool highlight) keep)
+    /// <param name="starting">Es la primera vez que se elige: si la otra estaba en flecha, recortar o
+    /// borrador, se queda con la de arranque (<see cref="CanStartWith"/>).</param>
+    void AdoptStyle(EditorView from, (bool pen, bool highlight) keep, bool starting)
     {
         if (!keep.pen) _penColor = from._penColor;
         if (!keep.highlight) _highlightColor = from._highlightColor;
         _size = from._size; // sin SetSize: no debe cambiar el grosor de lo que esté seleccionado acá
         RefreshSizes();
-        if (_tool != from._tool) SetTool(from._tool);
+        if (_tool != from._tool && (!starting || CanStartWith(from._tool))) SetTool(from._tool);
         RefreshSwatches();
         UpdateDrawingAttributes();
         UpdatePointer();

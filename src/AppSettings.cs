@@ -88,7 +88,7 @@ sealed class AppSettings
     /// <summary>Atajo global del historial rápido (QuickHistoryWindow). null = sin atajo.</summary>
     public Hotkey AtajoHistorial { get; set; } = Hotkey.Default;
 
-    /// <summary>Herramienta con la que abre el editor: la última que se eligió (nunca Recortar).</summary>
+    /// <summary>Herramienta con la que abre el editor: la última que se eligió, salvo flecha, recortar y borrador (queda la anterior).</summary>
     public Tool UltimaHerramienta { get; set; } = Tool.Pen;
 
     /// <summary>
