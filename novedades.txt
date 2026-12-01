@@ -4,6 +4,8 @@ Novedades de la versión 1.5.1:
 
 • Al retomar una captura que ya tiene trazos, el color sigue donde quedó la rotación en lugar de volver al rojo.
 
+• Una captura ya no empieza con la flecha, el recorte o el borrador aunque los hayas usado al final: empieza con la herramienta que usabas antes.
+
 Versión 1.5: interfaz en inglés, Popete captura él mismo (Win+Shift+S e Impr Pant), pestaña nueva con «+» o Ctrl+N y Ctrl+Shift+T para reabrir pestañas.
 
 Versión 1.4: herramientas con el teclado (Tab, 1–9, Espacio), grosor con − y +, «Guardar como…» en cada pestaña y buzón de sugerencias; nuevo nombre, «Popete · notas visuales para la IA».

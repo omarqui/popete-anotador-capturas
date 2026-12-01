@@ -4,6 +4,8 @@ What's new in version 1.5.1:
 
 • When you resume a capture that already has strokes, the color picks up where the rotation left off instead of going back to red.
 
+• A capture no longer starts with the arrow, crop or eraser even if you used them last: it starts with the tool you were using before.
+
 Version 1.5: English interface, Popete captures by itself (Win+Shift+S and Print Screen), new tab with "+" or Ctrl+N, and Ctrl+Shift+T to reopen tabs.
 
 Version 1.4: switch tools from the keyboard (Tab, 1–9, Space), thickness with − and +, "Save as…" on each tab and a suggestion box; new name, "Popete · visual notes for AI".
