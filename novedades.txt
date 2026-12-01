@@ -1,14 +1,12 @@
-Novedades de la versión 1.5.0:
+Novedades de la versión 1.5.1:
 
-• Popete habla inglés: la interfaz sale en el idioma de tu Windows (español o inglés) y lo cambias en Ajustes › General › Idioma. La primera vez, una introducción de tres pasos.
+• Un clic en el ícono de la bandeja vuelve a abrir Popete, con tus pestañas como las dejaste. Para capturar: Impr Pant, Win+Shift+S o «Nueva captura» en el menú del clic derecho.
 
-• Popete captura él mismo: Win+Shift+S e Impr Pant abren su selección también en el modo «En pestañas», y un clic en el ícono de la bandeja empieza una captura, también con retraso. Las capturas de otras herramientas (Recortes, ShareX…) ya no se abren solas; si las usas, enciende Ajustes › General › Abrir también las capturas de otras herramientas.
+• Al retomar una captura que ya tiene trazos, el color sigue donde quedó la rotación en lugar de volver al rojo.
 
-• Pestaña nueva con el «+» o Ctrl+N: toma una captura, abre una imagen (Ctrl+O), pégala (Ctrl+V) o arrástrala.
+Versión 1.5: interfaz en inglés, Popete captura él mismo (Win+Shift+S e Impr Pant), pestaña nueva con «+» o Ctrl+N y Ctrl+Shift+T para reabrir pestañas.
 
-• Esc ya no cierra la pestaña, y Ctrl+Shift+T reabre las que cerraste.
-
-Versión 1.4: herramientas con el teclado (Tab, 1–9, Espacio), grosor con − y +, «Guardar como…» en cada pestaña y buzón de sugerencias; la idea se guarda mientras escribes; nuevo nombre, «Popete · notas visuales para la IA».
+Versión 1.4: herramientas con el teclado (Tab, 1–9, Espacio), grosor con − y +, «Guardar como…» en cada pestaña y buzón de sugerencias; nuevo nombre, «Popete · notas visuales para la IA».
 
 Versión 1.3: modo «En el lugar» para anotar la captura donde estaba.
 

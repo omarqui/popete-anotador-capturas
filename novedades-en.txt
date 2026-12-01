@@ -1,14 +1,12 @@
-What's new in version 1.5.0:
+What's new in version 1.5.1:
 
-• Popete speaks English: the interface follows your Windows language (English or Spanish), and you can change it in Settings › General › Language. A three-step introduction the first time.
+• A click on the tray icon opens Popete again, with your tabs as you left them. To capture: Print Screen, Win+Shift+S or "New capture" in the right-click menu.
 
-• Popete captures by itself: Win+Shift+S and Print Screen open its selection in "In tabs" mode too, and a click on the tray icon starts a capture, also with a delay. Captures from other tools (Snipping Tool, ShareX…) no longer open on their own; if you use them, turn on Settings › General › Also open captures from other tools.
+• When you resume a capture that already has strokes, the color picks up where the rotation left off instead of going back to red.
 
-• New tab with "+" or Ctrl+N: take a capture, open an image (Ctrl+O), paste it (Ctrl+V) or drag it in.
+Version 1.5: English interface, Popete captures by itself (Win+Shift+S and Print Screen), new tab with "+" or Ctrl+N, and Ctrl+Shift+T to reopen tabs.
 
-• Esc no longer closes the tab, and Ctrl+Shift+T reopens the ones you closed.
-
-Version 1.4: switch tools from the keyboard (Tab, 1–9, Space), thickness with − and +, "Save as…" on each tab and a suggestion box; notes are saved as you type; new name, "Popete · visual notes for AI".
+Version 1.4: switch tools from the keyboard (Tab, 1–9, Space), thickness with − and +, "Save as…" on each tab and a suggestion box; new name, "Popete · visual notes for AI".
 
 Version 1.3: "In place" mode to mark up the capture right where it was.
 
